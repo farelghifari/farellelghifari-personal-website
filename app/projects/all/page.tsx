@@ -1,6 +1,8 @@
 'use client'
 
+import React from 'react'
 import Link from 'next/link'
+import { motion } from 'framer-motion'
 import { GlassCard } from '@/components/glass-card'
 import { ArrowLeft, Briefcase, FlaskConical, ExternalLink } from 'lucide-react'
 
@@ -35,7 +37,6 @@ const allProjects: Project[] = [
       'In-depth engineering analysis on marine vessel systems, focusing on systematic evaluation of structural and operational parameters. Published in an accredited academic journal.',
     tags: ['Naval Architecture', 'Marine Engineering', 'Research', 'Academic Publication'],
     type: 'engineering',
-    // externalUrl: 'https://doi.org/10.12962/j25481479.v10i1.4732',
   },
   {
     id: 'engineering-2',
@@ -49,38 +50,58 @@ const allProjects: Project[] = [
   },
 ]
 
+const containerVariants = {
+  initial: { opacity: 0 },
+  animate: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.1
+    }
+  }
+};
+
+const fadeInUp = {
+  initial: { opacity: 0, y: 20 },
+  animate: { 
+    opacity: 1, 
+    y: 0,
+    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } 
+  }
+};
+
 export default function ProjectsAllPage() {
   const businessProjects = allProjects.filter((p) => p.type === 'business')
   const engineeringProjects = allProjects.filter((p) => p.type === 'engineering')
 
   const ProjectCard = ({ project }: { project: Project }) => {
     const cardContent = (
-      <GlassCard className="h-full transition-all hover:border-primary/50">
+      <GlassCard className="h-full transition-all hover:glass-card-item-hover hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5">
         <div className="space-y-4">
           <div>
-            <h3 className="text-lg font-bold text-foreground mb-2 line-clamp-2">{project.title}</h3>
-            <p className="text-primary font-medium text-sm mb-2">{project.role}</p>
-            <span className="inline-block rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary">
+            <h3 className="text-lg font-bold text-foreground mb-2 line-clamp-2 tracking-tight">{project.title}</h3>
+            <p className="text-primary font-semibold text-sm mb-2">{project.role}</p>
+            <span className="inline-block rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs font-semibold text-primary">
               {project.status}
             </span>
           </div>
 
-          <p className="text-foreground/70 line-clamp-3 text-sm">
+          <p className="text-foreground/70 line-clamp-3 text-sm leading-relaxed">
             {project.summary}
           </p>
 
           {project.tags && project.tags.length > 0 && (
-            <div className="flex flex-wrap gap-2 pt-2">
+            <div className="flex flex-wrap gap-1.5 pt-2">
               {project.tags.slice(0, 2).map((tag: string) => (
                 <span
                   key={tag}
-                  className="rounded-full bg-primary/10 px-3 py-1 text-xs text-primary font-medium"
+                  className="rounded-lg bg-primary/5 border border-primary/15 px-2.5 py-1 text-xs text-primary font-medium"
                 >
                   {tag}
                 </span>
               ))}
               {project.tags.length > 2 && (
-                <span className="text-xs text-foreground/60">+{project.tags.length - 2} more</span>
+                <span className="text-xs text-foreground/50 self-center ml-1">+{project.tags.length - 2} more</span>
               )}
             </div>
           )}
@@ -88,56 +109,65 @@ export default function ProjectsAllPage() {
       </GlassCard>
     )
 
+    const wrapperClass = "block transition-transform duration-300 hover:scale-[1.01]"
+
     if (project.externalUrl) {
       return (
-        <a href={project.externalUrl} target="_blank" rel="noopener noreferrer" className="block group">
+        <a href={project.externalUrl} target="_blank" rel="noopener noreferrer" className={wrapperClass}>
           {cardContent}
         </a>
       )
     }
 
     return (
-      <Link href={`/projects/${project.id}`} className="block group">
+      <Link href={`/projects/${project.id}`} className={wrapperClass}>
         {cardContent}
       </Link>
     )
   }
 
   return (
-    <div className="relative overflow-hidden  min-h-[calc(100vh-80px)]">
-      <section className="px-4 py-16 md:px-6">
-        <div className="mx-auto max-w-4xl">
+    <div className="relative overflow-hidden min-h-[calc(100vh-80px)]">
+      <section className="px-4 py-24 md:py-32 md:px-6">
+        <motion.div 
+          initial="initial"
+          animate="animate"
+          variants={containerVariants}
+          className="mx-auto max-w-4xl"
+        >
           {/* Back Button */}
-          <Link
-            href="/projects"
-            className="mb-8 inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors"
-          >
-            <ArrowLeft size={20} />
-            Back to Projects
-          </Link>
+          <motion.div variants={fadeInUp}>
+            <Link
+              href="/projects"
+              className="mb-8 inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-semibold"
+            >
+              <ArrowLeft size={20} />
+              Back to Projects
+            </Link>
+          </motion.div>
 
           {/* Header */}
-          <div className="mb-12 space-y-4">
-            <h1 className="text-5xl md:text-6xl font-bold text-foreground text-balance">
+          <motion.div variants={fadeInUp} className="mb-12 space-y-4">
+            <h1 className="text-5xl md:text-6xl font-black text-foreground text-balance tracking-tight leading-tight">
               All Projects
             </h1>
-            <p className="max-w-2xl text-lg text-foreground/70 md:text-xl">
+            <p className="max-w-2xl text-lg text-foreground/75 md:text-xl">
               Business ventures, engineering research, and technical initiatives
             </p>
-            <p className="text-sm text-foreground/60 font-medium">
+            <p className="text-sm text-foreground/50 font-medium">
               {allProjects.length} item{allProjects.length !== 1 ? 's' : ''}
             </p>
-          </div>
+          </motion.div>
 
           {/* Business & Leadership Projects */}
           {businessProjects.length > 0 && (
-            <div className="mb-16">
+            <motion.div variants={fadeInUp} className="mb-16">
               <div className="mb-8 flex items-center gap-3">
-                <div className="rounded-lg bg-primary/10 p-2.5 text-primary">
+                <div className="rounded-xl bg-primary/10 border border-primary/20 p-2.5 text-primary">
                   <Briefcase size={22} />
                 </div>
                 <div>
-                  <h2 className="text-2xl font-bold text-foreground">Business & Leadership</h2>
+                  <h2 className="text-2xl font-black text-foreground tracking-tight">Business & Leadership</h2>
                   <p className="text-sm text-foreground/60">Entrepreneurial ventures and operational leadership</p>
                 </div>
               </div>
@@ -146,18 +176,18 @@ export default function ProjectsAllPage() {
                   <ProjectCard key={project.id} project={project} />
                 ))}
               </div>
-            </div>
+            </motion.div>
           )}
 
           {/* Engineering & Research Projects */}
           {engineeringProjects.length > 0 && (
-            <div>
+            <motion.div variants={fadeInUp}>
               <div className="mb-8 flex items-center gap-3">
-                <div className="rounded-lg bg-accent/10 p-2.5 text-accent">
+                <div className="rounded-xl bg-primary/10 border border-primary/20 p-2.5 text-primary">
                   <FlaskConical size={22} />
                 </div>
                 <div>
-                  <h2 className="text-2xl font-bold text-foreground">Engineering & Research</h2>
+                  <h2 className="text-2xl font-black text-foreground tracking-tight">Engineering & Research</h2>
                   <p className="text-sm text-foreground/60">Academic research and technical engineering projects</p>
                 </div>
               </div>
@@ -166,9 +196,9 @@ export default function ProjectsAllPage() {
                   <ProjectCard key={project.id} project={project} />
                 ))}
               </div>
-            </div>
+            </motion.div>
           )}
-        </div>
+        </motion.div>
       </section>
     </div>
   )

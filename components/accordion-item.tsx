@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import { ChevronDown, ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronDown, ArrowRight, ChevronLeft, ChevronRight, X, Calendar, CheckCircle2, Maximize2, ExternalLink, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { NestedAccordionSection } from "./nested-accordion-section";
@@ -169,70 +169,75 @@ export function AccordionItem({
         ref={ref}
         variants={variants}
         layout="position"
-        transition={{ layout: { duration: 0.25 } }}
-        className="rounded-lg border border-border bg-card/50 backdrop-blur-sm overflow-hidden transition-all duration-300 hover:border-primary/50 hover:bg-card/80 cursor-pointer"
+        transition={{ layout: { duration: 0.35, ease: [0.16, 1, 0.3, 1] } }}
+        className={cn(
+          "rounded-2xl glass-card-item overflow-hidden transition-all duration-300 shadow-sm",
+          "hover:glass-card-item-hover hover:shadow-lg hover:shadow-primary/5 hover:scale-[1.01] hover:-translate-y-0.5 active:scale-[0.99]",
+          isExpanded && "glass-card-item-hover shadow-lg shadow-primary/5"
+        )}
       >
 
         {/* HEADER */}
         <button
           onClick={() => toggle()}
           className={cn(
-            "group w-full px-4 sm:px-6 py-4 text-left hover:bg-primary/5 transition-colors",
-            isExpanded && "border-b border-border bg-primary/5"
+            "group w-full px-5 sm:px-6 py-5 text-left transition-all duration-300",
+            isExpanded 
+              ? "border-b border-border/60 bg-gradient-to-r from-primary/10 via-primary/2 to-transparent" 
+              : "hover:bg-primary/5 dark:hover:bg-primary/10"
           )}
         >
-          <div className="flex gap-5 w-full items-center">
+          <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 w-full sm:items-center">
 
-            <div className="relative w-12 h-12 sm:w-16 sm:h-16 flex-shrink-0 overflow-hidden rounded-lg border border-border/50 bg-muted/30 flex items-center justify-center">
+            <div className="relative w-12 h-12 sm:w-14 sm:h-14 flex-shrink-0 overflow-hidden rounded-xl border border-border bg-background/50 shadow-sm flex items-center justify-center group-hover:border-primary/45 transition-colors">
               {logo && !imageError ? (
                 <Image
                   src={logo}
                   alt={title}
                   fill
-                  className="object-contain p-1.5"
+                  className="object-contain p-2 transition-transform duration-500 group-hover:scale-105"
                   onError={() => setImageError(true)}
                 />
               ) : (
-                <span className="text-xl sm:text-2xl font-bold text-primary uppercase">
+                <span className="text-lg sm:text-xl font-black text-primary uppercase">
                   {title?.charAt(0)}
                 </span>
               )}
             </div>
 
-            <div className="flex w-full flex-col lg:flex-row lg:items-center lg:justify-between">
-
-              <div className="flex-1 space-y-1">
+            <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
                 <h3
                   className={cn(
-                    "font-semibold transition-colors",
+                    "font-bold transition-colors text-base sm:text-lg tracking-tight",
                     isExpanded
-                      ? "text-lg sm:text-xl text-primary"
-                      : "text-sm sm:text-base group-hover:text-primary"
+                      ? "text-primary"
+                      : "text-foreground group-hover:text-primary"
                   )}
                 >
                   {title}
                 </h3>
 
                 {subtitle && (
-                  <p className="text-sm text-primary font-medium">
+                  <p className="text-xs sm:text-sm text-foreground/80 font-medium">
                     {subtitle}
                   </p>
                 )}
 
                 {dateRange && (
-                  <p className="text-xs text-foreground/60">
+                  <p className="text-[11px] sm:text-xs text-foreground/50 flex items-center gap-1.5 font-medium">
+                    <Calendar size={12} className="text-primary/70" />
                     {dateRange}
                   </p>
                 )}
               </div>
 
-              <ChevronDown
-                size={20}
-                className={cn(
-                  "text-foreground/50 transition-all",
-                  isExpanded && "rotate-180"
-                )}
-              />
+              <div className={cn(
+                "flex items-center justify-center w-8 h-8 rounded-full border border-border/60 bg-background/50 text-foreground/50 shadow-sm transition-all duration-300 group-hover:text-primary group-hover:border-primary/30 ml-auto sm:ml-0",
+                isExpanded && "bg-primary text-primary-foreground border-primary rotate-180"
+              )}>
+                <ChevronDown size={16} />
+              </div>
             </div>
           </div>
         </button>
@@ -244,50 +249,94 @@ export function AccordionItem({
               initial={{ height: 0, opacity: 0, y: 15 }}
               animate={{ height: "auto", opacity: 1, y: 0 }}
               exit={{ height: 0, opacity: 0, y: 10 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             >
+              <div className="p-5 sm:p-6 bg-background/25 dark:bg-black/15 flex flex-col gap-6">
 
-              <div className="p-6 bg-background/50 grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {/* Scribd Document & Evidence Viewer (Full width at the top if currentImage exists) */}
+                {currentImage && (
+                  <div className="w-full space-y-3 animate-fade-in-up">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-foreground/50 flex items-center gap-1.5 px-1">
+                      <FileText size={13} className="text-primary" />
+                      Document / Evidence Viewer
+                    </h4>
 
-                <div className="lg:col-span-2 space-y-6">
+                    {/* Scribd Document Viewer Frame */}
+                    <div className="w-full bg-white dark:bg-zinc-950 border border-border/70 rounded-2xl overflow-hidden shadow-md flex flex-col">
+                      
+                      {/* Top Bar of the Doc Viewer */}
+                      <div className="bg-muted/40 dark:bg-zinc-900/60 border-b border-border/40 px-4 py-3 flex items-center justify-between text-xs font-semibold text-foreground/75 select-none">
+                        <div className="flex items-center gap-2 truncate">
+                          <div className="w-2.5 h-2.5 rounded-full bg-red-500 flex-shrink-0" />
+                          <span className="truncate">{title.replace(/\s+/g, '_')}_Evidence.pdf</span>
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <span className="text-foreground/45">
+                            Page {imageIndex + 1} of {images.length}
+                          </span>
+                          <div className="h-3 w-px bg-border/50" />
+                          <button
+                            onClick={() => setViewerOpen(true)}
+                            className="p-1 rounded hover:bg-foreground/5 text-foreground/60 hover:text-foreground transition-all flex items-center gap-1"
+                            title="Zoom document fullscreen"
+                          >
+                            <Maximize2 size={13} />
+                          </button>
+                          <a
+                            href={currentImage}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="p-1 rounded hover:bg-foreground/5 text-foreground/60 hover:text-foreground transition-all flex items-center gap-1"
+                            title="Open direct file link"
+                          >
+                            <ExternalLink size={13} />
+                          </a>
+                        </div>
+                      </div>
 
-                  {/* IMAGE CAROUSEL */}
-                  {currentImage && (
-                    <>
-                      <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-border bg-muted/60">
-
+                      {/* Main Canvas Area */}
+                      <div className="relative w-full bg-zinc-50 dark:bg-zinc-900/50 flex justify-center items-center overflow-hidden min-h-[380px] md:min-h-[500px]">
                         <AnimatePresence mode="wait">
                           <motion.div
                             key={currentImage}
-                            initial={{ x: 80, opacity: 0 }}
-                            animate={{ x: 0, opacity: 1 }}
-                            exit={{ x: -80, opacity: 0 }}
-                            transition={{ duration: 0.35 }}
-                            className="absolute inset-0"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.3 }}
+                            className="absolute inset-0 flex items-center justify-center p-4 md:p-6"
                           >
                             <Image
                               src={currentImage}
                               alt={title}
-                              fill
-                              className="object-contain p-2 cursor-zoom-in"
+                              width={1200}
+                              height={900}
+                              className="object-contain max-h-[480px] md:max-h-[560px] cursor-zoom-in rounded shadow-sm transition-transform duration-300 hover:scale-[1.005]"
                               onClick={() => setViewerOpen(true)}
                             />
                           </motion.div>
                         </AnimatePresence>
 
-                        {/* NEW: OVERLAY CAPTION */}
+                        {/* Slide Caption Overlay */}
                         {imageTitles?.[imageIndex] && (
-                          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent p-4 text-white pointer-events-none">
-                            <p className="font-semibold text-sm sm:text-base">
+                          <div className="absolute bottom-4 left-4 right-4 bg-black/75 backdrop-blur-md px-4 py-2.5 rounded-xl text-white max-w-lg shadow-lg pointer-events-none">
+                            <p className="font-semibold text-xs sm:text-sm">
                               {imageTitles[imageIndex]}
                             </p>
-                            {subtitle && (
-                              <p className="text-xs opacity-80">
-                                {subtitle}
-                              </p>
-                            )}
                           </div>
                         )}
 
+                        {/* Hover Overlay Help */}
+                        <div 
+                          onClick={() => setViewerOpen(true)}
+                          className="absolute inset-0 bg-transparent hover:bg-black/5 flex items-center justify-center cursor-zoom-in opacity-0 hover:opacity-100 transition-opacity duration-300 group"
+                        >
+                          <span className="bg-black/70 backdrop-blur text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow flex items-center gap-1.5">
+                            <Maximize2 size={12} />
+                            Click to View Full Screen
+                          </span>
+                        </div>
+
+                        {/* Page navigation controls */}
                         {images.length > 1 && (
                           <>
                             <button
@@ -295,11 +344,9 @@ export function AccordionItem({
                                 e.stopPropagation();
                                 prevImage();
                               }}
-                              className="absolute left-3 top-1/2 -translate-y-1/2
-                              bg-black/40 border border-white/20
-                              backdrop-blur p-2 rounded-full"
+                              className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/90 dark:bg-zinc-800/90 hover:bg-primary hover:text-primary-foreground border border-border/50 text-foreground shadow-md backdrop-blur p-2.5 rounded-full transition-all"
                             >
-                              <ChevronLeft size={18} color="white" />
+                              <ChevronLeft size={18} />
                             </button>
 
                             <button
@@ -307,42 +354,26 @@ export function AccordionItem({
                                 e.stopPropagation();
                                 nextImage();
                               }}
-                              className="absolute right-3 top-1/2 -translate-y-1/2
-                              bg-black/40 border border-white/20
-                              backdrop-blur p-2 rounded-full"
+                              className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/90 dark:bg-zinc-800/90 hover:bg-primary hover:text-primary-foreground border border-border/50 text-foreground shadow-md backdrop-blur p-2.5 rounded-full transition-all"
                             >
-                              <ChevronRight size={18} color="white" />
+                              <ChevronRight size={18} />
                             </button>
-
-                            <div className="absolute bottom-3 w-full flex justify-center gap-2">
-                              {images.map((_, i) => (
-                                <div
-                                  key={i}
-                                  className={cn(
-                                    "h-2 rounded-full transition-all",
-                                    i === imageIndex
-                                      ? "w-6 bg-white"
-                                      : "w-2 bg-white/60"
-                                  )}
-                                />
-                              ))}
-                            </div>
                           </>
                         )}
                       </div>
 
-                      {/* THUMBNAILS */}
+                      {/* Thumbnails list at bottom (if multiple images) */}
                       {images.length > 1 && (
-                        <div className="flex gap-2 mt-3 overflow-x-auto pb-1">
+                        <div className="bg-muted/20 dark:bg-zinc-950 border-t border-border/40 p-3 flex gap-2 overflow-x-auto pb-2.5 scrollbar-thin">
                           {images.map((img, i) => (
                             <button
                               key={i}
                               onClick={() => setImageIndex(i)}
                               className={cn(
-                                "relative w-20 h-14 rounded-md overflow-hidden border",
+                                "relative w-20 h-14 rounded-lg overflow-hidden border transition-all flex-shrink-0",
                                 i === imageIndex
-                                  ? "border-primary"
-                                  : "border-border opacity-70 hover:opacity-100"
+                                  ? "border-primary ring-1 ring-primary shadow-sm"
+                                  : "border-border/60 opacity-60 hover:opacity-100"
                               )}
                             >
                               <Image
@@ -355,124 +386,147 @@ export function AccordionItem({
                           ))}
                         </div>
                       )}
-                    </>
-                  )}
-
-                  {/* OVERVIEW */}
-                  <div>
-                    <h4 className="text-sm font-semibold text-foreground mb-2">
-                      Overview
-                    </h4>
-                    <p className="text-sm text-foreground/80 leading-relaxed">
-                      {summary}
-                    </p>
-                  </div>
-
-                  {/* KEY POINTS */}
-                  {allKeyPoints.length > 0 && (
-                    <div>
-                      <h4 className="text-sm font-semibold text-foreground mb-3">
-                        Key Points
-                      </h4>
-
-                      <ul className="space-y-2">
-                        {allKeyPoints.map((point, idx) => (
-                          <li
-                            key={idx}
-                            className="flex gap-3 text-sm text-foreground/80"
-                          >
-                            <span className="text-primary font-bold flex-shrink-0">
-                              •
-                            </span>
-                            <span>
-                              {typeof point === "string"
-                                ? point
-                                : point.title}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
                     </div>
-                  )}
+                  </div>
+                )}
 
-                  {/* VOLUNTEERING */}
-                  {volunteering.length > 0 && (
-                    <NestedAccordionSection
-                      title="Volunteering"
-                      items={volunteering.map((v) => ({
-                        id: v.id,
-                        title: v.organization,
-                        subtitle: v.role,
-                        description: v.description,
-                        details: v.impact,
-                        tags: v.tags,
-                      }))}
-                      variant="volunteering"
-                    />
-                  )}
+                {/* Grid details (Overview, Achievements, etc.) below the document reader */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 w-full mt-4">
 
-                  {/* ACHIEVEMENTS */}
-                  {category === "education" && achievements.length > 0 && (
-                    <NestedAccordionSection
-                      title="Achievements"
-                      items={achievements.map((a: AchievementItem) => ({
-                        id: a.id,
-                        title: a.title,
-                        subtitle: `${a.category} • ${a.date}`,
-                        description: a.description,
-                        details: a.details,
-                        tags: a.tags,
-                      }))}
-                      variant="achievements"
-                    />
-                  )}
+                  {/* Left Column - Text details */}
+                  <div className="lg:col-span-7 space-y-8">
 
-                  <div className="space-y-4">
-                    {tags.length > 0 && (
-                      <div className="flex flex-wrap gap-2">
-                        {tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium"
-                          >
-                            {tag}
-                          </span>
-                        ))}
+                    {/* OVERVIEW */}
+                    <div className="space-y-3">
+                      <h4 className="text-xs font-bold uppercase tracking-widest text-primary">
+                        Overview
+                      </h4>
+                      <div className="border-l-2 border-primary bg-primary/5 dark:bg-primary/2 p-5 rounded-r-2xl text-foreground/80 leading-relaxed text-sm sm:text-base">
+                        {summary}
+                      </div>
+                    </div>
+
+                    {/* KEY POINTS */}
+                    {allKeyPoints.length > 0 && (
+                      <div className="space-y-4">
+                        <h4 className="text-xs font-bold uppercase tracking-widest text-primary">
+                          Key Achievements & Details
+                        </h4>
+
+                        <ul className="grid grid-cols-1 gap-3">
+                          {allKeyPoints.map((point, idx) => (
+                            <li
+                              key={idx}
+                              className="flex items-start gap-3.5 text-sm text-foreground/85 leading-relaxed bg-background/20 dark:bg-card/10 border border-border/40 rounded-2xl p-4 hover:border-primary/30 hover:bg-background/30 transition-all shadow-sm"
+                            >
+                              <CheckCircle2 size={16} className="text-primary mt-0.5 flex-shrink-0" />
+                              <span>
+                                {typeof point === "string"
+                                  ? point
+                                  : point.title}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     )}
 
-                    {skills.length > 0 && (
-                      <SkillsSection
-                        skills={skills}
-                        certificationTitle={title}
+                    {/* VOLUNTEERING */}
+                    {volunteering.length > 0 && (
+                      <NestedAccordionSection
+                        title="Volunteering Details"
+                        items={volunteering.map((v) => ({
+                          id: v.id,
+                          title: v.organization,
+                          subtitle: v.role,
+                          description: v.description,
+                          details: v.impact,
+                          tags: v.tags,
+                        }))}
+                        variant="volunteering"
                       />
                     )}
+
+                    {/* ACHIEVEMENTS */}
+                    {category === "education" && achievements.length > 0 && (
+                      <NestedAccordionSection
+                        title="Academic & Competition Achievements"
+                        items={achievements.map((a: AchievementItem) => ({
+                          id: a.id,
+                          title: a.title,
+                          subtitle: `${a.category} • ${a.date}`,
+                          description: a.description,
+                          details: a.details,
+                          tags: a.tags,
+                        }))}
+                        variant="achievements"
+                      />
+                    )}
+
                   </div>
 
-                  {(detailLink || (category && id)) && (
-                    <div className="flex justify-end pt-4 border-t border-border/50">
-                      <a
-                        href={detailLink || `/${category}/${id}`}
-                        target={
-                          detailLink?.startsWith("http")
-                            ? "_blank"
-                            : "_self"
-                        }
-                        className="inline-flex items-center gap-2 rounded-lg border border-primary/30 text-primary px-4 py-2 text-sm font-medium transition-all hover:bg-primary/5 hover:border-primary"
-                      >
-                        View Details
-                        <ArrowRight size={16} />
-                      </a>
+                  {/* Right Column - Secondary information & attachments */}
+                  <div className="lg:col-span-5 space-y-8">
+
+                    {/* Supporting Documents */}
+                    {supportingDocuments.length > 0 && (
+                      <div className="space-y-3">
+                        <h4 className="text-xs font-bold uppercase tracking-widest text-primary">
+                          Supporting Attachments
+                        </h4>
+                        <SupportingDocuments documents={supportingDocuments} />
+                      </div>
+                    )}
+
+                    {/* Skills & Domain tags */}
+                    <div className="space-y-4">
+                      {tags.length > 0 && (
+                        <div className="space-y-3">
+                          <h4 className="text-xs font-bold uppercase tracking-widest text-primary">
+                            Domain Skills
+                          </h4>
+                          <div className="flex flex-wrap gap-2">
+                            {tags.map((tag) => (
+                              <span
+                                key={tag}
+                                className="px-3 py-1 rounded-xl bg-primary/10 border border-primary/20 text-primary text-xs font-semibold"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {skills.length > 0 && (
+                        <SkillsSection
+                          skills={skills}
+                          certificationTitle={title}
+                        />
+                      )}
                     </div>
-                  )}
+
+                    {/* Dedicated Detail Link */}
+                    {(detailLink || (category && id)) && (
+                      <div className="flex justify-end pt-6 border-t border-border/40">
+                        <a
+                          href={detailLink || `/${category}/${id}`}
+                          target={
+                            detailLink?.startsWith("http")
+                              ? "_blank"
+                              : "_self"
+                          }
+                          className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-primary/10 hover:bg-primary hover:text-primary-foreground border border-primary/20 hover:border-primary text-primary px-5 py-3 text-sm font-semibold transition-all group/btn"
+                        >
+                          <span>Open Dedicated Page</span>
+                          <ArrowRight size={16} className="transition-transform duration-300 group-hover/btn:translate-x-1" />
+                        </a>
+                      </div>
+                    )}
+
+                  </div>
 
                 </div>
-
-                {supportingDocuments.length > 0 && (
-                  <div className="lg:col-span-1">
-                    <SupportingDocuments documents={supportingDocuments} />
-                  </div>
-                )}
 
               </div>
             </motion.div>

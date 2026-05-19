@@ -9,6 +9,7 @@ export default function NotFound() {
       </div>
 
       <div className="flex min-h-screen flex-col items-center justify-center px-4">
+        <div className="relative rounded-3xl glass-panel p-10 md:p-16">
         <div className="text-center space-y-8">
           <div className="space-y-4">
             <div className="text-8xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary to-primary/60">
@@ -34,6 +35,7 @@ export default function NotFound() {
               Contact Me
             </Link>
           </div>
+        </div>
         </div>
       </div>
     </div>

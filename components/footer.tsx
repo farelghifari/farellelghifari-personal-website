@@ -3,17 +3,8 @@
 import React, { useState, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { Mail, Phone, MapPin, ExternalLink } from 'lucide-react'
+import { Mail, Phone, MapPin, ExternalLink, MessageSquare, Send } from 'lucide-react'
 import { CvDownloadButton } from '@/components/cv-download-button'
-
-const navItems = [
-  { label: 'Home', href: '/' },
-  { label: 'Education', href: '/education' },
-  { label: 'Experience', href: '/experience' },
-  { label: 'Organization', href: '/organization' },
-  { label: 'Certification', href: '/certification' },
-  { label: 'Contact', href: '/contact' },
-]
 
 export function Footer() {
   const pathname = usePathname()
@@ -23,12 +14,10 @@ export function Footer() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [year, setYear] = useState<number>(2024)
 
-  // Set year on client side to avoid hydration mismatch
   useEffect(() => {
     setYear(new Date().getFullYear())
   }, [])
 
-  // Don't show footer on contact page or links page
   if (pathname === '/contact' || pathname === '/links') {
     return null
   }
@@ -62,96 +51,139 @@ export function Footer() {
   }
 
   return (
-    <>
-      <footer className="border-t border-border bg-background/50 backdrop-blur-md mt-16">
-        <div className="mx-auto max-w-7xl px-6 py-12">
-          <div className="grid gap-8 md:grid-cols-2">
-            {/* Contact Information - Second on mobile, Left on desktop */}
-            <div className="space-y-6 order-2 md:order-1">
-              <div>
-                <h3 className="text-lg font-semibold text-foreground mb-4">Get in Touch</h3>
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3 text-foreground/70 hover:text-foreground transition-colors">
-                    <Mail size={18} />
-                    <a href="mailto:contact@example.com" className="hover:underline">
-                      farellelghifari@gmail.com
-                    </a>
-                  </div>
-                  <div className="flex items-center gap-3 text-foreground/70 hover:text-foreground transition-colors">
-                    <Phone size={18} />
-                    <a href="tel:+6281346864377" className="hover:underline">
-                      +62 813 46864377
-                    </a>
-                  </div>
-                  <div className="flex items-start gap-3 text-foreground/70 hover:text-foreground transition-colors">
-                    <MapPin size={18} className="mt-1 flex-shrink-0" />
-                    <span>Jakarta, Indonesia</span>
-                  </div>
-                </div>
-              </div>
+    <footer className="relative border-t border-border/40 bg-background/30 dark:bg-zinc-950/20 backdrop-blur-xl mt-24">
+      {/* Decorative top ambient glow line */}
+      <div className="absolute top-0 left-1/4 right-1/4 h-[1px] bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
+      
+      <div className="mx-auto max-w-6xl px-6 py-16">
+        <div className="grid gap-12 md:gap-8 md:grid-cols-12 items-start">
+          
+          {/* Brand & Contact Info - Left Column */}
+          <div className="space-y-6 md:col-span-6 lg:col-span-5">
+            <div className="space-y-3">
+              <h2 className="text-xl font-black text-foreground tracking-tight flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-primary" />
+                Farell Elghifari
+              </h2>
+              <p className="text-sm text-foreground/60 leading-relaxed max-w-sm">
+                Multidisciplinary engineer, developer, and builder exploring the intersection of business, technology, and operations.
+              </p>
+            </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <Link
-                  href="/links"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors font-medium text-sm"
+            <div className="space-y-4 pt-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-foreground/40">Connect</h3>
+              <div className="space-y-3">
+                <a 
+                  href="mailto:farellelghifari@gmail.com" 
+                  className="group flex items-center gap-3 text-sm text-foreground/70 hover:text-primary transition-colors w-fit"
                 >
-                  View Links
-                  <ExternalLink size={16} />
-                </Link>
-                <CvDownloadButton variant="compact" />
+                  <div className="p-2.5 rounded-xl bg-primary/5 border border-primary/10 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all">
+                    <Mail size={16} />
+                  </div>
+                  <span className="font-medium group-hover:underline">farellelghifari@gmail.com</span>
+                </a>
+                
+                <a 
+                  href="tel:+6281346864377" 
+                  className="group flex items-center gap-3 text-sm text-foreground/70 hover:text-primary transition-colors w-fit"
+                >
+                  <div className="p-2.5 rounded-xl bg-primary/5 border border-primary/10 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all">
+                    <Phone size={16} />
+                  </div>
+                  <span className="font-medium group-hover:underline">+62 813 4686 4377</span>
+                </a>
+
+                <div className="flex items-center gap-3 text-sm text-foreground/70 w-fit">
+                  <div className="p-2.5 rounded-xl bg-primary/5 border border-primary/10 text-primary">
+                    <MapPin size={16} />
+                  </div>
+                  <span className="font-medium">Jakarta, Indonesia</span>
+                </div>
               </div>
             </div>
 
-            {/* Quick Contact Form - First on mobile, Right on desktop */}
-            <div className="order-1 md:order-2">
-              <h3 className="text-lg font-semibold text-foreground mb-4">Quick Message</h3>
-              <form onSubmit={handleSubmit} className="space-y-3" suppressHydrationWarning>
+            <div className="flex flex-wrap items-center gap-3 pt-3">
+              <Link
+                href="/links"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary/10 border border-primary/20 text-primary hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all font-semibold text-xs uppercase tracking-wider"
+              >
+                <span>Social Links</span>
+                <ExternalLink size={13} />
+              </Link>
+              <CvDownloadButton variant="compact" />
+            </div>
+          </div>
+
+          {/* Quick Message Form - Right Column */}
+          <div className="md:col-span-6 lg:col-span-7 bg-background/20 dark:bg-card/10 border border-border/40 p-6 sm:p-8 rounded-2xl shadow-xl backdrop-blur-md space-y-4">
+            <div className="space-y-1">
+              <h3 className="text-base font-bold text-foreground tracking-tight flex items-center gap-2">
+                <MessageSquare size={18} className="text-primary" />
+                Quick Message
+              </h3>
+              <p className="text-xs text-foreground/50">Drop a brief message to get in touch quickly.</p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-3" suppressHydrationWarning>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
-                  type="name"
+                  type="text"
                   placeholder="Your Name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
                   suppressHydrationWarning
-                  className="w-full px-4 py-2 rounded-lg bg-background border border-border text-foreground placeholder:text-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background/40 border border-border/50 text-foreground text-sm placeholder:text-foreground/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
                 />
                 <input
                   type="email"
-                  placeholder="Your email"
+                  placeholder="Your Email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   suppressHydrationWarning
-                  className="w-full px-4 py-2 rounded-lg bg-background border border-border text-foreground placeholder:text-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background/40 border border-border/50 text-foreground text-sm placeholder:text-foreground/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
                 />
-                <textarea
-                  placeholder="Message"
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  required
-                  rows={3}
-                  suppressHydrationWarning
-                  className="w-full px-4 py-2 rounded-lg bg-background border border-border text-foreground placeholder:text-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary resize-none"
-                />
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  suppressHydrationWarning
-                  className="w-full px-4 py-2 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
-                >
-                  {isSubmitting ? 'Sending...' : 'Send'}
-                </button>
-              </form>
-            </div>
+              </div>
+              <textarea
+                placeholder="Write your message here..."
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                required
+                rows={3}
+                suppressHydrationWarning
+                className="w-full px-4 py-2.5 rounded-xl bg-background/40 border border-border/50 text-foreground text-sm placeholder:text-foreground/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none"
+              />
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                suppressHydrationWarning
+                className="group w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:bg-primary/95 shadow-md shadow-primary/10 transition-all text-sm disabled:opacity-50"
+              >
+                {isSubmitting ? (
+                  <span>Sending...</span>
+                ) : (
+                  <>
+                    <span>Send Message</span>
+                    <Send size={14} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </>
+                )}
+              </button>
+            </form>
           </div>
 
-          {/* Copyright */}
-          <div className="border-t border-border mt-8 pt-8 text-center text-foreground/60 text-sm">
-            <p>© {year} Farell Elghifari Putratama. All rights reserved.</p>
+        </div>
+
+        {/* Bottom copyright section */}
+        <div className="border-t border-border/40 mt-16 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-foreground/50">
+          <p>© {year} Farell Elghifari Putratama. All rights reserved.</p>
+          <div className="flex gap-4">
+            <a href="mailto:farellelghifari@gmail.com" className="hover:underline">Contact</a>
+            <span>•</span>
+            <Link href="/links" className="hover:underline">Links</Link>
           </div>
         </div>
-      </footer>
-
-    </>
+      </div>
+    </footer>
   )
 }

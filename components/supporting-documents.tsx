@@ -44,23 +44,23 @@ export function SupportingDocuments({
   return (
     <>
       {/* Supporting Documents */}
-      <div className="rounded-lg border border-border bg-card/50 backdrop-blur-sm p-4">
+      <div className="rounded-2xl border border-border bg-card/40 backdrop-blur-xl p-5 shadow-sm">
 
-        <h4 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
+        <h4 className="text-xs font-bold uppercase tracking-wider text-foreground/50 mb-4 flex items-center gap-2">
           <FileText size={16} className="text-primary" />
           {title}
         </h4>
 
-        <div className="space-y-2">
+        <div className="space-y-2.5">
 
           {documents.map((doc) => (
             <button
               key={doc.id}
               onClick={() => handleDocumentClick(doc)}
               className={cn(
-                'w-full flex items-center gap-3 px-3 py-2 rounded-lg',
-                'bg-background/50 border border-border/50',
-                'hover:bg-primary/10 hover:border-primary/30',
+                'w-full flex items-center gap-3 px-4 py-3 rounded-xl',
+                'bg-background/40 border border-border/50',
+                'hover:bg-primary/10 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5',
                 'transition-all duration-200 group text-left'
               )}
             >
@@ -74,22 +74,22 @@ export function SupportingDocuments({
               )}
 
               {(doc.type === 'link' || doc.type === 'external') && (
-                <LinkIcon size={18} className="text-blue-500 flex-shrink-0" />
+                <LinkIcon size={18} className="text-primary flex-shrink-0" />
               )}
 
               <div className="flex-1 min-w-0">
-                <p className="text-sm text-foreground truncate group-hover:text-primary transition-colors">
+                <p className="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
                   {doc.title}
                 </p>
 
-                <p className="text-xs text-foreground/50">
+                <p className="text-[11px] text-foreground/50 mt-0.5">
                   {doc.type === 'pdf' && 'PDF Document'}
                   {doc.type === 'youtube' && 'YouTube Video'}
-                  {(doc.type === 'link' || doc.type === 'external') && 'Open Article'}
+                  {(doc.type === 'link' || doc.type === 'external') && 'External Article'}
                 </p>
               </div>
 
-              <span className="text-xs text-foreground/50">
+              <span className="text-xs font-bold text-primary opacity-70 group-hover:opacity-100 transition-opacity">
                 {doc.type === 'youtube' ? 'Watch' : 'View'}
               </span>
 
@@ -103,19 +103,19 @@ export function SupportingDocuments({
       {isModalOpen && selectedDoc && (
 
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4"
           onClick={() => setIsModalOpen(false)}
         >
 
           <div
-            className="bg-background rounded-lg border border-border w-[1000px] max-h-[90vh] overflow-hidden flex flex-col"
+            className="bg-background/95 backdrop-blur-2xl rounded-2xl border border-border w-[1000px] max-h-[90vh] overflow-hidden flex flex-col shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
 
             {/* HEADER */}
             <div className="flex items-center justify-between p-4 border-b border-border">
 
-              <h3 className="text-lg font-semibold text-foreground truncate">
+              <h3 className="text-base font-bold text-foreground truncate max-w-[50%]">
                 {selectedDoc.title}
               </h3>
 
@@ -123,25 +123,27 @@ export function SupportingDocuments({
 
                 <button
                   onClick={() => setZoom((z) => Math.max(0.5, z - 0.1))}
-                  className="px-2 py-1 text-sm border rounded"
+                  className="w-8 h-8 flex items-center justify-center text-sm border border-border rounded-lg bg-background hover:bg-foreground/5 transition-colors font-bold"
                 >
                   -
                 </button>
 
-                <span className="text-sm w-12 text-center">
+                <span className="text-xs font-semibold w-12 text-center">
                   {Math.round(zoom * 100)}%
                 </span>
 
                 <button
                   onClick={() => setZoom((z) => Math.min(3, z + 0.1))}
-                  className="px-2 py-1 text-sm border rounded"
+                  className="w-8 h-8 flex items-center justify-center text-sm border border-border rounded-lg bg-background hover:bg-foreground/5 transition-colors font-bold"
                 >
                   +
                 </button>
 
+                <div className="w-px h-6 bg-border mx-1" />
+
                 <button
                   onClick={() => setIsModalOpen(false)}
-                  className="p-2 hover:bg-primary/10 rounded-lg transition-colors"
+                  className="p-2 hover:bg-primary/10 rounded-lg transition-colors text-foreground/70 hover:text-foreground"
                 >
                   <X size={20} />
                 </button>
@@ -165,7 +167,7 @@ export function SupportingDocuments({
                   >
                     <iframe
                       src={`${selectedDoc.url}#toolbar=0`}
-                      className="w-[900px] h-[1100px] border rounded"
+                      className="w-[900px] h-[1100px] border border-border/80 rounded-xl bg-white"
                       title={selectedDoc.title}
                     />
                   </div>
@@ -175,8 +177,8 @@ export function SupportingDocuments({
 
               {/* YOUTUBE */}
               {selectedDoc.type === 'youtube' && (
-                <div className="w-full h-full flex items-center justify-center p-4">
-                  <div className="w-full max-w-4xl aspect-video">
+                <div className="w-full h-full flex items-center justify-center p-6">
+                  <div className="w-full max-w-4xl aspect-video shadow-2xl rounded-xl overflow-hidden border border-border">
                     <iframe
                       width="100%"
                       height="100%"
@@ -185,7 +187,7 @@ export function SupportingDocuments({
                       frameBorder="0"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       allowFullScreen
-                      className="rounded-lg"
+                      className="w-full h-full"
                     />
                   </div>
                 </div>

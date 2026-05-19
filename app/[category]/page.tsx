@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { useEffect, useState, useRef } from 'react'
 import { AccordionItem } from '@/components/accordion-item'
 import { scrollLockToElement } from "@/lib/scroll-lock"
+import { Search, X } from 'lucide-react'
 
 const categoryTitles: { [key: string]: string } = {
   education: 'Education',
@@ -54,6 +55,7 @@ export default function CategoryPage({ params }: { params: Promise<{ category: s
   const [title, setTitle] = useState<string>('')
   const [description, setDescription] = useState<string>('')
   const [isPlaceholder, setIsPlaceholder] = useState<boolean>(false)
+  const [searchQuery, setSearchQuery] = useState<string>('')
 
   const [groupedItems, setGroupedItems] = useState<Record<string, any[]>>({})
   const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({})
@@ -63,6 +65,10 @@ export default function CategoryPage({ params }: { params: Promise<{ category: s
 
   useEffect(() => {
     params.then(({ category }) => {
+      if (category === 'links' || category === 'contact' || category === 'projects') {
+        window.location.href = `/${category}`
+        return
+      }
 
       setCategory(category)
 
@@ -124,9 +130,7 @@ export default function CategoryPage({ params }: { params: Promise<{ category: s
   }, [params])
 
   const handleCategoryToggle = (groupName: string) => {
-
     const willOpen = !expandedCategories[groupName]
-
     const newState: Record<string, boolean> = {}
 
     Object.keys(groupedItems).forEach(group => {
@@ -137,192 +141,291 @@ export default function CategoryPage({ params }: { params: Promise<{ category: s
     setOpenId(null)
 
     if (willOpen) {
-    setTimeout(() => {
-    const el = groupRefs.current[groupName]
-    if (el) scrollLockToElement(el)
-  }, 120)
+      setTimeout(() => {
+        const el = groupRefs.current[groupName]
+        if (el) scrollLockToElement(el)
+      }, 120)
     }
   }
+
+  // Filter logic
+  const getFilteredItems = (allItems: any[]) => {
+    if (!searchQuery) return allItems
+    const query = searchQuery.toLowerCase().trim()
+    return allItems.filter(item => {
+      const matchTitle = (item.title || item.school || item.company || item.organization || item.name || '').toLowerCase().includes(query)
+      const matchSubtitle = (item.subtitle || item.degree || item.field || item.issuer || item.position || item.role || '').toLowerCase().includes(query)
+      const matchSummary = (item.description || item.summary || '').toLowerCase().includes(query)
+      const matchTags = (item.tags || []).some((tag: string) => tag.toLowerCase().includes(query))
+      const matchKeyPoints = [
+        ...(item.details || []),
+        ...(item.responsibilities || []),
+        ...(item.achievements || [])
+      ].some(p => {
+        const text = typeof p === 'string' ? p : (p.title || '')
+        return text.toLowerCase().includes(query)
+      })
+
+      return matchTitle || matchSubtitle || matchSummary || matchTags || matchKeyPoints
+    })
+  }
+
+  const getFilteredGroupedItems = () => {
+    if (!searchQuery) return groupedItems
+    const filtered: Record<string, any[]> = {}
+    Object.entries(groupedItems).forEach(([groupName, groupItems]) => {
+      const matched = getFilteredItems(groupItems)
+      if (matched.length > 0) {
+        filtered[groupName] = matched
+      }
+    })
+    return filtered
+  }
+
+  const filteredGrouped = getFilteredGroupedItems()
+  const filteredSingleItems = getFilteredItems(items)
+
+  const totalFilteredCount = category === 'certification'
+    ? Object.values(filteredGrouped).reduce((acc, curr) => acc + curr.length, 0)
+    : filteredSingleItems.length
 
   return (
     <div className="relative overflow-hidden min-h-[calc(100vh-80px)]">
 
-      <section className="px-4 py-30 md:px-6">
-
+      <section className="px-4 py-32 md:px-6">
         <div className="mx-auto max-w-4xl">
 
-          <div className="mb-12 space-y-4 md:mb-10">
+          <div className="mb-8 space-y-4 animate-fade-in-up">
 
             <div className="flex items-center gap-3">
-              <h1 className="text-5xl md:text-6xl font-bold text-foreground text-balance">
+              <h1 className="text-5xl md:text-6xl font-black text-foreground text-balance tracking-tight">
                 {title}
               </h1>
 
               {isPlaceholder && (
-                <span className="text-xs font-medium px-2 py-1 rounded-full bg-primary/10 text-primary">
-                  Skeleton
+                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary">
+                  Skeleton Draft
                 </span>
               )}
             </div>
 
-            <p className="max-w-2xl text-lg text-foreground/70 md:text-xl">
+            <p className="max-w-2xl text-lg text-foreground/75 md:text-xl leading-relaxed">
               {description}
             </p>
 
-            <p className="text-sm text-foreground/60 font-medium">
-              {items.length} items
+            <p className="text-xs text-foreground/50 font-bold uppercase tracking-wider">
+              {searchQuery ? `${totalFilteredCount} matching` : `${items.length} total`} item{items.length !== 1 ? 's' : ''}
             </p>
 
           </div>
 
-          <div className="space-y-4 animate-fade-in">
-
-            {category === 'certification' && Object.keys(groupedItems).length > 0 ? (
-
-              Object.entries(groupedItems).map(([groupName, groupItems]) => (
-
-                <div
-                  key={groupName}
-                  ref={(el) => { groupRefs.current[groupName] = el }}
-                  className="space-y-4 first:pt-0"
+          {/* SEARCH & FILTER BAR */}
+          <div className="mb-10 space-y-4 animate-fade-in-up" style={{ animationDelay: '100ms' }}>
+            <div className="relative flex items-center">
+              <span className="absolute left-4 text-foreground/40">
+                <Search size={18} />
+              </span>
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={`Search ${title.toLowerCase()} by skill, company, title, or keyword...`}
+                className="w-full pl-11 pr-10 py-3.5 rounded-2xl border border-border/60 bg-card/30 backdrop-blur-xl text-foreground placeholder:text-foreground/45 text-sm focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/25 shadow-sm transition-all"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-4 text-foreground/45 hover:text-foreground transition-colors"
                 >
+                  <X size={16} />
+                </button>
+              )}
+            </div>
+            {searchQuery && (
+              <div className="flex items-center justify-between text-xs text-foreground/50 px-1 animate-fade-in-up">
+                <span>
+                  Found {totalFilteredCount} matching item(s) for &ldquo;{searchQuery}&rdquo;
+                </span>
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="font-bold text-primary hover:underline transition-all"
+                >
+                  Reset Filter
+                </button>
+              </div>
+            )}
+          </div>
 
-                  <button
-                    onClick={() => handleCategoryToggle(groupName)}
-                    className={cn(
-                      "w-full text-left transition-all duration-200 rounded-lg p-4 border",
-                      expandedCategories[groupName]
-                        ? "bg-transparent border-foreground/20"
-                        : "bg-background/30 hover:bg-background/50 backdrop-blur-sm border-foreground/15 hover:border-foreground/25"
-                    )}
-                  >
+          <div className="space-y-6">
 
-                    <div className="flex flex-col gap-1.5">
-
-                      <div className="flex items-center justify-between">
-
-                        <h2 className="text-2xl font-semibold text-foreground">
-                          {groupName}
-                        </h2>
-
-                        <span className={cn(
-                          "transition-transform duration-300",
-                          !expandedCategories[groupName] && "-rotate-90"
-                        )}>
-                          <svg width="24" height="24" viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" strokeWidth="2"
-                            className="text-foreground/70">
-                            <polyline points="6 9 12 15 18 9"></polyline>
-                          </svg>
-                        </span>
-
-                      </div>
-
-                      <div className="flex flex-col gap-1">
-
-                        <span className="text-sm font-medium text-primary italic">
-                          {groupDescriptions[groupName] || "Professional credentials in this field."}
-                        </span>
-
-                        <span className="text-sm text-foreground/60">
-                          {groupItems?.length || 0} certification
-                          {groupItems?.length !== 1 ? 's' : ''}
-                        </span>
-
-                      </div>
-
-                    </div>
-
-                  </button>
-
-                  {expandedCategories[groupName] && (
-
-                    <div className="space-y-4">
-
-                      {groupItems.map((item: any, index: number) => {
-
-                        const itemId = item.id ?? `cert-${index}`
-                        const manualData = manualLogos[item.title]
-
-                        return (
-
-                          <div
-                            key={itemId}
-                            className="animate-fade-in-up"
-                            style={{ animationDelay: `${index * 50}ms` }}
-                          >
-
-                            <AccordionItem
-                              {...item}
-                              id={itemId}
-                              title={item.title || item.name}
-                              subtitle={item.issuer}
-                              summary={item.description || item.summary}
-                              startDate={item.issueDate}
-                              endDate={item.expirationDate}
-                              logo={manualData?.logoLembaga || item.logo || item.image || item.issuerLogo}
-                              skills={manualData?.skillsLogos || item.skills}
-                              isOpen={openId === itemId}
-                              onToggle={() =>
-                                setOpenId(openId === itemId ? null : itemId)
-                              }
-                              category={category}
-                            />
-
-                          </div>
-                        )
-                      })}
-
-                    </div>
-
-                  )}
-
-                </div>
-
-              ))
-
-            ) : (
-
-              items.map((item: any, index: number) => {
-
-                const itemId = item.id ?? `${category}-${index}`
-
-                return (
+            {category === 'certification' ? (
+              Object.keys(filteredGrouped).length > 0 ? (
+                Object.entries(filteredGrouped).map(([groupName, groupItems], index) => (
 
                   <div
-                    key={itemId}
-                    className="animate-fade-in-up"
-                    style={{ animationDelay: `${index * 50}ms` }}
+                    key={groupName}
+                    ref={(el) => { groupRefs.current[groupName] = el }}
+                    className="space-y-4 first:pt-0 animate-fade-in-up"
+                    style={{ animationDelay: `${(index + 1) * 80}ms` }}
                   >
 
-                    <AccordionItem
-                      {...item}
-                      id={itemId}
-                      title={item.title || item.school || item.company || item.organization || item.name}
-                      subtitle={item.subtitle || item.degree || item.field || item.issuer || item.position || item.role}
-                      summary={item.description || item.summary}
-                      startDate={item.startDate || item.issueDate}
-                      endDate={item.endDate || item.expirationDate}
-                      isOpen={openId === itemId}
-                      onToggle={() =>
-                        setOpenId(openId === itemId ? null : itemId)
-                      }
-                      category={category}
-                    />
+                    <button
+                      onClick={() => handleCategoryToggle(groupName)}
+                      className={cn(
+                        "w-full text-left transition-all duration-300 rounded-2xl p-5 border shadow-sm",
+                        (searchQuery || expandedCategories[groupName])
+                          ? "bg-primary/5 border-primary/25 shadow-md shadow-primary/3"
+                          : "bg-card/40 hover:bg-card/60 backdrop-blur-xl border-border/80 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5"
+                      )}
+                    >
+
+                      <div className="flex flex-col gap-2">
+
+                        <div className="flex items-center justify-between">
+
+                          <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">
+                            {groupName}
+                          </h2>
+
+                          {!searchQuery && (
+                            <div className={cn(
+                              "flex items-center justify-center w-8 h-8 rounded-full border border-border/60 bg-background/50 text-foreground/50 shadow-sm transition-all duration-300",
+                              expandedCategories[groupName] && "bg-primary text-primary-foreground border-primary rotate-180"
+                            )}>
+                              <svg width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" strokeWidth="2.5"
+                                className="transition-transform duration-300">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                              </svg>
+                            </div>
+                          )}
+
+                        </div>
+
+                        <div className="flex flex-col gap-1.5">
+
+                          <span className="text-xs sm:text-sm font-semibold text-primary/90 italic">
+                            {groupDescriptions[groupName] || "Professional credentials in this field."}
+                          </span>
+
+                          <span className="text-xs text-foreground/50 font-bold uppercase tracking-wider">
+                            {groupItems?.length || 0} credential{groupItems?.length !== 1 ? 's' : ''}
+                          </span>
+
+                        </div>
+
+                      </div>
+
+                    </button>
+
+                    {(searchQuery || expandedCategories[groupName]) && (
+
+                      <div className="space-y-4 pt-1">
+
+                        {groupItems.map((item: any, itemIdx: number) => {
+
+                          const itemId = item.id ?? `cert-${itemIdx}`
+                          const manualData = manualLogos[item.title]
+
+                          return (
+
+                            <div
+                              key={itemId}
+                              className="animate-fade-in-up"
+                              style={{ animationDelay: `${itemIdx * 50}ms` }}
+                            >
+
+                              <AccordionItem
+                                {...item}
+                                id={itemId}
+                                title={item.title || item.name}
+                                subtitle={item.issuer}
+                                summary={item.description || item.summary}
+                                startDate={item.issueDate}
+                                endDate={item.expirationDate}
+                                logo={manualData?.logoLembaga || item.logo || item.image || item.issuerLogo}
+                                skills={manualData?.skillsLogos || item.skills}
+                                isOpen={openId === itemId}
+                                onToggle={() =>
+                                  setOpenId(openId === itemId ? null : itemId)
+                                }
+                                category={category}
+                              />
+
+                            </div>
+                          )
+                        })}
+
+                      </div>
+
+                    )}
 
                   </div>
 
-                )
-              })
+                ))
+              ) : (
+                <div className="text-center py-16 border border-dashed border-border/80 rounded-2xl bg-card/20 backdrop-blur-xl animate-fade-in-up">
+                  <p className="text-foreground/50 text-sm font-medium">No certifications match &ldquo;{searchQuery}&rdquo;</p>
+                  <p className="text-foreground/40 text-xs mt-1">Try searching for other words like &ldquo;Safety&rdquo;, &ldquo;Piping&rdquo;, or &ldquo;ISO&rdquo;.</p>
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="mt-4 px-4 py-2 text-xs font-semibold rounded-xl bg-primary/10 border border-primary/20 text-primary hover:bg-primary/20 transition-all"
+                  >
+                    Clear Search Filter
+                  </button>
+                </div>
+              )
 
+            ) : (
+              filteredSingleItems.length > 0 ? (
+                filteredSingleItems.map((item: any, index: number) => {
+
+                  const itemId = item.id ?? `${category}-${index}`
+
+                  return (
+
+                    <div
+                      key={itemId}
+                      className="animate-fade-in-up"
+                      style={{ animationDelay: `${(index + 1) * 80}ms` }}
+                    >
+
+                      <AccordionItem
+                        {...item}
+                        id={itemId}
+                        title={item.title || item.school || item.company || item.organization || item.name}
+                        subtitle={item.subtitle || item.degree || item.field || item.issuer || item.position || item.role}
+                        summary={item.description || item.summary}
+                        startDate={item.startDate || item.issueDate}
+                        endDate={item.endDate || item.expirationDate}
+                        isOpen={openId === itemId}
+                        onToggle={() =>
+                          setOpenId(openId === itemId ? null : itemId)
+                        }
+                        category={category}
+                      />
+
+                    </div>
+
+                  )
+                })
+              ) : (
+                <div className="text-center py-16 border border-dashed border-border/80 rounded-2xl bg-card/20 backdrop-blur-xl animate-fade-in-up">
+                  <p className="text-foreground/50 text-sm font-medium">No items match &ldquo;{searchQuery}&rdquo;</p>
+                  <p className="text-foreground/40 text-xs mt-1">Try searching for other keywords like skills, companies, or roles.</p>
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="mt-4 px-4 py-2 text-xs font-semibold rounded-xl bg-primary/10 border border-primary/20 text-primary hover:bg-primary/20 transition-all"
+                  >
+                    Clear Search Filter
+                  </button>
+                </div>
+              )
             )}
 
           </div>
-
         </div>
-
       </section>
-
     </div>
   )
-}
+}

@@ -4,67 +4,63 @@ import React, { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { portfolioData } from '@/data/portfolio'
-import { ChevronLeft, FileText, Youtube } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import { SupportingDocuments } from '@/components/supporting-documents'
-import { SkillsSection } from '@/components/skills-section'
 import { GlassCard } from '@/components/glass-card'
 
-interface ProjectDetailPageProps {
-  params: Promise<{ id: string }>
-}
-
-export default function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const [project, setProject] = useState<any>(null)
+export default function ExperienceDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const [experience, setExperience] = useState<any>(null)
   const [imageIndex, setImageIndex] = useState(0)
 
   React.useEffect(() => {
     params.then(({ id }) => {
-      const foundProject = portfolioData.experience.find(p => p.id === id)
-      setProject(foundProject || null)
+      const foundExperience = portfolioData.experience.find(exp => exp.id === id)
+      setExperience(foundExperience || null)
     })
   }, [params])
 
-  if (!project) {
+  if (!experience) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <GlassCard className="p-8">
-          <p className="text-lg text-foreground/70">Project not found</p>
-          <Link href="/experience" className="text-primary hover:text-primary/80 mt-4 inline-block">
-            ← Back to Projects
+          <p className="text-lg text-foreground/70">Experience not found</p>
+          <Link href="/experience" className="text-primary hover:text-primary/80 mt-4 inline-block font-semibold">
+            ← Back to Experience
           </Link>
         </GlassCard>
       </div>
     )
   }
 
-  const currentImage = project.images?.[imageIndex] || null
+  const currentImage = experience.images?.[imageIndex] || null
 
   return (
-    <main className="min-h-screen pt-33 pb-16">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <main className="min-h-screen pt-24 md:pt-32 pb-16">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="space-y-8">
         {/* Back Button */}
         <Link
           href="/experience"
-          className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors"
+          className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-semibold"
         >
           <ChevronLeft size={20} />
-          <span>Back to Projects</span>
+          <span>Back to Experience</span>
         </Link>
 
-        {/* Project Header */}
+        {/* Experience Header */}
         <div className="space-y-4">
           <div className="flex flex-col gap-2">
-            <h1 className="text-4xl md:text-5xl font-bold text-foreground text-balance">
-              {project.position}
+            <h1 className="text-4xl md:text-5xl font-black text-foreground text-balance tracking-tight">
+              {experience.position}
             </h1>
-            <p className="text-xl text-primary font-medium">{project.company}</p>
-            <p className="text-sm text-foreground/60">{project.startDate} - {project.endDate}</p>
+            <p className="text-xl text-primary font-bold">{experience.company}</p>
+            <p className="text-sm text-foreground/60">{experience.startDate} - {experience.endDate}</p>
           </div>
-          <div className='flex gap-2'>
-            {project.tags.map((tag) => (
+          <div className='flex flex-wrap gap-2'>
+            {experience.tags.map((tag: string) => (
               <span
                 key={tag}
-                className="px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium gap-4"
+                className="px-3.5 py-1.5 rounded-xl bg-primary/10 border border-primary/20 text-primary text-xs font-semibold"
               >
                 {tag}
               </span>
@@ -77,22 +73,21 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
           <div className="lg:col-span-2 space-y-8">
             {/* Image Carousel */}
             {currentImage && (
-              <GlassCard className="overflow-hidden">
+              <GlassCard className="overflow-hidden p-0 border-border/60">
                 <div className="space-y-4">
-                  <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-muted">
+                  <div className="relative w-full aspect-video rounded-t-2xl overflow-hidden bg-muted/30">
                     <Image
                       src={currentImage}
-                      alt={`${project.position} - Image ${imageIndex + 1}`}
-                      width={800}
-                      height={450}
+                      alt={`${experience.position} - Image ${imageIndex + 1}`}
+                      fill
                       className="w-full h-full object-cover"
                     />
                   </div>
 
                   {/* Image Navigation */}
-                  {project.images && project.images.length > 1 && (
+                  {experience.images && experience.images.length > 1 && (
                     <div className="p-4 flex items-center justify-center gap-2">
-                      {project.images.map((_, index) => (
+                      {experience.images.map((_: string | object, index: number) => (
                         <button
                           key={index}
                           onClick={() => setImageIndex(index)}
@@ -111,23 +106,23 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
             )}
 
             {/* Description */}
-            <GlassCard>
+            <GlassCard className="border-border/60 p-6 sm:p-8">
               <div className="space-y-4">
-                <h2 className="text-2xl font-semibold text-foreground">Project Overview</h2>
-                <p className="text-foreground/80 leading-relaxed whitespace-pre-wrap">
-                  {project.description}
+                <h2 className="text-xl font-bold text-foreground uppercase tracking-wider text-foreground/50">Experience Overview</h2>
+                <p className="text-foreground/80 leading-relaxed whitespace-pre-wrap text-sm sm:text-base">
+                  {experience.description}
                 </p>
               </div>
             </GlassCard>
 
             {/* Key Achievements */}
-            {project.achievements && project.achievements.length > 0 && (
-              <GlassCard>
+            {experience.achievements && experience.achievements.length > 0 && (
+              <GlassCard className="border-border/60 p-6 sm:p-8">
                 <div className="space-y-4">
-                  <h2 className="text-2xl font-semibold text-foreground">Key Achievements</h2>
-                  <ul className="space-y-3">
-                    {project.achievements.map((achievement, index) => (
-                      <li key={index} className="flex gap-3 text-foreground/80">
+                  <h2 className="text-xl font-bold text-foreground uppercase tracking-wider text-foreground/50">Key Achievements</h2>
+                  <ul className="grid grid-cols-1 gap-3">
+                    {experience.achievements.map((achievement: any, index: number) => (
+                      <li key={index} className="flex gap-3 text-foreground/85 text-sm sm:text-base bg-background/20 border border-border/30 rounded-xl p-3.5 hover:border-primary/20 hover:bg-background/45 transition-all duration-200">
                         <span className="text-primary font-bold flex-shrink-0">✓</span>
                         <span>{achievement}</span>
                       </li>
@@ -136,55 +131,37 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 </div>
               </GlassCard>
             )}
-
-            {/* Skills */}
-            {/* {project.tags && project.tags.length > 0 && (
-              <GlassCard>
-                <div className="space-y-4">
-                  <h2 className="text-2xl font-semibold text-foreground">Technologies & Skills</h2>
-                  <div className="flex flex-wrap gap-2">
-                    {project.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </GlassCard>
-            )} */}
           </div>
 
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Quick Info */}
-            <GlassCard>
+            <GlassCard className="border-border/60 p-6">
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-foreground">Project Details</h3>
-                <div className="space-y-3">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-foreground/50">Role Details</h3>
+                <div className="space-y-4">
                   <div>
-                    <p className="text-sm text-foreground/60">Company</p>
-                    <p className="text-foreground font-medium">{project.company}</p>
+                    <p className="text-xs text-foreground/50">Company</p>
+                    <p className="text-foreground font-bold text-sm sm:text-base">{experience.company}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-foreground/60">Position</p>
-                    <p className="text-foreground font-medium">{project.position}</p>
+                    <p className="text-xs text-foreground/50">Position</p>
+                    <p className="text-foreground font-bold text-sm sm:text-base">{experience.position}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-foreground/60">Duration</p>
-                    <p className="text-foreground font-medium">{project.startDate} - {project.endDate}</p>
+                    <p className="text-xs text-foreground/50">Duration</p>
+                    <p className="text-foreground font-bold text-sm sm:text-base">{experience.startDate} - {experience.endDate}</p>
                   </div>
                 </div>
               </div>
             </GlassCard>
 
             {/* Supporting Documents */}
-            {project.supportingDocuments && project.supportingDocuments.length > 0 && (
-              <SupportingDocuments documents={project.supportingDocuments} title="Project Documents" />
+            {experience.supportingDocuments && experience.supportingDocuments.length > 0 && (
+              <SupportingDocuments documents={experience.supportingDocuments} title="Role Documents" />
             )}
           </div>
+        </div>
         </div>
       </div>
     </main>

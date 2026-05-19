@@ -34,7 +34,7 @@ export default function OrganizationAllPage() {
 
   return (
     <div className="relative overflow-hidden min-h-[calc(100vh-80px)]">
-      <section className="px-4 py-16 md:px-6">
+      <section className="px-4 py-24 md:py-32 md:px-6 max-w-4xl mx-auto">
         <motion.div 
           initial="initial"
           animate="animate"

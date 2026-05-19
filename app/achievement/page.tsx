@@ -4,6 +4,27 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { portfolioData } from '@/data/portfolio';
 import { AccordionItem } from '@/components/accordion-item';
+import { motion } from 'framer-motion';
+
+const containerVariants = {
+  initial: { opacity: 0 },
+  animate: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.1
+    }
+  }
+};
+
+const fadeInUp = {
+  initial: { opacity: 0, y: 20 },
+  animate: { 
+    opacity: 1, 
+    y: 0,
+    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } 
+  }
+};
 
 export default function AchievementsPage() {
   const [openId, setOpenId] = useState<string | null>(null);
@@ -31,35 +52,40 @@ export default function AchievementsPage() {
   }
 
   return (
-    <div className="relative overflow-hidden  min-h-[calc(100vh-80px)]">
-      <section className="px-4 py-30 md:px-6">
-        <div className="mx-auto max-w-4xl">
-          <div className="mb-12 space-y-4 md:mb-10">
+    <div className="relative overflow-hidden min-h-[calc(100vh-80px)]">
+      <section className="px-4 py-32 md:px-6">
+        <motion.div 
+          initial="initial"
+          animate="animate"
+          variants={containerVariants}
+          className="mx-auto max-w-4xl"
+        >
+          <motion.div variants={fadeInUp} className="mb-12 space-y-4 md:mb-10">
             <h1 className="text-5xl md:text-6xl font-bold text-foreground">Achievements</h1>
             <p className="text-lg text-foreground/70">Awards and recognitions</p>
-          </div>
+          </motion.div>
 
           <div className="space-y-4">
-            {allAchievements.map((item: any) => (
-              <div key={item.id}>
-                <AccordionItem
-                  id={item.id}
-                  title={item.title}
-                  subtitle={item.category}
-                  summary={item.description}
-                  details={item.details || []}
-                  tags={item.tags || []}
-                  images={item.images || []}
-                  logo={item.logo}
-                  startDate={item.date}
-                  endDate={item.date}
-                  isOpen={openId === item.id}
-                  onToggle={() => setOpenId(openId === item.id ? null : item.id)}
-                />
-              </div>
+            {allAchievements.map((item: any, index: number) => (
+              <AccordionItem
+                key={item.id}
+                id={item.id}
+                title={item.title}
+                subtitle={item.category}
+                summary={item.description}
+                details={item.details || []}
+                tags={item.tags || []}
+                images={item.images || []}
+                logo={item.logo}
+                startDate={item.date}
+                endDate={item.date}
+                isOpen={openId === item.id}
+                onToggle={() => setOpenId(openId === item.id ? null : item.id)}
+                variants={fadeInUp}
+              />
             ))}
           </div>
-        </div>
+        </motion.div>
       </section>
     </div>
   )

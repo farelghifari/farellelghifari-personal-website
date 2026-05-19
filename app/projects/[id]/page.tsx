@@ -3,10 +3,31 @@
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import Image from 'next/image'
+import { motion } from 'framer-motion'
 import { GlassCard } from '@/components/glass-card'
 import { SupportingDocuments } from '@/components/supporting-documents'
-import { ArrowLeft, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowLeft, ExternalLink, ChevronLeft, ChevronRight, Briefcase, FileText, Activity, Tags, CheckCircle2 } from 'lucide-react'
 import { useState } from 'react'
+
+const containerVariants = {
+  initial: { opacity: 0 },
+  animate: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.08,
+      delayChildren: 0.05
+    }
+  }
+}
+
+const fadeInUp = {
+  initial: { opacity: 0, y: 15 },
+  animate: { 
+    opacity: 1, 
+    y: 0,
+    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } 
+  }
+}
 
 interface Project {
   id: string
@@ -148,12 +169,12 @@ export default function ProjectDetailPage() {
 
   if (!project) {
     return (
-      <div className="relative min-h-[calc(100vh-80px)] overflow-hidden ">
+      <div className="relative min-h-[calc(100vh-80px)] overflow-hidden">
         <div className="flex min-h-[calc(100vh-80px)] flex-col items-center justify-center px-4">
           <h1 className="mb-4 text-4xl font-bold text-foreground">Project not found</h1>
           <Link
             href="/projects"
-            className="flex items-center gap-2 rounded-lg bg-primary text-primary-foreground px-6 py-3 font-medium transition-all hover:bg-primary/90"
+            className="flex items-center gap-2 rounded-xl bg-primary text-primary-foreground px-6 py-3 font-semibold transition-all hover:bg-primary/90"
           >
             Back to Projects
           </Link>
@@ -162,135 +183,230 @@ export default function ProjectDetailPage() {
     )
   }
 
+  const renderDescription = (description: string) => {
+    const lines = description.split('\n');
+    const introParagraphs: string[] = [];
+    const bulletPoints: string[] = [];
+    const outroParagraphs: string[] = [];
+    let isBulletSection = false;
+
+    lines.forEach(line => {
+      const trimmed = line.trim();
+      if (trimmed.startsWith('•')) {
+        isBulletSection = true;
+        bulletPoints.push(trimmed.substring(1).trim());
+      } else if (trimmed) {
+        if (isBulletSection) {
+          outroParagraphs.push(trimmed);
+        } else {
+          introParagraphs.push(trimmed);
+        }
+      }
+    });
+
+    return (
+      <div className="space-y-6">
+        {introParagraphs.length > 0 && (
+          <div className="space-y-3">
+            {introParagraphs.map((para, i) => (
+              <p key={i} className="text-foreground/80 leading-relaxed text-sm sm:text-base">
+                {para}
+              </p>
+            ))}
+          </div>
+        )}
+
+        {bulletPoints.length > 0 && (
+          <div className="space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-foreground/50 pt-2">Key Areas & Responsibilities</h3>
+            <div className="grid gap-3">
+              {bulletPoints.map((bullet, i) => {
+                const parts = bullet.split(/ - | – /);
+                const title = parts[0];
+                const detail = parts.slice(1).join(' - ');
+                return (
+                  <div key={i} className="flex gap-4 p-4 rounded-2xl border border-border/40 bg-background/20 dark:bg-card/10 hover:border-primary/20 hover:bg-background/30 transition-all shadow-sm">
+                    <CheckCircle2 className="text-primary w-5 h-5 flex-shrink-0 mt-0.5" />
+                    <div className="space-y-0.5">
+                      <h4 className="font-bold text-foreground text-sm sm:text-base">{title}</h4>
+                      {detail && <p className="text-xs sm:text-sm text-foreground/70 leading-relaxed">{detail}</p>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {outroParagraphs.length > 0 && (
+          <div className="border-t border-border/40 pt-4 mt-6">
+            {outroParagraphs.map((para, i) => (
+              <p key={i} className="text-foreground/75 italic leading-relaxed text-xs sm:text-sm">
+                {para}
+              </p>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="relative overflow-hidden min-h-[calc(100vh-80px)]">
-      <section className="px-4 py-16 pt-33 md:px-6">
-        <div className="mx-auto max-w-4xl">
+      <section className="px-4 py-24 md:py-32 md:px-6">
+        <motion.div
+          initial="initial"
+          animate="animate"
+          variants={containerVariants}
+          className="mx-auto max-w-6xl"
+        >
           {/* Back Button */}
-          <Link
-            href="/projects"
-            className="mb-8 inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors"
-          >
-            <ArrowLeft size={20} />
-            Back to Projects
-          </Link>
+          <motion.div variants={fadeInUp}>
+            <Link
+              href="/projects"
+              className="mb-8 inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-semibold"
+            >
+              <ChevronLeft size={20} />
+              <span>Back to Projects</span>
+            </Link>
+          </motion.div>
 
-          {/* Header */}
-          <div className="mb-12 space-y-4">
-            <h1 className="text-5xl md:text-6xl font-bold text-foreground text-balance">
+          {/* Title Header */}
+          <motion.div variants={fadeInUp} className="mb-10">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-foreground text-balance tracking-tight leading-tight">
               {project.title}
             </h1>
+          </motion.div>
 
-            {/* Meta Info */}
-            <div className="flex flex-wrap gap-4 text-foreground/70">
-              <div>
-                <p className="text-sm text-foreground/60">Role</p>
-                <p className="text-foreground font-medium">{project.role}</p>
-              </div>
-              <div>
-                <p className="text-sm text-foreground/60">Status</p>
-                <p className="inline-flex rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary">
-                  {project.status}
-                </p>
-              </div>
-            </div>
-
-            {/* Tags */}
-            {project.tags && project.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2 pt-4">
-                {project.tags.map((tag: string) => (
-                  <span key={tag} className="rounded-full bg-primary/10 px-3 py-1 text-sm text-primary font-medium">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Main Content */}
-          <div className="space-y-8">
-            {/* Image Carousel */}
-            {project.images && project.images.length > 0 && (
-              <GlassCard>
-                <h2 className="mb-4 text-2xl font-bold text-foreground">Gallery</h2>
-                <div className="relative w-full">
-                  <div className="relative aspect-video overflow-hidden rounded-lg bg-background/50">
-                    <Image
-                      src={currentImage!}
-                      alt={`${project.title} - Image ${imageIndex + 1}`}
-                      width={800}
-                      height={450}
-                      className="w-full h-full object-cover"
-                    />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            {/* Left Column: Details & Images */}
+            <motion.div variants={fadeInUp} className="lg:col-span-8 space-y-6">
+              
+              {/* Image Gallery */}
+              {project.images && project.images.length > 0 && (
+                <GlassCard className="border-border/60 p-4 sm:p-6 overflow-hidden">
+                  <h2 className="mb-4 text-xs font-bold uppercase tracking-wider text-foreground/50">Gallery</h2>
+                  <div className="relative w-full">
+                    <div className="relative aspect-video overflow-hidden rounded-xl bg-background/30 border border-border/40 shadow-inner">
+                      <Image
+                        src={currentImage!}
+                        alt={`${project.title} - Image ${imageIndex + 1}`}
+                        fill
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    
+                    {/* Navigation Buttons */}
+                    {project.images.length > 1 && (
+                      <>
+                        <button
+                          onClick={() => setImageIndex((prev) => (prev === 0 ? project.images!.length - 1 : prev - 1))}
+                          className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-black/50 border border-white/10 hover:bg-black/70 hover:border-white/30 backdrop-blur p-2 text-white transition-all"
+                        >
+                          <ChevronLeft size={20} />
+                        </button>
+                        <button
+                          onClick={() => setImageIndex((prev) => (prev === project.images!.length - 1 ? 0 : prev + 1))}
+                          className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-black/50 border border-white/10 hover:bg-black/70 hover:border-white/30 backdrop-blur p-2 text-white transition-all"
+                        >
+                          <ChevronRight size={20} />
+                        </button>
+                        
+                        {/* Image Counter */}
+                        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-black/75 backdrop-blur-sm px-3 py-1 text-xs font-medium text-white">
+                          {imageIndex + 1} / {project.images.length}
+                        </div>
+                      </>
+                    )}
                   </div>
-                  
-                  {/* Navigation Buttons */}
-                  {project.images.length > 1 && (
-                    <>
-                      <button
-                        onClick={() => setImageIndex((prev) => (prev === 0 ? project.images!.length - 1 : prev - 1))}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-background/50 backdrop-blur-sm p-2 text-foreground transition-all hover:bg-background/75"
-                      >
-                        <ChevronLeft size={24} />
-                      </button>
-                      <button
-                        onClick={() => setImageIndex((prev) => (prev === project.images!.length - 1 ? 0 : prev + 1))}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-background/50 backdrop-blur-sm p-2 text-foreground transition-all hover:bg-background/75"
-                      >
-                        <ChevronRight size={24} />
-                      </button>
-                      
-                      {/* Image Counter */}
-                      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-background/75 backdrop-blur-sm px-3 py-1 text-xs font-medium text-foreground">
-                        {imageIndex + 1} / {project.images.length}
-                      </div>
-                    </>
-                  )}
+                </GlassCard>
+              )}
+
+              {/* Summary Card */}
+              <GlassCard className="border-border/60 p-5 sm:p-6">
+                <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-foreground/50">Project Overview</h2>
+                <p className="leading-relaxed text-foreground/80 text-sm sm:text-base font-medium">
+                  {project.summary}
+                </p>
+              </GlassCard>
+
+              {/* Details Case Study Card */}
+              {project.description && (
+                <GlassCard className="border-border/60 p-5 sm:p-6">
+                  <h2 className="mb-4 text-xs font-bold uppercase tracking-wider text-foreground/50">Case Study & Responsibilities</h2>
+                  {renderDescription(project.description)}
+                </GlassCard>
+              )}
+            </motion.div>
+
+            {/* Right Column: Metadata Sidebar */}
+            <motion.div variants={fadeInUp} className="lg:col-span-4 space-y-6">
+              
+              {/* Specs Sidebar Card */}
+              <div className="rounded-2xl glass-card-item p-5 sm:p-6 border border-border/80 shadow-md space-y-6">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-foreground/50 pb-2 border-b border-border/40">Project Specifications</h3>
+                
+                {/* Role */}
+                <div className="space-y-1">
+                  <span className="text-[11px] font-bold text-foreground/45 uppercase tracking-wider flex items-center gap-1.5">
+                    <Briefcase size={12} className="text-primary/70" /> Role / Position
+                  </span>
+                  <p className="font-bold text-foreground text-sm sm:text-base">{project.role}</p>
                 </div>
-              </GlassCard>
-            )}
 
-            {/* Summary */}
-            <GlassCard>
-              <h2 className="mb-4 text-2xl font-bold text-foreground">Summary</h2>
-              <p className="leading-relaxed text-foreground/80">{project.summary}</p>
-            </GlassCard>
-
-            {/* Description */}
-            {project.description && (
-              <GlassCard>
-                <h2 className="mb-4 text-2xl font-bold text-foreground">Details</h2>
-                <div className="space-y-4">
-                  {project.description.split('\n\n').map((paragraph, i) => (
-                    <p key={i} className="leading-relaxed text-foreground/80 whitespace-pre-line">
-                      {paragraph}
-                    </p>
-                  ))}
+                {/* Status */}
+                <div className="space-y-1">
+                  <span className="text-[11px] font-bold text-foreground/45 uppercase tracking-wider flex items-center gap-1.5">
+                    <Activity size={12} className="text-primary/70" /> Status
+                  </span>
+                  <div>
+                    <span className="inline-flex rounded-full bg-primary/10 border border-primary/20 px-3 py-0.5 text-xs font-bold text-primary">
+                      {project.status}
+                    </span>
+                  </div>
                 </div>
-              </GlassCard>
-            )}
 
-            {/* Supporting Documents */}
-            {project.supportingDocuments && project.supportingDocuments.length > 0 && (
-              <GlassCard>
-                <SupportingDocuments documents={project.supportingDocuments} />
-              </GlassCard>
-            )}
+                {/* Tags */}
+                {project.tags && project.tags.length > 0 && (
+                  <div className="space-y-2">
+                    <span className="text-[11px] font-bold text-foreground/45 uppercase tracking-wider flex items-center gap-1.5">
+                      <Tags size={12} className="text-primary/70" /> Scope & Tags
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.tags.map((tag: string) => (
+                        <span key={tag} className="px-2.5 py-1 rounded-lg bg-primary/5 border border-primary/15 text-primary text-xs font-medium">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
 
-            {/* External Link */}
-            {project.externalUrl && (
-              <a
-                href={project.externalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 w-full rounded-lg border border-primary/30 text-primary px-6 py-3 font-medium transition-all hover:border-primary/50 hover:bg-primary/5"
-              >
-                <ExternalLink size={20} />
-                View Full Research
-              </a>
-            )}
+              {/* Attachments & Documents */}
+              {project.supportingDocuments && project.supportingDocuments.length > 0 && (
+                <div className="rounded-2xl glass-card-item p-5 sm:p-6 border border-border/80 shadow-md space-y-4">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-foreground/50 pb-2 border-b border-border/40">Supporting Evidence</h3>
+                  <SupportingDocuments documents={project.supportingDocuments} />
+                </div>
+              )}
+
+              {/* Call to Action Button */}
+              {project.externalUrl && (
+                <a
+                  href={project.externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 w-full rounded-xl bg-primary hover:bg-primary/95 text-primary-foreground px-6 py-3.5 font-bold transition-all shadow-md shadow-primary/10 group/btn"
+                >
+                  <span>View Full Research</span>
+                  <ExternalLink size={18} className="transition-transform duration-300 group-hover/btn:scale-110" />
+                </a>
+              )}
+
+            </motion.div>
           </div>
-        </div>
+        </motion.div>
       </section>
     </div>
   )

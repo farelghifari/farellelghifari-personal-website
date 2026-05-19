@@ -4,6 +4,8 @@ import { Analytics } from '@vercel/analytics/next'
 import { Navbar } from '@/components/navbar'
 import { DesktopPageNav } from '@/components/desktop-page-nav'
 import { Footer } from '@/components/footer'
+import { CursorGlow } from '@/components/cursor-glow'
+import { ScrollProgressAndTop } from '@/components/scroll-progress-and-top'
 
 import { ThemeProvider } from '@/components/theme-provider'
 import { SystemThemeSync } from '@/components/system-theme-sync'
@@ -52,20 +54,23 @@ export default function RootLayout({
         >
           {}
           <SystemThemeSync />
+          <CursorGlow />
+          <ScrollProgressAndTop />
 
           <Navbar />
           <DesktopPageNav />
 
-          <main className="w-full h-full top-0 bg-transparent">
+          <main className="w-full h-full top-0 bg-transparent relative z-10">
             {children}
           </main>
 
-          <div className="absolute inset-0 -z-1 overflow-hidden">
-            <div className="absolute top-30 left-1/18 h-96 w-96 rounded-full bg-primary/20 blur-2xl dark:bg-primary/5" />
-            <div className="absolute top-50 right-180 h-96 w-96 rounded-full bg-primary/20 blur-2xl dark:bg-primary/5" />
-            <div className="absolute top-1/4 right-1/8 h-96 w-96 rounded-full bg-primary/20 blur-2xl dark:bg-primary/5" />
-            <div className="absolute top-1/2 left-1/6 h-96 w-96 rounded-full bg-primary/20 blur-2xl dark:bg-primary/5" />
-            <div className="absolute bottom-1/6 right-1/6 h-100 w-100 rounded-full bg-primary/15 blur-2xl dark:bg-primary/5" />
+          {/* Dynamic Premium Glassmorphic Mesh Background */}
+          <div className="fixed inset-0 -z-20 overflow-hidden pointer-events-none bg-background transition-colors duration-500">
+            {/* Ambient Base Glows */}
+            <div className="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] rounded-full bg-primary/20 blur-[130px] dark:bg-primary/25 animate-float-slow" />
+            <div className="absolute top-[25%] right-[-10%] w-[70%] h-[70%] rounded-full bg-accent/20 blur-[140px] dark:bg-accent/20 animate-float-medium" />
+            <div className="absolute bottom-[-10%] left-[10%] w-[65%] h-[65%] rounded-full bg-primary/15 blur-[150px] dark:bg-primary/20 animate-float-reverse" />
+            <div className="absolute top-[55%] left-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-500/15 blur-[120px] dark:bg-indigo-500/20 animate-float-slow" />
           </div>
 
           <Footer />

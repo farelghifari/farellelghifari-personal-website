@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="relative overflow-hidden  min-h-[calc(100vh-80px)]">
-      <section className="px-4 py-16 md:px-6 md:py-24">
+    <div className="relative overflow-hidden min-h-[calc(100vh-80px)]">
+      <section className="px-4 py-32 md:px-6">
         <div className="mx-auto max-w-6xl">
           {/* Desktop: Two-column (Get in Touch left, Quick Message right) */}
           {/* Mobile/Tablet: Single column (Quick Message first, Get in Touch second) */}
@@ -21,10 +21,10 @@ export default function ContactPage() {
             {/* Get in Touch - Left on desktop, Second on mobile */}
             <div className="space-y-8 order-2 lg:order-1">
               <div className="space-y-4">
-                <h1 className="text-4xl lg:text-5xl font-bold text-foreground text-balance">
+                <h1 className="text-4xl lg:text-5xl font-black text-foreground text-balance tracking-tight">
                   Get in Touch
                 </h1>
-                <p className="max-w-2xl text-lg text-foreground/70 lg:text-xl">
+                <p className="max-w-2xl text-lg text-foreground/75 lg:text-xl">
                   Reach out through any of these channels or find me on social media.
                 </p>
               </div>
@@ -38,10 +38,10 @@ export default function ContactPage() {
             {/* Quick Message - Right on desktop, First on mobile */}
             <div className="space-y-8 order-1 lg:order-2">
               <div className="space-y-4">
-                <h2 className="text-4xl lg:text-5xl font-bold text-foreground text-balance">
+                <h2 className="text-4xl lg:text-5xl font-black text-foreground text-balance tracking-tight">
                   Quick Message
                 </h2>
-                <p className="max-w-2xl text-lg text-foreground/70 lg:text-xl">
+                <p className="max-w-2xl text-lg text-foreground/75 lg:text-xl">
                   Send me a quick message directly. I'll get back to you as soon as possible.
                 </p>
               </div>

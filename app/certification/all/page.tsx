@@ -85,8 +85,8 @@ export default function CertificationAllPage() {
   }, [items])
 
   return (
-    <div className="relative overflow-hidden min-h-[calc(100vh-80px)] bg-background">
-      <section className="px-4 py-16 md:px-6">
+    <div className="relative overflow-hidden min-h-[calc(100vh-80px)]">
+      <section className="px-4 py-24 md:py-32 md:px-6 max-w-4xl mx-auto">
         <motion.div 
           key={pathname + selectedGroup}
           initial="initial"

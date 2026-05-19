@@ -1,13 +1,30 @@
-import Link from 'next/link'
-import { portfolioData } from '@/data/portfolio'
+"use client";
 
-import type { Metadata } from 'next'
-import { AccordionItem } from '@/components/accordion-item'
+import React from 'react';
+import Link from 'next/link';
+import { portfolioData } from '@/data/portfolio';
+import { AccordionItem } from '@/components/accordion-item';
+import { motion } from 'framer-motion';
 
-export const metadata: Metadata = {
-  title: 'Volunteering | Portfolio',
-  description: 'View my volunteering and community service work',
-}
+const containerVariants = {
+  initial: { opacity: 0 },
+  animate: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.1
+    }
+  }
+};
+
+const fadeInUp = {
+  initial: { opacity: 0, y: 20 },
+  animate: { 
+    opacity: 1, 
+    y: 0,
+    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } 
+  }
+};
 
 export default function VolunteeringPage() {
   // Get all volunteering items from education entries
@@ -38,10 +55,15 @@ export default function VolunteeringPage() {
 
   return (
     <div className="relative overflow-hidden min-h-[calc(100vh-80px)]">
-      <section className="px-4 py-30 md:px-6">
-        <div className="mx-auto max-w-4xl">
+      <section className="px-4 py-32 md:px-6">
+        <motion.div 
+          initial="initial"
+          animate="animate"
+          variants={containerVariants}
+          className="mx-auto max-w-4xl"
+        >
           {/* Header */}
-          <div className="mb-12 space-y-4 md:mb-16">
+          <motion.div variants={fadeInUp} className="mb-12 space-y-4 md:mb-16">
             <h1 className="text-5xl md:text-6xl font-bold text-foreground text-balance">
               Volunteering Experiences
             </h1>
@@ -51,28 +73,28 @@ export default function VolunteeringPage() {
             <p className="text-sm text-foreground/60 font-medium">
               {allVolunteering.length} item{allVolunteering.length !== 1 ? 's' : ''}
             </p>
-          </div>
+          </motion.div>
 
           {/* List */}
           <div className="space-y-4">
             {allVolunteering.map((item: any, index: number) => (
-              <div key={item.id}>
-                <AccordionItem
-                  id={item.id}
-                  title={item.organization}
-                  subtitle={item.role}
-                  summary={item.description}
-                  details={item.impact || []}
-                  tags={item.tags || []}
-                  images={item.images || []}
-                  logo={item.logo}
-                  startDate={item.startDate}
-                  endDate={item.endDate}
-                />
-              </div>
+              <AccordionItem
+                key={item.id}
+                id={item.id}
+                title={item.organization}
+                subtitle={item.role}
+                summary={item.description}
+                details={item.impact || []}
+                tags={item.tags || []}
+                images={item.images || []}
+                logo={item.logo}
+                startDate={item.startDate}
+                endDate={item.endDate}
+                variants={fadeInUp}
+              />
             ))}
           </div>
-        </div>
+        </motion.div>
       </section>
     </div>
   )

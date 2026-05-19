@@ -1,7 +1,8 @@
 'use client'
 
+import { useRouter, usePathname } from 'next/navigation'
+import { useEffect } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 
 const orderedPages = [
@@ -16,9 +17,7 @@ const orderedPages = [
 
 export function DesktopPageNav() {
   const pathname = usePathname()
-
-  // Jangan muncul di halaman links atau home
-  if (pathname === '/links' || pathname === '/') return null
+  const router = useRouter()
 
   // Cari index page sekarang
   const currentIndex = orderedPages.findIndex(
@@ -29,17 +28,42 @@ export function DesktopPageNav() {
   const prevPage = idx > 0 ? orderedPages[idx - 1] : null
   const nextPage = idx < orderedPages.length - 1 ? orderedPages[idx + 1] : null
 
+  // Bind Keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        document.activeElement?.tagName === 'INPUT' ||
+        document.activeElement?.tagName === 'TEXTAREA' ||
+        (document.activeElement as HTMLElement)?.isContentEditable
+      ) {
+        return
+      }
+
+      if (e.key === 'ArrowLeft' && prevPage) {
+        router.push(prevPage.href)
+      } else if (e.key === 'ArrowRight' && nextPage) {
+        router.push(nextPage.href)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [prevPage, nextPage, router])
+
+  // Jangan muncul di halaman links atau home
+  if (pathname === '/links' || pathname === '/') return null
+
   return (
-    <div className="fixed top-[72px] left-1/2 -translate-x-1/2 z-30 hidden lg:flex items-center justify-between pointer-events-none w-full max-w-5xl px-4">
+    <div className="fixed top-[84px] left-1/2 -translate-x-1/2 z-30 hidden lg:flex items-center justify-between pointer-events-none w-full max-w-5xl px-4 animate-fade-in-up">
       {/* Back button */}
-      <div className="w-32 flex justify-start">
+      <div className="w-36 flex justify-start">
         {prevPage && (
           <Link
             href={prevPage.href}
-            className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-border/50 bg-background/70 backdrop-blur-lg px-3 py-1.5 text-xs font-medium text-foreground/70 shadow-md shadow-black/5 transition-all duration-200 hover:bg-background/90 hover:text-foreground hover:border-primary/30 active:scale-95"
+            className="pointer-events-auto flex items-center gap-2 rounded-full border border-border/60 bg-card/40 hover:bg-card/65 backdrop-blur-xl px-4 py-2 text-xs font-semibold text-foreground/70 hover:text-primary shadow-sm hover:shadow-md hover:shadow-primary/3 transition-all duration-300 hover:border-primary/35 hover:-translate-x-0.5 active:scale-95 group"
           >
-            <ArrowLeft size={14} />
-            {prevPage.label}
+            <ArrowLeft size={14} className="transition-transform duration-300 group-hover:-translate-x-0.5" />
+            <span>{prevPage.label}</span>
           </Link>
         )}
       </div>
@@ -48,14 +72,14 @@ export function DesktopPageNav() {
       <div className="flex-1" />
 
       {/* Next button */}
-      <div className="w-32 flex justify-end">
+      <div className="w-36 flex justify-end">
         {nextPage && (
           <Link
             href={nextPage.href}
-            className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-border/50 bg-background/70 backdrop-blur-lg px-3 py-1.5 text-xs font-medium text-foreground/70 shadow-md shadow-black/5 transition-all duration-200 hover:bg-background/90 hover:text-foreground hover:border-primary/30 active:scale-95"
+            className="pointer-events-auto flex items-center gap-2 rounded-full border border-border/60 bg-card/40 hover:bg-card/65 backdrop-blur-xl px-4 py-2 text-xs font-semibold text-foreground/70 hover:text-primary shadow-sm hover:shadow-md hover:shadow-primary/3 transition-all duration-300 hover:border-primary/35 hover:translate-x-0.5 active:scale-95 group"
           >
-            {nextPage.label}
-            <ArrowRight size={14} />
+            <span>{nextPage.label}</span>
+            <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-0.5" />
           </Link>
         )}
       </div>
