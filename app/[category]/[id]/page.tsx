@@ -78,7 +78,7 @@ export default function DetailPage({ params }: { params: Promise<{ category: str
       <section className="px-4 py-32 md:px-6">
         <AnimatedDetailWrapper className="mx-auto max-w-4xl">
           {/* Back Button */}
-          <AnimatedSection>
+          <AnimatedSection delay={0}>
             <Link
               href={`/${resolvedParams.category}`}
               className="mb-8 inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-semibold"
@@ -89,7 +89,7 @@ export default function DetailPage({ params }: { params: Promise<{ category: str
           </AnimatedSection>
 
           {/* Header */}
-          <AnimatedSection className="mb-12 space-y-4">
+          <AnimatedSection delay={1} className="mb-12 space-y-4">
             <h1 className="text-4xl md:text-5xl font-black text-foreground text-balance tracking-tight">
               {itemTitle}
             </h1>
@@ -137,7 +137,7 @@ export default function DetailPage({ params }: { params: Promise<{ category: str
           {/* Main Content */}
           <div className="grid gap-8 md:grid-cols-3">
             {/* Left - Description */}
-            <AnimatedSection className="md:col-span-2 space-y-8">
+            <AnimatedSection delay={2} className="md:col-span-2 space-y-8">
               {/* Description */}
               <GlassCard className="border-border/40 p-6 sm:p-8 space-y-3">
                 <h2 className="text-xs font-bold uppercase tracking-widest text-primary">Overview</h2>
@@ -260,7 +260,7 @@ export default function DetailPage({ params }: { params: Promise<{ category: str
             </AnimatedSection>
 
             {/* Right - Sidebar */}
-            <AnimatedSection className="space-y-6">
+            <AnimatedSection delay={3} className="space-y-6">
               {/* Additional Info */}
               <GlassCard className="border-border/60 p-6">
                 <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-foreground/50">Information</h3>

@@ -3,31 +3,11 @@
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import Image from 'next/image'
-import { motion } from 'framer-motion'
 import { GlassCard } from '@/components/glass-card'
 import { SupportingDocuments } from '@/components/supporting-documents'
+import { AnimatedDetailWrapper, AnimatedSection } from '@/components/animated-detail-wrapper'
 import { ArrowLeft, ExternalLink, ChevronLeft, ChevronRight, Briefcase, FileText, Activity, Tags, CheckCircle2 } from 'lucide-react'
 import { useState } from 'react'
-
-const containerVariants = {
-  initial: { opacity: 0 },
-  animate: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.05
-    }
-  }
-}
-
-const fadeInUp = {
-  initial: { opacity: 0, y: 15 },
-  animate: { 
-    opacity: 1, 
-    y: 0,
-    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } 
-  }
-}
 
 interface Project {
   id: string
@@ -254,14 +234,9 @@ export default function ProjectDetailPage() {
   return (
     <div className="relative overflow-hidden min-h-[calc(100vh-80px)]">
       <section className="px-4 py-24 md:py-32 md:px-6">
-        <motion.div
-          initial="initial"
-          animate="animate"
-          variants={containerVariants}
-          className="mx-auto max-w-6xl"
-        >
+        <AnimatedDetailWrapper className="mx-auto max-w-6xl">
           {/* Back Button */}
-          <motion.div variants={fadeInUp}>
+          <AnimatedSection delay={0}>
             <Link
               href="/projects"
               className="mb-8 inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-semibold"
@@ -269,18 +244,18 @@ export default function ProjectDetailPage() {
               <ChevronLeft size={20} />
               <span>Back to Projects</span>
             </Link>
-          </motion.div>
+          </AnimatedSection>
 
           {/* Title Header */}
-          <motion.div variants={fadeInUp} className="mb-10">
+          <AnimatedSection delay={1} className="mb-10">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-foreground text-balance tracking-tight leading-tight">
               {project.title}
             </h1>
-          </motion.div>
+          </AnimatedSection>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             {/* Left Column: Details & Images */}
-            <motion.div variants={fadeInUp} className="lg:col-span-8 space-y-6">
+            <AnimatedSection delay={2} className="lg:col-span-8 space-y-6">
               
               {/* Image Gallery */}
               {project.images && project.images.length > 0 && (
@@ -337,10 +312,10 @@ export default function ProjectDetailPage() {
                   {renderDescription(project.description)}
                 </GlassCard>
               )}
-            </motion.div>
+            </AnimatedSection>
 
             {/* Right Column: Metadata Sidebar */}
-            <motion.div variants={fadeInUp} className="lg:col-span-4 space-y-6">
+            <AnimatedSection delay={3} className="lg:col-span-4 space-y-6">
               
               {/* Specs Sidebar Card */}
               <div className="rounded-2xl glass-card-item p-5 sm:p-6 border border-border/80 shadow-md space-y-6">
@@ -404,9 +379,9 @@ export default function ProjectDetailPage() {
                 </a>
               )}
 
-            </motion.div>
+            </AnimatedSection>
           </div>
-        </motion.div>
+        </AnimatedDetailWrapper>
       </section>
     </div>
   )
