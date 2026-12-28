@@ -146,12 +146,12 @@ export function Navbar() {
               </span>
             </button>
 
-            <div className={cn('brand-drawer', brandExpanded && 'is-open')}>
-              <div className="brand-drawer-inner">
+            <div className={cn('brand-drawer h-10', brandExpanded && 'is-open')}>
+              <div className="brand-drawer-inner h-full">
                 <Link
                   href="/"
                   tabIndex={brandExpanded ? 0 : -1}
-                  className="brand-name-text pl-1.5 font-[family-name:var(--font-display)] text-[14px] xl:text-[14.5px] font-semibold tracking-[-0.02em] whitespace-nowrap hover:text-[#2236F0] dark:hover:text-[#C9CEFF] transition-colors"
+                  className="brand-name-text h-full pl-1.5 font-[family-name:var(--font-display)] text-[14px] xl:text-[14.5px] font-semibold leading-none tracking-[-0.02em] whitespace-nowrap hover:text-[#2236F0] dark:hover:text-[#C9CEFF] transition-colors"
                 >
                   Farell Elghifari Putratama
                 </Link>
@@ -245,12 +245,12 @@ export function Navbar() {
               </span>
             </button>
 
-            <div className={cn('brand-drawer min-w-0', brandExpanded && 'is-open')}>
-              <div className="brand-drawer-inner">
+            <div className={cn('brand-drawer h-9 min-w-0', brandExpanded && 'is-open')}>
+              <div className="brand-drawer-inner h-full">
                 <Link
                   href="/"
                   tabIndex={brandExpanded ? 0 : -1}
-                  className="brand-name-text pl-1.5 font-[family-name:var(--font-display)] text-[12.5px] sm:text-[14px] font-semibold tracking-[-0.02em] text-[#0F0F10] dark:text-[#F3F1EC] whitespace-nowrap truncate"
+                  className="brand-name-text h-full pl-1.5 font-[family-name:var(--font-display)] text-[12.5px] sm:text-[14px] font-semibold leading-none tracking-[-0.02em] text-[#0F0F10] dark:text-[#F3F1EC] whitespace-nowrap truncate"
                 >
                   Farell Elghifari Putratama
                 </Link>

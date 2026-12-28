@@ -282,7 +282,7 @@ export function HomeShowcase() {
   return (
     <>
       {/* BAND 2: Editorial Overview (.f-field) */}
-      <section className="f-field relative overflow-hidden px-4 sm:px-8 lg:px-14 py-12 sm:py-16 lg:py-[clamp(76px,10vw,148px)]">
+      <section className="f-field relative overflow-hidden px-4 sm:px-8 lg:px-14 pt-16 pb-14 sm:pt-24 sm:pb-20 lg:pt-[clamp(112px,12vw,176px)] lg:pb-[clamp(84px,10vw,148px)]">
         <div className="relative z-10 mx-auto max-w-[1440px]">
           <Reveal>
             <h2 className="max-w-[16ch] font-[family-name:var(--font-display)] text-[clamp(26px,4.4vw,60px)] font-semibold leading-[1.04] tracking-[-0.03em] text-balance">

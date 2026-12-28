@@ -33,9 +33,9 @@ export default function ContactPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-start">
           <div className="space-y-6 order-2 lg:order-1">
             <PersonalInfoCard contactInfo={contactInfo} />
-            <div className="flex flex-wrap gap-3">
-              <CvDownloadButton />
-              <ViewLinksButton />
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+              <CvDownloadButton className="w-full justify-center px-3 sm:px-6" />
+              <ViewLinksButton className="w-full justify-center px-3 sm:px-6" />
             </div>
           </div>
 

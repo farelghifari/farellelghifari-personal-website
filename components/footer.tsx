@@ -51,8 +51,8 @@ export function Footer() {
   }
 
   return (
-    <footer className="f-ink px-4 sm:px-8 lg:px-14 pt-10 sm:pt-16 pb-8 sm:pb-12">
-      <div className="mx-auto max-w-[1440px] space-y-8 sm:space-y-12">
+    <footer className="f-ink px-4 sm:px-8 lg:px-14 pt-10 sm:pt-14 pb-3 sm:pb-4">
+      <div className="mx-auto max-w-[1440px] space-y-6 sm:space-y-8">
         <div className="grid gap-7 sm:gap-10 lg:grid-cols-12 items-start">
           {/* Brand & Info — second on mobile, left on desktop */}
           <div className="order-2 lg:order-1 space-y-4 sm:space-y-6 lg:col-span-5">
@@ -155,8 +155,8 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Minimal copyright line (no bottom nav link clutter) */}
-        <div className="border-t border-[#DDD8CC] dark:border-[#1E1E22] pt-6 text-center font-mono text-[11.5px] text-[#5E5B55] dark:text-[#A9A7A1]">
+        {/* Slim copyright strip pinned tight at the bottom */}
+        <div className="border-t border-[#DDD8CC] dark:border-[#1E1E22] pt-3 text-center font-mono text-[10.5px] leading-none text-[#5E5B55] dark:text-[#A9A7A1]">
           <p>© {year} Farell Elghifari Putratama</p>
         </div>
       </div>

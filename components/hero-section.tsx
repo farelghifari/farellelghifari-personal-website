@@ -64,7 +64,7 @@ export function HeroSection({
       id="top"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="f-ink relative flex min-h-0 lg:min-h-[100svh] flex-col justify-between px-4 sm:px-8 lg:px-14 pt-20 sm:pt-24 lg:pt-28 pb-7 sm:pb-9 lg:pb-10"
+      className="f-ink relative flex min-h-0 lg:min-h-[100svh] flex-col justify-between px-4 sm:px-8 lg:px-14 pt-20 sm:pt-24 lg:pt-28 pb-12 sm:pb-16 lg:pb-20"
     >
       {/* Clean top status bar */}
       <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-2 font-mono text-[10.5px] sm:text-[12px] tracking-[0.03em] text-[#5E5B55] dark:text-[#A9A7A1] whitespace-nowrap">
@@ -78,11 +78,11 @@ export function HeroSection({
       </div>
 
       {/* Main focal frame */}
-      <div className="mx-auto my-auto w-full max-w-[1440px] py-5 sm:py-8 lg:py-12">
-        {/* MOBILE / TABLET (< lg): prominent framed portrait + compact typography */}
-        <div className="lg:hidden space-y-5">
-          {/* Featured 3:4 pas foto portrait */}
-          <div className="mx-auto w-full max-w-[246px] sm:max-w-[288px]">
+      <div className="mx-auto my-auto w-full max-w-[1440px] py-6 sm:py-10 lg:py-16">
+        {/* MOBILE / TABLET (< lg): full-width 3:4 pas foto portrait + clean spacing below */}
+        <div className="lg:hidden space-y-7">
+          {/* Full-width 3:4 pas foto portrait (aligned flush with content edges) */}
+          <div className="w-full">
             <div className="relative">
               <span className="pointer-events-none absolute -top-2 -left-2 h-4 w-4 border-t-2 border-l-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-tl-md" />
               <span className="pointer-events-none absolute -top-2 -right-2 h-4 w-4 border-t-2 border-r-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-tr-md" />
@@ -92,7 +92,7 @@ export function HeroSection({
               <button
                 type="button"
                 onClick={() => setProfileOpen(true)}
-                className="relative block aspect-[3/4] w-full overflow-hidden rounded-[22px] bg-[#E7E3DA] dark:bg-[#18181B] active:scale-[0.985] transition-transform cursor-pointer text-left"
+                className="relative block aspect-[3/4] w-full overflow-hidden rounded-[22px] bg-[#E7E3DA] dark:bg-[#18181B] active:scale-[0.99] transition-transform cursor-pointer text-left"
                 aria-label="Open profile snapshot popup"
               >
                 <Image
@@ -101,7 +101,7 @@ export function HeroSection({
                   fill
                   priority
                   className="object-cover object-top"
-                  sizes="(max-width: 640px) 290px, 340px"
+                  sizes="(max-width: 1024px) 100vw, 372px"
                 />
                 <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between rounded-full bg-[#0F0F10]/80 px-3 py-1 font-mono text-[10px] tracking-[0.04em] text-[#F3F1EC]">
                   <span>B.ENG · UNDIP</span>
