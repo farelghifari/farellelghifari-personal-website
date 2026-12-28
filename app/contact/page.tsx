@@ -6,50 +6,44 @@ import { contactInfo } from '@/data/contact'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Contact | Portfolio',
-  description: 'Get in touch with me. Share your thoughts, opportunities, or just say hello!',
+  title: 'Contact | Farell Elghifari Putratama',
+  description: 'Get in touch with Farell Elghifari Putratama. Share opportunities, collaborations, or say hello!',
 }
 
 export default function ContactPage() {
   return (
-    <div className="relative overflow-hidden min-h-[calc(100vh-80px)]">
-      <section className="px-4 py-32 md:px-6">
-        <div className="mx-auto max-w-6xl">
-          {/* Desktop: Two-column (Get in Touch left, Quick Message right) */}
-          {/* Mobile/Tablet: Single column (Quick Message first, Get in Touch second) */}
-          <div className="grid grid-cols-1 mt-10 lg:grid-cols-2 gap-12 lg:gap-16">
-            {/* Get in Touch - Left on desktop, Second on mobile */}
-            <div className="space-y-8 order-2 lg:order-1">
-              <div className="space-y-4">
-                <h1 className="text-4xl lg:text-5xl font-black text-foreground text-balance tracking-tight">
-                  Get in Touch
-                </h1>
-                <p className="max-w-2xl text-lg text-foreground/75 lg:text-xl">
-                  Reach out through any of these channels or find me on social media.
-                </p>
-              </div>
-              <PersonalInfoCard contactInfo={contactInfo} />
-              <div className="flex flex-col sm:flex-row gap-4">
-                <CvDownloadButton />
-                <ViewLinksButton />
-              </div>
-            </div>
-
-            {/* Quick Message - Right on desktop, First on mobile */}
-            <div className="space-y-8 order-1 lg:order-2">
-              <div className="space-y-4">
-                <h2 className="text-4xl lg:text-5xl font-black text-foreground text-balance tracking-tight">
-                  Quick Message
-                </h2>
-                <p className="max-w-2xl text-lg text-foreground/75 lg:text-xl">
-                  Send me a quick message directly. I'll get back to you as soon as possible.
-                </p>
-              </div>
-              <ContactForm />
-            </div>
+    <div className="f-ink min-h-[calc(100vh-80px)] px-4 sm:px-8 lg:px-14 pt-22 sm:pt-32 pb-16 sm:pb-24">
+      <div className="mx-auto max-w-6xl space-y-6 sm:space-y-12">
+        <div className="f-navy rounded-[22px] sm:rounded-[28px] p-5 sm:p-10 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
+          <div className="space-y-2 sm:space-y-3">
+            <span className="inline-flex items-center gap-2 font-mono text-[10.5px] sm:text-[11.5px] tracking-[0.04em] text-[#C9CEFF]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#C9CEFF]" />
+              DIRECT · {contactInfo.timezone}
+            </span>
+            <h1 className="font-[family-name:var(--font-display)] text-[clamp(24px,5vw,60px)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#F3F1EC]">
+              Get in touch with Farell Elghifari Putratama.
+            </h1>
+          </div>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <CvDownloadButton variant="compact" />
+            <ViewLinksButton variant="compact" />
           </div>
         </div>
-      </section>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-start">
+          <div className="space-y-6 order-2 lg:order-1">
+            <PersonalInfoCard contactInfo={contactInfo} />
+            <div className="flex flex-wrap gap-3">
+              <CvDownloadButton />
+              <ViewLinksButton />
+            </div>
+          </div>
+
+          <div className="space-y-6 order-1 lg:order-2">
+            <ContactForm />
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

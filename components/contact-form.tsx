@@ -1,27 +1,9 @@
 'use client'
 
 import React, { useState } from 'react'
-import { motion } from 'framer-motion'
 import { GlassCard } from './glass-card'
 import { toast } from 'sonner'
 import { Send, Loader } from 'lucide-react'
-
-const containerVariants = {
-  hidden: { opacity: 0, x: 20 },
-  visible: {
-    opacity: 1,
-    x: 0,
-    transition: {
-      duration: 0.5,
-      staggerChildren: 0.1,
-    },
-  },
-}
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 10 },
-  visible: { opacity: 1, y: 0 },
-}
 
 interface FormData {
   name: string
@@ -52,13 +34,11 @@ export function ContactForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    // Validate form
     if (!formData.name.trim() || !formData.email.trim() || !formData.subject.trim() || !formData.message.trim()) {
       toast.error('Please fill in all fields')
       return
     }
 
-    // Basic email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!emailRegex.test(formData.email)) {
       toast.error('Please enter a valid email address')
@@ -82,7 +62,7 @@ export function ContactForm() {
         throw new Error(data.error || 'Failed to send email')
       }
 
-      toast.success('Message sent successfully! I\'ll get back to you soon.')
+      toast.success("Message sent successfully! I'll get back to you soon.")
       setFormData({ name: '', email: '', subject: '', message: '' })
     } catch (error) {
       console.error('Form submission error:', error)
@@ -94,110 +74,98 @@ export function ContactForm() {
     }
   }
 
+  const inputClass =
+    'w-full rounded-[14px] bg-[#F3F1EC] dark:bg-[#0F0F10] px-4 py-3 text-[14.5px] text-[#0F0F10] dark:text-[#F3F1EC] placeholder:text-[#5E5B55]/70 dark:placeholder:text-[#A9A7A1]/60 focus:outline-none focus:ring-2 focus:ring-[#2236F0] dark:focus:ring-[#C9CEFF] transition-shadow'
+
   return (
-    <motion.div
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-    >
-      <GlassCard>
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <motion.h3
-            variants={itemVariants}
-            className="text-2xl font-bold text-foreground"
-          >
-            Send me a Message
-          </motion.h3>
+    <GlassCard hover={false}>
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <h3 className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.02em] text-foreground">
+          Send a message
+        </h3>
 
-          {/* Name */}
-          <motion.div variants={itemVariants} className="space-y-2">
-            <label htmlFor="name" className="block text-sm font-medium text-foreground/80">
-              Name
-            </label>
-            <input
-              type="text"
-              id="name"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              placeholder="Your name"
-              className="w-full rounded-lg border border-border bg-background/50 px-4 py-3 text-foreground placeholder-muted-foreground backdrop-blur-md transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-              disabled={isLoading}
-            />
-          </motion.div>
-
-          {/* Email */}
-          <motion.div variants={itemVariants} className="space-y-2">
-            <label htmlFor="email" className="block text-sm font-medium text-foreground/80">
-              Email
-            </label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="your.email@example.com"
-              className="w-full rounded-lg border border-border bg-background/50 px-4 py-3 text-foreground placeholder-muted-foreground backdrop-blur-md transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-              disabled={isLoading}
-            />
-          </motion.div>
-
-          {/* Subject */}
-          <motion.div variants={itemVariants} className="space-y-2">
-            <label htmlFor="subject" className="block text-sm font-medium text-foreground/80">
-              Subject
-            </label>
-            <input
-              type="text"
-              id="subject"
-              name="subject"
-              value={formData.subject}
-              onChange={handleChange}
-              placeholder="What is this about?"
-              className="w-full rounded-lg border border-border bg-background/50 px-4 py-3 text-foreground placeholder-muted-foreground backdrop-blur-md transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-              disabled={isLoading}
-            />
-          </motion.div>
-
-          {/* Message */}
-          <motion.div variants={itemVariants} className="space-y-2">
-            <label htmlFor="message" className="block text-sm font-medium text-foreground/80">
-              Message
-            </label>
-            <textarea
-              id="message"
-              name="message"
-              value={formData.message}
-              onChange={handleChange}
-              placeholder="Your message here..."
-              rows={6}
-              className="w-full rounded-lg border border-border bg-background/50 px-4 py-3 text-foreground placeholder-muted-foreground backdrop-blur-md transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary resize-none"
-              disabled={isLoading}
-            />
-          </motion.div>
-
-          {/* Submit Button */}
-          <motion.button
-            variants={itemVariants}
-            type="submit"
+        <div className="space-y-1.5">
+          <label htmlFor="name" className="block font-mono text-[11px] uppercase tracking-[0.04em] text-[#5E5B55] dark:text-[#A9A7A1]">
+            Name
+          </label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            value={formData.name}
+            onChange={handleChange}
+            placeholder="Your name"
+            className={inputClass}
             disabled={isLoading}
-            className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isLoading ? (
-              <>
-                <Loader size={20} className="animate-spin" />
-                <span>Sending...</span>
-              </>
-            ) : (
-              <>
-                <Send size={20} />
-                <span>Send Message</span>
-              </>
-            )}
-          </motion.button>
-        </form>
-      </GlassCard>
-    </motion.div>
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="email" className="block font-mono text-[11px] uppercase tracking-[0.04em] text-[#5E5B55] dark:text-[#A9A7A1]">
+            Email
+          </label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            value={formData.email}
+            onChange={handleChange}
+            placeholder="your.email@example.com"
+            className={inputClass}
+            disabled={isLoading}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="subject" className="block font-mono text-[11px] uppercase tracking-[0.04em] text-[#5E5B55] dark:text-[#A9A7A1]">
+            Subject
+          </label>
+          <input
+            type="text"
+            id="subject"
+            name="subject"
+            value={formData.subject}
+            onChange={handleChange}
+            placeholder="What is this about?"
+            className={inputClass}
+            disabled={isLoading}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="message" className="block font-mono text-[11px] uppercase tracking-[0.04em] text-[#5E5B55] dark:text-[#A9A7A1]">
+            Message
+          </label>
+          <textarea
+            id="message"
+            name="message"
+            value={formData.message}
+            onChange={handleChange}
+            placeholder="Your message here..."
+            rows={5}
+            className={`${inputClass} resize-none`}
+            disabled={isLoading}
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="w-full flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-[#0F0F10] text-[#F3F1EC] hover:bg-[#2236F0] dark:bg-[#F3F1EC] dark:text-[#0F0F10] dark:hover:bg-[#E7E3DA] px-6 font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+        >
+          {isLoading ? (
+            <>
+              <Loader size={18} className="animate-spin" />
+              <span>Sending...</span>
+            </>
+          ) : (
+            <>
+              <Send size={16} />
+              <span>Send message</span>
+            </>
+          )}
+        </button>
+      </form>
+    </GlassCard>
   )
 }

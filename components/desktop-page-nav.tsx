@@ -19,7 +19,6 @@ export function DesktopPageNav() {
   const pathname = usePathname()
   const router = useRouter()
 
-  // Cari index page sekarang
   const currentIndex = orderedPages.findIndex(
     (p) => p.href !== '/' && pathname.startsWith(p.href)
   )
@@ -28,7 +27,6 @@ export function DesktopPageNav() {
   const prevPage = idx > 0 ? orderedPages[idx - 1] : null
   const nextPage = idx < orderedPages.length - 1 ? orderedPages[idx + 1] : null
 
-  // Bind Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
@@ -50,36 +48,32 @@ export function DesktopPageNav() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [prevPage, nextPage, router])
 
-  // Jangan muncul di halaman links atau home
   if (pathname === '/links' || pathname === '/') return null
 
   return (
-    <div className="fixed top-[84px] left-1/2 -translate-x-1/2 z-30 hidden lg:flex items-center justify-between pointer-events-none w-full max-w-5xl px-4 animate-fade-in-up">
-      {/* Back button */}
+    <div className="fixed top-[80px] left-1/2 -translate-x-1/2 z-30 hidden xl:flex items-center justify-between pointer-events-none w-full max-w-6xl px-6">
       <div className="w-36 flex justify-start">
         {prevPage && (
           <Link
             href={prevPage.href}
-            className="pointer-events-auto flex items-center gap-2 rounded-full border border-border/60 bg-card/40 hover:bg-card/65 backdrop-blur-xl px-4 py-2 text-xs font-semibold text-foreground/70 hover:text-primary shadow-sm hover:shadow-md hover:shadow-primary/3 transition-all duration-300 hover:border-primary/35 hover:-translate-x-0.5 active:scale-95 group"
+            className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-white text-[#5E5B55] hover:text-[#0F0F10] dark:bg-[#18181B] dark:text-[#A9A7A1] dark:hover:text-[#F3F1EC] px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.04em] shadow-sm transition-transform duration-200 hover:-translate-x-0.5"
           >
-            <ArrowLeft size={14} className="transition-transform duration-300 group-hover:-translate-x-0.5" />
+            <ArrowLeft size={13} />
             <span>{prevPage.label}</span>
           </Link>
         )}
       </div>
 
-      {/* Spacing */}
       <div className="flex-1" />
 
-      {/* Next button */}
       <div className="w-36 flex justify-end">
         {nextPage && (
           <Link
             href={nextPage.href}
-            className="pointer-events-auto flex items-center gap-2 rounded-full border border-border/60 bg-card/40 hover:bg-card/65 backdrop-blur-xl px-4 py-2 text-xs font-semibold text-foreground/70 hover:text-primary shadow-sm hover:shadow-md hover:shadow-primary/3 transition-all duration-300 hover:border-primary/35 hover:translate-x-0.5 active:scale-95 group"
+            className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-white text-[#5E5B55] hover:text-[#0F0F10] dark:bg-[#18181B] dark:text-[#A9A7A1] dark:hover:text-[#F3F1EC] px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.04em] shadow-sm transition-transform duration-200 hover:translate-x-0.5"
           >
             <span>{nextPage.label}</span>
-            <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-0.5" />
+            <ArrowRight size={13} />
           </Link>
         )}
       </div>

@@ -1,121 +1,44 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
-import { GlassCard } from '@/components/glass-card'
-import { Briefcase, FlaskConical, ExternalLink } from 'lucide-react'
+import { ArrowUpRight, Briefcase, FlaskConical } from 'lucide-react'
+import { Reveal, SpotlightCard } from '@/components/interactive-primitives'
 
 interface ProjectCardProps {
   id: string
+  category: 'business' | 'engineering'
   title: string
   role: string
   status: string
   summary: string
   tags: string[]
-  externalUrl?: string
 }
 
-const containerVariants = {
-  initial: { opacity: 0 },
-  animate: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.1
-    }
-  }
-};
-
-const fadeInUp = {
-  initial: { opacity: 0, y: 20 },
-  animate: { 
-    opacity: 1, 
-    y: 0,
-    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } 
-  }
-};
-
-function ProjectCard({ id, title, role, status, summary, tags, externalUrl }: ProjectCardProps) {
-  const cardContent = (
-    <GlassCard className="flex h-full flex-col justify-between gap-5 transition-all hover:glass-card-item-hover hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5">
-      <div className="space-y-4">
-        <div className="flex flex-col gap-2">
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="text-lg font-bold text-foreground text-balance tracking-tight">{title}</h3>
-            <span className="flex-shrink-0 rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs font-semibold text-primary">
-              {status}
-            </span>
-          </div>
-          <p className="text-sm font-semibold text-primary">{role}</p>
-        </div>
-
-        <p className="text-sm leading-relaxed text-foreground/75">{summary}</p>
-      </div>
-
-      <div className="space-y-4">
-        <div className="flex flex-wrap gap-1.5">
-          {tags.map((tag) => (
-            <span key={tag} className="rounded-lg bg-primary/5 border border-primary/15 px-2.5 py-1 text-xs font-medium text-primary">
-              {tag}
-            </span>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-primary group-hover:text-primary/80">
-          Learn More
-          <ExternalLink size={12} className="ml-1" />
-        </div>
-      </div>
-    </GlassCard>
-  )
-
-  const wrapperClass = "block transition-transform duration-300 hover:scale-[1.01]"
-
-  if (externalUrl) {
-    return (
-      <a
-        href={externalUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={wrapperClass}
-      >
-        {cardContent}
-      </a>
-    )
-  }
-
-  return (
-    <Link href={`/projects/${id}`} className={wrapperClass}>
-      {cardContent}
-    </Link>
-  )
-}
-
-const businessProjects: ProjectCardProps[] = [
+const allProjects: ProjectCardProps[] = [
   {
     id: 'business-1',
+    category: 'business',
     title: 'Do Not Disturb Coffee & Co',
     role: 'Founder, CEO & Owner',
     status: 'Ongoing',
     summary:
       'Founded and operating a specialty coffee business, overseeing brand development, supply chain management, financial planning, and team leadership.',
-    tags: ['Entrepreneurship', 'Business Operations', 'Leadership', 'Brand Development', 'F&B'],
+    tags: ['Entrepreneurship', 'Business Operations', 'Leadership', 'Brand', 'F&B'],
   },
-]
-
-const engineeringProjects: ProjectCardProps[] = [
   {
     id: 'engineering-1',
-    title: 'Undergraduate Thesis Naval Architecture',
+    category: 'engineering',
+    title: 'Undergraduate Thesis — Naval Architecture',
     role: 'Main Researcher, Diponegoro University',
     status: 'Published',
     summary:
       'In-depth engineering analysis on marine vessel systems, focusing on systematic evaluation of structural and operational parameters. Published in an accredited academic journal.',
-    tags: ['Naval Architecture', 'Marine Engineering', 'Research', 'Academic Publication'],
+    tags: ['Naval Architecture', 'Marine Engineering', 'Research', 'Publication'],
   },
   {
     id: 'engineering-2',
+    category: 'engineering',
     title: 'Research of Marine & Technology Diponegoro University',
     role: 'Senior Electrical Engineer & Safety Consultant',
     status: 'Completed',
@@ -126,62 +49,110 @@ const engineeringProjects: ProjectCardProps[] = [
 ]
 
 export default function ProjectsPage() {
+  const [filter, setFilter] = useState<'all' | 'business' | 'engineering'>('all')
+
+  const visible =
+    filter === 'all' ? allProjects : allProjects.filter((p) => p.category === filter)
+
   return (
-    <div className="relative overflow-hidden min-h-[calc(100vh-80px)]">
-      <section className="px-4 py-24 md:py-32 md:px-6">
-        <motion.div 
-          initial="initial"
-          animate="animate"
-          variants={containerVariants}
-          className="mx-auto max-w-4xl"
-        >
-          {/* Header */}
-          <motion.div variants={fadeInUp} className="mb-12 space-y-4 md:mb-16">
-            <h1 className="text-5xl font-black text-foreground text-balance md:text-6xl tracking-tight leading-tight">
-              Projects
-            </h1>
-            <p className="max-w-2xl text-lg text-foreground/70 md:text-xl">
-              Business ventures, engineering research, and technical initiatives
-            </p>
-          </motion.div>
+    <div className="f-ink min-h-[calc(100vh-80px)] px-4 sm:px-8 lg:px-14 pt-22 sm:pt-32 pb-16 sm:pb-24">
+      <div className="mx-auto max-w-5xl space-y-7 sm:space-y-12">
+        <div className="space-y-3 sm:space-y-5">
+          <span className="font-mono text-[10.5px] sm:text-[12px] tracking-[0.03em] text-[#2236F0] dark:text-[#C9CEFF]">
+            ARCHIVE / PROJECTS
+          </span>
+          <h1 className="font-[family-name:var(--font-display)] text-[clamp(32px,6vw,72px)] font-semibold leading-[1.02] tracking-[-0.035em]">
+            Projects
+          </h1>
+          <p className="max-w-2xl text-[14px] sm:text-[17px] leading-[1.5] text-[#5E5B55] dark:text-[#A9A7A1]">
+            Business ventures, engineering research, and technical initiatives built across F&amp;B and marine engineering.
+          </p>
 
-          {/* Business & Leadership Projects */}
-          <motion.div variants={fadeInUp} className="mb-16">
-            <div className="mb-8 flex items-center gap-3">
-              <div className="rounded-xl bg-primary/10 border border-primary/20 p-2.5 text-primary">
-                <Briefcase size={22} />
-              </div>
-              <div>
-                <h2 className="text-2xl font-black text-foreground tracking-tight">Business & Leadership</h2>
-                <p className="text-sm text-foreground/60">Entrepreneurial ventures and operational leadership</p>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              {businessProjects.map((project) => (
-                <ProjectCard key={project.id} {...project} />
-              ))}
-            </div>
-          </motion.div>
+          {/* Single-row scrollable filter pills on mobile */}
+          <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pt-1">
+            {[
+              { id: 'all', label: `All (${allProjects.length})` },
+              { id: 'business', label: 'Business & Leadership' },
+              { id: 'engineering', label: 'Engineering & Research' },
+            ].map((tab) => {
+              const active = filter === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setFilter(tab.id as 'all' | 'business' | 'engineering')}
+                  className={`shrink-0 rounded-full px-3.5 sm:px-4 py-1.5 sm:py-2 text-[12px] sm:text-[13px] font-medium transition-all duration-150 cursor-pointer active:scale-95 ${
+                    active
+                      ? 'bg-[#0F0F10] text-[#F3F1EC] dark:bg-[#F3F1EC] dark:text-[#0F0F10]'
+                      : 'bg-white text-[#5E5B55] hover:text-[#0F0F10] dark:bg-[#18181B] dark:text-[#A9A7A1] dark:hover:text-[#F3F1EC]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              )
+            })}
+          </div>
+        </div>
 
-          {/* Engineering & Research Projects */}
-          <motion.div variants={fadeInUp}>
-            <div className="mb-8 flex items-center gap-3">
-              <div className="rounded-xl bg-primary/10 border border-primary/20 p-2.5 text-primary">
-                <FlaskConical size={22} />
-              </div>
-              <div>
-                <h2 className="text-2xl font-black text-foreground tracking-tight">Engineering & Research</h2>
-                <p className="text-sm text-foreground/60">Academic research and technical engineering projects</p>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              {engineeringProjects.map((project) => (
-                <ProjectCard key={project.id} {...project} />
-              ))}
-            </div>
-          </motion.div>
-        </motion.div>
-      </section>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5">
+          {visible.map((project, idx) => (
+            <Reveal key={project.id} delay={idx * 50}>
+              <SpotlightCard className="h-full rounded-[22px] sm:rounded-[28px]">
+                <Link
+                  href={`/projects/${project.id}`}
+                  className="group relative z-10 flex h-full min-h-[210px] sm:min-h-[290px] flex-col justify-between gap-4 sm:gap-6 rounded-[22px] sm:rounded-[28px] bg-white dark:bg-[#18181B] hover:bg-[#FAF9F6] dark:hover:bg-[#1E1E22] p-5 sm:p-8 transition-all duration-200 hover:-translate-y-1"
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.04em] text-[#5E5B55] dark:text-[#A9A7A1]">
+                        {project.category === 'business' ? (
+                          <Briefcase size={13} className="text-[#2236F0] dark:text-[#C9CEFF]" />
+                        ) : (
+                          <FlaskConical size={13} className="text-[#2236F0] dark:text-[#C9CEFF]" />
+                        )}
+                        {project.category}
+                      </span>
+                      <span className="rounded-full bg-[#2236F0] px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-white dark:bg-[#C9CEFF] dark:text-[#0F0F10]">
+                        {project.status}
+                      </span>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <h2 className="font-[family-name:var(--font-display)] text-[24px] font-semibold leading-[1.18] tracking-[-0.02em] group-hover:text-[#2236F0] dark:group-hover:text-[#C9CEFF] transition-colors">
+                        {project.title}
+                      </h2>
+                      <p className="text-[13.5px] font-medium text-[#2236F0] dark:text-[#C9CEFF]">
+                        {project.role}
+                      </p>
+                    </div>
+
+                    <p className="text-[14.5px] leading-[1.6] text-[#5E5B55] dark:text-[#A9A7A1]">
+                      {project.summary}
+                    </p>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full bg-[#F3F1EC] dark:bg-[#0F0F10] px-2.5 py-1 font-mono text-[10.5px] text-[#5E5B55] dark:text-[#A9A7A1]"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-1.5 font-mono text-[11.5px] uppercase tracking-[0.04em] text-[#0F0F10] dark:text-[#F3F1EC] group-hover:text-[#2236F0] dark:group-hover:text-[#C9CEFF]">
+                      <span>Open case</span>
+                      <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    </div>
+                  </div>
+                </Link>
+              </SpotlightCard>
+            </Reveal>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }

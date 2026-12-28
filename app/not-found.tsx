@@ -2,40 +2,33 @@ import Link from 'next/link'
 
 export default function NotFound() {
   return (
-    <div className="relative overflow-hidden bg-background min-h-screen">
-      <div className="fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute top-20 left-1/4 h-96 w-96 rounded-full bg-primary/20 blur-3xl dark:bg-primary/10" />
-        <div className="absolute bottom-20 right-1/4 h-96 w-96 rounded-full bg-primary/15 blur-3xl dark:bg-primary/5" />
-      </div>
-
-      <div className="flex min-h-screen flex-col items-center justify-center px-4">
-        <div className="relative rounded-3xl glass-panel p-10 md:p-16">
-        <div className="text-center space-y-8">
-          <div className="space-y-4">
-            <div className="text-8xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary to-primary/60">
-              404
-            </div>
-            <h1 className="text-4xl font-bold text-foreground md:text-5xl">Page Not Found</h1>
-            <p className="text-lg text-muted-foreground max-w-md mx-auto">
-              Oops! The page you're looking for doesn't exist. It might have been moved or deleted.
-            </p>
+    <div className="f-ink flex min-h-screen flex-col items-center justify-center px-5">
+      <div className="w-full max-w-lg rounded-[30px] bg-white dark:bg-[#18181B] p-10 sm:p-14 text-center space-y-7">
+        <div className="space-y-3">
+          <div className="font-[family-name:var(--font-display)] text-[clamp(64px,12vw,104px)] font-semibold leading-none tracking-[-0.04em] text-[#2236F0] dark:text-[#C9CEFF]">
+            404
           </div>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/"
-              className="px-8 py-3 rounded-lg bg-primary text-primary-foreground font-medium transition-all hover:bg-primary/90"
-            >
-              Go Home
-            </Link>
-            <Link
-              href="/contact"
-              className="px-8 py-3 rounded-lg border border-border text-foreground font-medium transition-all hover:border-primary/50 hover:bg-primary/5"
-            >
-              Contact Me
-            </Link>
-          </div>
+          <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-foreground">
+            Page not found
+          </h1>
+          <p className="text-[15px] text-[#5E5B55] dark:text-[#A9A7A1] max-w-sm mx-auto">
+            The page you&apos;re looking for doesn&apos;t exist or may have been moved.
+          </p>
         </div>
+
+        <div className="flex flex-wrap gap-3 justify-center">
+          <Link
+            href="/"
+            className="inline-flex min-h-[48px] items-center rounded-full bg-[#0F0F10] text-[#F3F1EC] hover:bg-[#2236F0] dark:bg-[#F3F1EC] dark:text-[#0F0F10] dark:hover:bg-[#E7E3DA] px-7 text-[14px] font-semibold transition-colors"
+          >
+            Go home
+          </Link>
+          <Link
+            href="/contact"
+            className="inline-flex min-h-[48px] items-center rounded-full bg-[#E7E3DA] text-[#0F0F10] hover:bg-[#DDD8CC] dark:bg-[#1E1E22] dark:text-[#F3F1EC] dark:hover:bg-[#2A2A30] px-7 text-[14px] font-medium transition-colors"
+          >
+            Contact me
+          </Link>
         </div>
       </div>
     </div>

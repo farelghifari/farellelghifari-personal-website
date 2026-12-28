@@ -1,12 +1,13 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
-import { Menu, X } from 'lucide-react'
+import { Menu, X, LayoutGrid, Download, Copy, Check } from 'lucide-react'
+import { toast } from 'sonner'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
-import { motion, AnimatePresence } from 'framer-motion'
+import { CommandMenu } from '@/components/command-menu'
 
 const navItems = [
   { label: 'Home', href: '/' },
@@ -15,128 +16,282 @@ const navItems = [
   { label: 'Organization', href: '/organization' },
   { label: 'Projects', href: '/projects' },
   { label: 'Certification', href: '/certification' },
-  { label: 'Contact', href: '/contact' },
 ]
+
+function FpLogo({ size = 22 }: { size?: number }) {
+  return (
+    <span
+      className="relative inline-flex shrink-0 items-center justify-center"
+      style={{ height: size, width: Math.round(size * 1.1) }}
+    >
+      {/* Black FP monogram for light mode */}
+      <img
+        src="/images/fp-mark-light.png"
+        alt="FP logo"
+        width={Math.round(size * 1.1)}
+        height={size}
+        className="h-full w-auto object-contain block dark:hidden"
+      />
+      {/* Warm-white FP monogram for dark mode */}
+      <img
+        src="/images/fp-mark-dark.png"
+        alt="FP logo"
+        width={Math.round(size * 1.1)}
+        height={size}
+        className="h-full w-auto object-contain hidden dark:block"
+      />
+    </span>
+  )
+}
 
 export function Navbar() {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [brandExpanded, setBrandExpanded] = useState(false)
+  const [logoBurst, setLogoBurst] = useState(0)
+  const [copied, setCopied] = useState(false)
+  const brandDesktopRef = useRef<HTMLDivElement>(null)
+  const brandMobileRef = useRef<HTMLDivElement>(null)
 
-  // Don't show navbar on links page
+  const handleBrandToggle = () => {
+    setLogoBurst((n) => n + 1)
+    setBrandExpanded((v) => !v)
+  }
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setMenuOpen((prev) => !prev)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  /* Collapse expanded brand name on outside click */
+  useEffect(() => {
+    if (!brandExpanded) return
+    const onClick = (e: MouseEvent) => {
+      const target = e.target as Node
+      if (
+        !brandDesktopRef.current?.contains(target) &&
+        !brandMobileRef.current?.contains(target)
+      ) {
+        setBrandExpanded(false)
+      }
+    }
+    window.addEventListener('mousedown', onClick)
+    return () => window.removeEventListener('mousedown', onClick)
+  }, [brandExpanded])
+
   if (pathname === '/links') {
     return null
   }
 
   const isActive = (href: string) => {
-    if (href === '/') {
-      return pathname === '/'
-    }
+    if (href === '/') return pathname === '/'
     return pathname.startsWith(href)
+  }
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText('farellelghifari@gmail.com')
+      setCopied(true)
+      toast.success('Email copied to clipboard')
+      window.setTimeout(() => setCopied(false), 1800)
+    } catch {
+      toast.error('Could not copy email')
+    }
   }
 
   return (
     <>
-      {/* Desktop Navbar - Floating Glassmorphism */}
-      <div className="fixed top-6 z-40 hidden md:flex justify-center mx-auto text-center px-6 w-full pointer-events-none">
-        <nav className="pointer-events-auto flex items-center gap-1 rounded-full border border-border/60 bg-background/50 dark:bg-card/30 backdrop-blur-xl px-2.5 py-1.5 shadow-lg shadow-black/5 hover:border-primary/20 hover:shadow-md hover:shadow-primary/3 transition-all duration-300">
-          {/* Navigation */}
-          {navItems.map((item) => {
-            const active = isActive(item.href)
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
+      {/* Desktop: floating split-pill header */}
+      <header className="fixed top-3.5 inset-x-0 z-40 hidden lg:block px-4 pointer-events-none">
+        <div className="mx-auto flex max-w-[1412px] items-center justify-between gap-2.5">
+          {/* Left FP logo pill — elastic spring reaction & smooth slide-out full name */}
+          <div
+            ref={brandDesktopRef}
+            className={cn(
+              'pointer-events-auto inline-flex h-[52px] items-center rounded-full bg-white text-[#0F0F10] dark:bg-[#0F0F10] dark:text-[#F3F1EC] shadow-[0_8px_28px_-12px_rgba(0,0,0,0.22)] dark:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)] ring-1 transition-all duration-300 ease-[cubic-bezier(0.34,1.28,0.64,1)] hover:-translate-y-px',
+              brandExpanded
+                ? 'pl-1.5 pr-5 ring-[#2236F0]/30 dark:ring-[#C9CEFF]/30'
+                : 'px-1.5 ring-black/6 dark:ring-white/8 hover:ring-[#2236F0]/35 dark:hover:ring-[#C9CEFF]/30'
+            )}
+          >
+            <button
+              type="button"
+              onClick={handleBrandToggle}
+              className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full cursor-pointer focus-visible:outline-none"
+              aria-label={brandExpanded ? 'Collapse name' : 'Show full name'}
+              aria-expanded={brandExpanded}
+            >
+              {logoBurst > 0 && (
+                <span
+                  key={`desk-ring-${logoBurst}`}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-[#2236F0]/70 dark:ring-[#C9CEFF]/70 animate-fp-ripple"
+                />
+              )}
+              <span
+                key={`desk-logo-${logoBurst}`}
                 className={cn(
-                  'relative rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-300',
-                  active ? 'text-primary dark:text-primary-foreground' : 'text-foreground/60 hover:text-foreground'
+                  'inline-flex items-center justify-center transition-transform duration-200 group-hover:scale-108',
+                  logoBurst > 0 && 'animate-fp-pop'
                 )}
               >
-                {active && (
-                  <motion.span
-                    layoutId="active-nav-pill"
-                    className="absolute inset-0 -z-10 rounded-full bg-primary/10 dark:bg-primary/20 border border-primary/20 dark:border-primary/30 shadow-sm"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
-                )}
-                {item.label}
-              </Link>
-            )
-          })}
-
-          <div className="mx-1.5 h-4 w-px bg-border/50" />
-
-          {/* Theme Toggle */}
-          <div className="px-1">
-            <ThemeToggle />
-          </div>
-        </nav>
-      </div>
-
-      {/* Mobile Navbar - Floating Glassmorphism */}
-      <div className="fixed top-4 inset-x-4 z-40 flex justify-center md:hidden">
-        <nav className="flex w-full items-center justify-between rounded-2xl border border-border/60 bg-background/50 dark:bg-card/30 backdrop-blur-xl px-4 py-3 shadow-lg shadow-black/5 hover:border-primary/20 transition-all duration-300">
-          <Link
-            href="/"
-            className="rounded-full px-3 py-1.5 text-sm font-black tracking-tight text-foreground transition-all duration-200"
-          >
-            Farell E. P.
-          </Link>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="relative flex items-center justify-center rounded-full p-2 text-foreground/75 hover:bg-foreground/5 hover:text-foreground transition-colors duration-200"
-              aria-label={isOpen ? 'Close menu' : 'Open menu'}
-            >
-              <span className="relative h-5 w-5">
-                <Menu
-                  size={20}
-                  className="absolute inset-0 transition-all duration-500 ease-in-out"
-                  style={{
-                    opacity: isOpen ? 0 : 1,
-                    transform: isOpen
-                      ? 'rotate(90deg) scale(0)'
-                      : 'rotate(0deg) scale(1)',
-                  }}
-                />
-                <X
-                  size={20}
-                  className="absolute inset-0 transition-all duration-500 ease-in-out"
-                  style={{
-                    opacity: isOpen ? 1 : 0,
-                    transform: isOpen
-                      ? 'rotate(0deg) scale(1)'
-                      : 'rotate(-90deg) scale(0)',
-                  }}
-                />
+                <FpLogo size={20} />
               </span>
             </button>
+
+            <div className={cn('brand-drawer', brandExpanded && 'is-open')}>
+              <div className="brand-drawer-inner">
+                <Link
+                  href="/"
+                  tabIndex={brandExpanded ? 0 : -1}
+                  className="brand-name-text pl-1.5 font-[family-name:var(--font-display)] text-[14px] xl:text-[14.5px] font-semibold tracking-[-0.02em] whitespace-nowrap hover:text-[#2236F0] dark:hover:text-[#C9CEFF] transition-colors"
+                >
+                  Farell Elghifari Putratama
+                </Link>
+              </div>
+            </div>
           </div>
-        </nav>
-      </div>
 
-      {/* Mobile Menu Overlay */}
-      <AnimatePresence>
-        {isOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm md:hidden"
-              onClick={() => setIsOpen(false)}
-            />
-
-            {/* Menu Panel */}
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-              className="fixed top-[76px] left-4 right-4 z-40 md:hidden"
+          {/* Right independent pill cluster */}
+          <div className="pointer-events-auto flex items-center gap-2">
+            <nav
+              aria-label="Primary navigation"
+              className="flex min-h-[52px] items-center gap-0.5 rounded-full bg-white dark:bg-[#0F0F10] px-1.5 xl:px-2 shadow-[0_8px_28px_-12px_rgba(0,0,0,0.22)] dark:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)] ring-1 ring-black/6 dark:ring-white/8"
             >
-              <div className="rounded-2xl border border-border/60 bg-background/90 dark:bg-card/90 backdrop-blur-xl shadow-xl overflow-hidden p-3 flex flex-col gap-1.5">
-                {navItems.map((item) => {
+              {navItems.map((item) => {
+                const active = isActive(item.href)
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      'rounded-full px-2.5 xl:px-3.5 py-2 text-[13px] xl:text-[13.5px] font-medium transition-all duration-150 whitespace-nowrap active:scale-95',
+                      active
+                        ? 'bg-[#0F0F10]/7 text-[#0F0F10] dark:bg-[#1E1E22] dark:text-[#F3F1EC]'
+                        : 'text-[#5E5B55] hover:bg-black/4 hover:text-[#0F0F10] dark:text-[#A9A7A1] dark:hover:bg-white/6 dark:hover:text-[#F3F1EC]'
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                )
+              })}
+            </nav>
+
+            {/* Icon-only bento menu popup trigger */}
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-white text-[#2236F0] hover:bg-[#E7E3DA] dark:bg-[#0F0F10] dark:text-[#C9CEFF] dark:hover:bg-[#1E1E22] shadow-[0_8px_28px_-12px_rgba(0,0,0,0.22)] dark:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)] ring-1 ring-black/6 dark:ring-white/8 hover:-translate-y-px active:scale-[0.96] transition-all duration-150 cursor-pointer"
+              aria-label="Open menu"
+            >
+              <LayoutGrid size={17} />
+            </button>
+
+            <div className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-white dark:bg-[#0F0F10] shadow-[0_8px_28px_-12px_rgba(0,0,0,0.22)] dark:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)] ring-1 ring-black/6 dark:ring-white/8">
+              <ThemeToggle />
+            </div>
+
+            <Link
+              href="/contact"
+              className={cn(
+                'inline-flex h-[52px] items-center justify-center rounded-full px-5 xl:px-6 text-[13.5px] font-semibold transition-all duration-200 hover:-translate-y-px active:scale-[0.97] whitespace-nowrap shadow-[0_8px_24px_-12px_rgba(0,0,0,0.3)]',
+                isActive('/contact')
+                  ? 'bg-[#2236F0] text-[#F3F1EC]'
+                  : 'bg-[#0F0F10] text-[#F3F1EC] hover:bg-[#2236F0] dark:bg-[#F3F1EC] dark:text-[#0F0F10] dark:hover:bg-[#E7E3DA]'
+              )}
+            >
+              Contact
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile / Tablet header — clean compact FP logo pill by default, expands on tap */}
+      <header className="fixed top-3 inset-x-3 z-40 lg:hidden">
+        <div className="flex h-[52px] w-full items-center justify-between gap-2 rounded-full bg-white dark:bg-[#0F0F10] pl-2.5 pr-1.5 shadow-[0_8px_28px_-12px_rgba(0,0,0,0.25)] ring-1 ring-black/6 dark:ring-white/8">
+          <div
+            ref={brandMobileRef}
+            className="flex min-w-0 items-center"
+          >
+            <button
+              type="button"
+              onClick={handleBrandToggle}
+              className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              aria-label={brandExpanded ? 'Collapse name' : 'Show full name'}
+              aria-expanded={brandExpanded}
+            >
+              {logoBurst > 0 && (
+                <span
+                  key={`mob-ring-${logoBurst}`}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-[#2236F0]/70 dark:ring-[#C9CEFF]/70 animate-fp-ripple"
+                />
+              )}
+              <span
+                key={`mob-logo-${logoBurst}`}
+                className={cn(
+                  'inline-flex items-center justify-center',
+                  logoBurst > 0 && 'animate-fp-pop'
+                )}
+              >
+                <FpLogo size={19} />
+              </span>
+            </button>
+
+            <div className={cn('brand-drawer min-w-0', brandExpanded && 'is-open')}>
+              <div className="brand-drawer-inner">
+                <Link
+                  href="/"
+                  tabIndex={brandExpanded ? 0 : -1}
+                  className="brand-name-text pl-1.5 font-[family-name:var(--font-display)] text-[12.5px] sm:text-[14px] font-semibold tracking-[-0.02em] text-[#0F0F10] dark:text-[#F3F1EC] whitespace-nowrap truncate"
+                >
+                  Farell Elghifari Putratama
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-0.5">
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-[#2236F0] dark:text-[#C9CEFF] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              aria-label="Open menu"
+            >
+              <LayoutGrid size={17} />
+            </button>
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => setIsOpen((v) => !v)}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-foreground/80 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              aria-label={isOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isOpen}
+            >
+              {isOpen ? <X size={19} /> : <Menu size={19} />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Bento Menu Popup */}
+      {isOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-30 bg-black/60 lg:hidden animate-fade-in"
+            onClick={() => setIsOpen(false)}
+          />
+          <div className="fixed top-[74px] left-3 right-3 z-40 lg:hidden animate-modal-pop">
+            <div className="rounded-[26px] bg-white dark:bg-[#151518] p-3 shadow-2xl ring-1 ring-black/8 dark:ring-white/10 space-y-2.5">
+              <div className="grid grid-cols-2 gap-1.5">
+                {navItems.map((item, i) => {
                   const active = isActive(item.href)
                   return (
                     <Link
@@ -144,22 +299,70 @@ export function Navbar() {
                       href={item.href}
                       onClick={() => setIsOpen(false)}
                       className={cn(
-                        'rounded-xl px-4 py-3 font-semibold transition-all duration-200 text-sm flex items-center justify-between',
+                        'rounded-[16px] px-3.5 py-3 text-[14px] font-medium transition-colors flex flex-col gap-1',
                         active
-                          ? 'bg-primary/10 border border-primary/20 text-primary'
-                          : 'text-foreground/70 hover:bg-foreground/5 hover:text-foreground'
+                          ? 'bg-[#E8EBFF] text-[#0F0F10] dark:bg-[#1E1E22] dark:text-[#F3F1EC]'
+                          : 'bg-[#F3F1EC] text-[#0F0F10] dark:bg-[#18181B] dark:text-[#A9A7A1]'
                       )}
                     >
+                      <span className="font-mono text-[10px] text-[#2236F0] dark:text-[#C9CEFF]">
+                        0{i + 1}
+                      </span>
                       <span>{item.label}</span>
-                      {active && <span className="w-1.5 h-1.5 rounded-full bg-primary" />}
                     </Link>
                   )
                 })}
+                <Link
+                  href="/achievement"
+                  onClick={() => setIsOpen(false)}
+                  className="rounded-[16px] bg-[#F3F1EC] dark:bg-[#18181B] px-3.5 py-3 text-[14px] font-medium flex flex-col gap-1"
+                >
+                  <span className="font-mono text-[10px] text-[#2236F0] dark:text-[#C9CEFF]">07</span>
+                  <span>Achievements</span>
+                </Link>
+                <Link
+                  href="/links"
+                  onClick={() => setIsOpen(false)}
+                  className="rounded-[16px] bg-[#F3F1EC] dark:bg-[#18181B] px-3.5 py-3 text-[14px] font-medium flex flex-col gap-1"
+                >
+                  <span className="font-mono text-[10px] text-[#2236F0] dark:text-[#C9CEFF]">08</span>
+                  <span>Social Links</span>
+                </Link>
               </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-[14px] bg-[#E7E3DA] dark:bg-[#18181B] px-3 py-2.5 text-[12.5px] font-medium cursor-pointer"
+                >
+                  {copied ? <Check size={13} /> : <Copy size={13} />}
+                  <span>{copied ? 'Copied' : 'Copy email'}</span>
+                </button>
+                <a
+                  href="/documents/cv.pdf"
+                  download
+                  className="inline-flex items-center justify-center gap-1.5 rounded-[14px] bg-[#E7E3DA] dark:bg-[#18181B] px-3 py-2.5 text-[12.5px] font-medium"
+                >
+                  <Download size={13} />
+                  <span>Download CV</span>
+                </a>
+              </div>
+
+              <Link
+                href="/contact"
+                onClick={() => setIsOpen(false)}
+                className="block rounded-[16px] bg-[#0F0F10] text-[#F3F1EC] dark:bg-[#F3F1EC] dark:text-[#0F0F10] px-4 py-3 text-center text-[14.5px] font-semibold"
+              >
+                Contact
+              </Link>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Bento Menu Popup */}
+      <CommandMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
     </>
   )
 }

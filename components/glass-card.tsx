@@ -13,9 +13,9 @@ export function GlassCard({ children, className, hover = true }: GlassCardProps)
   return (
     <div
       className={cn(
-        'relative rounded-2xl border border-border bg-card/50 p-6 backdrop-blur-sm',
-        'shadow-lg shadow-black/5 transition-all duration-300',
-        hover && 'hover:border-primary/50 hover:bg-card/80 hover:shadow-xl hover:shadow-primary/5',
+        'relative rounded-[26px] bg-white dark:bg-[#18181B] p-6 sm:p-7',
+        'transition-all duration-200',
+        hover && 'hover:bg-[#FAF9F6] dark:hover:bg-[#1E1E22] hover:-translate-y-0.5',
         className
       )}
     >

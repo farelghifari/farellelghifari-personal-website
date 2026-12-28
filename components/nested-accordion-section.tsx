@@ -28,99 +28,82 @@ export function NestedAccordionSection({
 
   if (items.length === 0) return null
 
-  const bgColor =
-    variant === 'volunteering'
-      ? 'bg-accent/5 border-accent/20 dark:border-accent/10 hover:border-accent/30'
-      : 'bg-primary/5 border-primary/20 dark:border-primary/10 hover:border-primary/30'
-  const titleColor = variant === 'volunteering' ? 'text-accent' : 'text-primary'
-  const iconColor = variant === 'volunteering' ? 'text-accent' : 'text-primary'
-  const ringColor = variant === 'volunteering' ? 'ring-accent/30 border-accent/40' : 'ring-primary/30 border-primary/40'
-
   return (
-    <div className="border-t border-border/40 pt-6 mt-6">
-      <h4 className="text-xs font-bold uppercase tracking-widest text-primary mb-4">{title}</h4>
-      <div className="space-y-3">
+    <div className="border-t border-[#E5E1D8] dark:border-[#242429] pt-4 mt-4 space-y-2.5">
+      <h4 className="font-mono text-[10.5px] uppercase tracking-[0.04em] text-[#2236F0] dark:text-[#C9CEFF]">
+        {title}
+      </h4>
+      <div className="space-y-2">
         {items.map((item, index) => {
-          const isExpanded = expandedId === item.id;
+          const isExpanded = expandedId === item.id
           return (
             <div
               key={`${item.id ?? item.title}-${index}`}
-              onClick={() => setExpandedId(isExpanded ? null : item.id)}
               className={cn(
-                'rounded-2xl border p-4 transition-all duration-300 cursor-pointer shadow-sm select-none',
-                bgColor,
-                isExpanded 
-                  ? cn('ring-2 ring-offset-0 bg-background/50 dark:bg-card/25 shadow-md', ringColor)
-                  : 'bg-background/20 dark:bg-card/5 hover:scale-[1.015] hover:-translate-y-0.5 hover:shadow-md hover:border-primary/30 dark:hover:border-primary/20 active:scale-[0.995]'
+                'rounded-[16px] bg-white dark:bg-[#18181B] overflow-hidden transition-colors',
+                isExpanded && 'ring-1 ring-[#2236F0]/30 dark:ring-[#C9CEFF]/25'
               )}
             >
               <button
                 type="button"
-                className="w-full text-left focus:outline-none"
+                onClick={() => setExpandedId(isExpanded ? null : item.id)}
+                className="w-full p-3.5 sm:p-4 text-left flex items-center justify-between gap-3 cursor-pointer"
+                aria-expanded={isExpanded}
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      {variant === 'volunteering' ? (
-                        <Milestone size={16} className={cn("flex-shrink-0", iconColor)} />
-                      ) : (
-                        <Star size={16} className={cn("flex-shrink-0", iconColor)} />
-                      )}
-                      <p className={cn('font-bold text-sm sm:text-base tracking-tight', titleColor)}>
-                        {item.title}
-                      </p>
-                    </div>
+                <div className="flex items-start gap-2.5 min-w-0">
+                  {variant === 'volunteering' ? (
+                    <Milestone size={15} className="mt-0.5 shrink-0 text-[#2236F0] dark:text-[#C9CEFF]" />
+                  ) : (
+                    <Star size={15} className="mt-0.5 shrink-0 text-[#2236F0] dark:text-[#C9CEFF]" />
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-[13.5px] sm:text-[14.5px] font-semibold leading-snug text-foreground">
+                      {item.title}
+                    </p>
                     {item.subtitle && (
-                      <p className="text-xs text-foreground/70 mt-1 font-medium pl-6">
+                      <p className="font-mono text-[10.5px] text-[#5E5B55] dark:text-[#A9A7A1] mt-0.5">
                         {item.subtitle}
                       </p>
                     )}
                   </div>
-                  <ChevronDown
-                    size={16}
-                    className={cn(
-                      'text-foreground/50 flex-shrink-0 transition-transform duration-300 mt-1',
-                      isExpanded && 'rotate-180 text-primary'
-                    )}
-                  />
                 </div>
+                <ChevronDown
+                  size={15}
+                  className={cn(
+                    'shrink-0 text-[#5E5B55] dark:text-[#A9A7A1] transition-transform duration-200',
+                    isExpanded && 'rotate-180 text-[#2236F0] dark:text-[#C9CEFF]'
+                  )}
+                />
               </button>
 
               {isExpanded && (
-                <div className="mt-4 pt-4 border-t border-border/40 space-y-3 pl-6 animate-fade-in">
+                <div className="border-t border-[#E5E1D8] dark:border-[#242429] px-3.5 sm:px-4 pb-4 pt-3 space-y-3 animate-fade-in">
                   {item.description && (
-                    <p className="text-sm text-foreground/80 leading-relaxed">
+                    <p className="text-[13px] sm:text-[13.5px] text-[#5E5B55] dark:text-[#A9A7A1] leading-[1.55]">
                       {item.description}
                     </p>
                   )}
 
                   {item.details && item.details.length > 0 && (
-                    <ul className="space-y-2 pt-1">
+                    <ul className="space-y-1.5">
                       {item.details.map((detail, idx) => (
                         <li
                           key={`${item.id}-detail-${idx}`}
-                          className="text-sm text-foreground/75 flex gap-2"
+                          className="text-[12.5px] sm:text-[13px] text-foreground/85 flex gap-2 leading-relaxed"
                         >
-                          <span className={cn('flex-shrink-0 mt-1 font-bold', iconColor)}>
-                            {variant === 'volunteering' ? '•' : '★'}
-                          </span>
-                          <span className="leading-relaxed">{detail}</span>
+                          <span className="shrink-0 text-[#2236F0] dark:text-[#C9CEFF]">•</span>
+                          <span>{detail}</span>
                         </li>
                       ))}
                     </ul>
                   )}
 
                   {item.tags && item.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-2">
+                    <div className="flex flex-wrap gap-1.5 pt-1">
                       {item.tags.map((tag) => (
                         <span
                           key={tag}
-                          className={cn(
-                            'px-2.5 py-0.5 rounded-lg text-xs font-semibold',
-                            variant === 'volunteering'
-                              ? 'bg-accent/15 text-accent'
-                              : 'bg-primary/15 text-primary'
-                          )}
+                          className="px-2.5 py-0.5 rounded-full bg-[#F3F1EC] dark:bg-[#0F0F10] font-mono text-[10px] text-[#5E5B55] dark:text-[#A9A7A1]"
                         >
                           {tag}
                         </span>
@@ -130,7 +113,7 @@ export function NestedAccordionSection({
                 </div>
               )}
             </div>
-          );
+          )
         })}
       </div>
     </div>

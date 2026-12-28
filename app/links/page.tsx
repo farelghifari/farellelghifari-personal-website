@@ -1,41 +1,89 @@
 'use client'
 
+import React, { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState, useEffect } from 'react'
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Award,
+  BookOpen,
+  Briefcase,
+  Building2,
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  FolderOpen,
+  Github,
+  Heart,
+  Instagram,
+  Linkedin,
+  Mail,
+  MapPin,
+  Phone,
+  Share2,
+  Trophy,
+} from 'lucide-react'
+import { toast } from 'sonner'
 import { contactInfo } from '@/data/contact'
 import { portfolioData } from '@/data/portfolio'
-import * as Icons from 'lucide-react'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
+import { Reveal, SpotlightCard } from '@/components/interactive-primitives'
 
-const getIcon = (iconName: string) => {
-  const iconMap: { [key: string]: React.ReactNode } = {
-    Linkedin: <Icons.Linkedin size={20} />,
-    Github: <Icons.Github size={20} />,
-    Instagram: <Icons.Instagram size={20} />,
-    Mail: <Icons.Mail size={20} />,
-    Dribbble: <Icons.Dribbble size={20} />,
-    ExternalLink: <Icons.ExternalLink size={20} />,
-  }
-  return iconMap[iconName] || <Icons.Link size={20} />
+const socialDetails: Record<string, { handle: string; tagline: string }> = {
+  LinkedIn: { handle: '/in/farell-elghifari', tagline: 'Career history & network' },
+  GitHub: { handle: '@farelghifari', tagline: 'Code & technical projects' },
+  Instagram: { handle: '@farelghifari_', tagline: 'Daily updates & ventures' },
+  Email: { handle: 'farellelghifari@gmail.com', tagline: 'Direct inbox' },
 }
 
-const navigationLinks = [
-  { label: 'Education', href: '/education', icon: <Icons.BookOpen size={18} /> },
-  { label: 'Experience', href: '/experience', icon: <Icons.Briefcase size={18} /> },
-  { label: 'Organization', href: '/organization', icon: <Icons.Building2 size={18} /> },
-  { label: 'Projects', href: '/projects', icon: <Icons.FolderOpen size={18} /> },
-  { label: 'Certification', href: '/certification', icon: <Icons.Award size={18} /> },
-  { label: 'Contact', href: '/contact', icon: <Icons.Mail size={18} /> },
-]
+const getSocialIcon = (iconName: string) => {
+  switch (iconName) {
+    case 'Linkedin':
+      return <Linkedin size={19} />
+    case 'Github':
+      return <Github size={19} />
+    case 'Instagram':
+      return <Instagram size={19} />
+    case 'Mail':
+      return <Mail size={19} />
+    default:
+      return <ExternalLink size={19} />
+  }
+}
 
 export default function LinksPage() {
-  const [year, setYear] = useState(2024)
+  const [year, setYear] = useState(2026)
   const [shared, setShared] = useState(false)
+  const [copiedKey, setCopiedKey] = useState<string | null>(null)
 
   useEffect(() => {
     setYear(new Date().getFullYear())
   }, [])
+
+  const experienceCount = portfolioData.experience.length
+  const certCount = portfolioData.certification.length
+  const orgCount = portfolioData.organization.length
+  const achievementCount = portfolioData.education.flatMap((e) => e.achievements || []).length
+  const volCount = portfolioData.education.flatMap((e) => e.volunteering || []).length
+
+  const directory = [
+    { idx: '01', label: 'Experience', href: '/experience', desc: `${experienceCount} professional roles`, icon: <Briefcase size={16} /> },
+    { idx: '02', label: 'Projects', href: '/projects', desc: 'Ventures & research', icon: <FolderOpen size={16} /> },
+    { idx: '03', label: 'Education', href: '/education', desc: 'Diponegoro University', icon: <BookOpen size={16} /> },
+    { idx: '04', label: 'Certifications', href: '/certification', desc: `${certCount} credentials`, icon: <Award size={16} /> },
+    { idx: '05', label: 'Organizations', href: '/organization', desc: `${orgCount} teams led`, icon: <Building2 size={16} /> },
+    { idx: '06', label: 'Achievements', href: '/achievement', desc: `${achievementCount} awards`, icon: <Trophy size={16} /> },
+    { idx: '07', label: 'Volunteering', href: '/volunteering', desc: `${volCount} initiatives`, icon: <Heart size={16} /> },
+    { idx: '08', label: 'Contact', href: '/contact', desc: 'Direct message form', icon: <Mail size={16} /> },
+  ]
+
+  const highlights = [
+    { tag: 'ROLE', title: 'Export Shipment Supervisor — PT Adaro Indonesia', href: '/experience' },
+    { tag: 'AWARD', title: 'Innovation Prize — Monaco Energy Boat Challenge 2023', href: '/achievement' },
+    { tag: 'VENTURE', title: 'Do Not Disturb Coffee & Co — Founder & CEO', href: '/projects/business-1' },
+  ]
 
   const handleShare = async () => {
     const url = window.location.href
@@ -43,126 +91,260 @@ export default function LinksPage() {
       try {
         await navigator.share({ title: portfolioData.profile.name, url })
       } catch {
-        // user cancelled
+        // cancelled
       }
     } else {
       await navigator.clipboard.writeText(url)
       setShared(true)
-      setTimeout(() => setShared(false), 2000)
+      toast.success('Profile link copied')
+      window.setTimeout(() => setShared(false), 1800)
+    }
+  }
+
+  const copyValue = async (key: string, value: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopiedKey(key)
+      toast.success(`${label} copied`)
+      window.setTimeout(() => setCopiedKey(null), 1800)
+    } catch {
+      toast.error('Copy failed')
     }
   }
 
   return (
-    <div className="relative overflow-hidden  min-h-screen flex items-center justify-center py-8 px-4">
-      {/* Subtle gradient background */}
-      <div className="fixed inset-0 -z-10 overflow-hidden opacity-50">
-        <div className="absolute top-20 left-1/4 h-96 w-96 rounded-full bg-primary/5 blur-3xl" />
-        <div className="absolute bottom-20 right-1/4 h-96 w-96 rounded-full bg-accent/5 blur-3xl" />
-      </div>
+    <div className="f-ink min-h-screen px-3.5 sm:px-6 lg:px-10 pt-[70px] sm:pt-20 pb-10">
+      {/* Minimal floating top bar */}
+      <div className="fixed top-3.5 inset-x-0 z-40 px-4 pointer-events-none">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2">
+          <Link
+            href="/"
+            className="pointer-events-auto inline-flex h-[46px] items-center gap-2 rounded-full bg-white text-[#0F0F10] hover:bg-[#E7E3DA] dark:bg-[#18181B] dark:text-[#F3F1EC] dark:hover:bg-[#1E1E22] px-4 text-[13.5px] font-medium shadow-md ring-1 ring-black/6 dark:ring-white/8 transition-colors"
+          >
+            <ArrowLeft size={15} />
+            <span>Portfolio</span>
+          </Link>
 
-      {/* Top-left: Theme Toggle */}
-      <div className="fixed top-4 left-4 z-50">
-        <div className="rounded-full border border-border/50 bg-background/60 backdrop-blur-xl p-1 shadow-md shadow-black/5">
-          <ThemeToggle />
+          <div className="pointer-events-auto flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleShare}
+              className="inline-flex h-[46px] items-center gap-2 rounded-full bg-white text-[#0F0F10] hover:bg-[#E7E3DA] dark:bg-[#18181B] dark:text-[#F3F1EC] dark:hover:bg-[#1E1E22] px-4 text-[13.5px] font-medium shadow-md ring-1 ring-black/6 dark:ring-white/8 transition-colors cursor-pointer"
+            >
+              {shared ? <Check size={15} className="text-[#2236F0] dark:text-[#C9CEFF]" /> : <Share2 size={15} />}
+              <span className="hidden sm:inline">{shared ? 'Copied' : 'Share'}</span>
+            </button>
+            <div className="flex h-[46px] w-[46px] items-center justify-center rounded-full bg-white dark:bg-[#18181B] shadow-md ring-1 ring-black/6 dark:ring-white/8">
+              <ThemeToggle />
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Top-right: Share Button */}
-      <div className="fixed top-4 right-4 z-50">
-        <button
-          onClick={handleShare}
-          className="flex items-center gap-2 rounded-full border border-border/50 bg-background/60 backdrop-blur-xl px-3 py-2 text-sm font-medium text-foreground/70 shadow-md shadow-black/5 transition-all duration-200 hover:bg-background/90 hover:text-foreground"
-        >
-          {shared ? (
-            <>
-              <Icons.Check size={16} />
-              <span className="hidden sm:inline">Copied</span>
-            </>
-          ) : (
-            <>
-              <Icons.Share2 size={16} />
-              <span className="hidden sm:inline">Share</span>
-            </>
-          )}
-        </button>
-      </div>
+      <div className="mx-auto max-w-3xl space-y-4 sm:space-y-6">
+        {/* Profile Header Card */}
+        <Reveal>
+          <div className="rounded-[24px] sm:rounded-[30px] bg-white dark:bg-[#18181B] p-5 sm:p-10 space-y-4 sm:space-y-6">
+            <div className="flex items-center gap-4 sm:gap-6">
+              <div className="relative w-[68px] sm:w-[96px] aspect-[3/4] shrink-0 overflow-hidden rounded-[16px] sm:rounded-[20px] bg-[#E7E3DA] dark:bg-[#0F0F10]">
+                <Image
+                  src={contactInfo.profileImage}
+                  alt={portfolioData.profile.name}
+                  fill
+                  priority
+                  className="object-cover object-top"
+                  sizes="112px"
+                />
+              </div>
 
-      <div className="w-full max-w-md space-y-6 animate-fade-in">
-        {/* Glass Card Container */}
-        <div className="rounded-2xl border border-border/50 bg-background/40 backdrop-blur-xl p-8 space-y-8 shadow-xl shadow-black/5">
-
-          {/* Profile Section */}
-          <div className="flex flex-col items-center gap-4 text-center space-y-3">
-            {/* Profile Image */}
-            <div className="relative h-28 w-28 overflow-hidden rounded-full border-2 border-primary/30 shadow-lg">
-              <Image
-                src={contactInfo.profileImage}
-                alt={portfolioData.profile.name}
-                width={112}
-                height={112}
-                className="w-full h-full object-cover object-[center_-15%]"
-              />
+              <div className="space-y-1.5 sm:space-y-2.5 min-w-0">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F1EC] dark:bg-[#0F0F10] px-2.5 py-0.5 sm:px-3 sm:py-1 font-mono text-[9.5px] sm:text-[10.5px] tracking-[0.04em] text-[#5E5B55] dark:text-[#A9A7A1]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#2236F0] dark:bg-[#C9CEFF]" />
+                  <span>PORTFOLIO · {contactInfo.timezone}</span>
+                </div>
+                <h1 className="font-[family-name:var(--font-display)] text-[clamp(20px,5.2vw,38px)] font-semibold leading-[1.08] tracking-[-0.03em] text-foreground">
+                  {portfolioData.profile.name}
+                </h1>
+                <p className="text-[12.5px] sm:text-[14.5px] text-[#2236F0] dark:text-[#C9CEFF] font-medium line-clamp-2 sm:line-clamp-none">
+                  {portfolioData.profile.title}
+                </p>
+              </div>
             </div>
 
-            <div className="space-y-2">
-              <h1 className="text-2xl font-bold text-foreground text-balance">{portfolioData.profile.name}</h1>
-              <p className="text-sm text-primary font-medium">{portfolioData.profile.title}</p>
-            </div>
+            <p className="text-[13px] sm:text-[15px] leading-[1.55] text-[#5E5B55] dark:text-[#A9A7A1]">
+              {contactInfo.bio}
+            </p>
 
-            {/* Social Media Icons Row */}
-            <div className="flex items-center gap-3 pt-1">
-              {contactInfo.socialLinks.map((link) => (
-                <a
-                  key={link.platform}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center w-9 h-9 rounded-full border border-border/50 bg-background/50 text-foreground/60 transition-all duration-200 hover:bg-primary/10 hover:text-primary hover:border-primary/30 hover:scale-110"
-                  aria-label={link.label}
-                >
-                  {getIcon(link.icon)}
-                </a>
-              ))}
-            </div>
-
-            {/* Short Summary */}
-            <p className="text-sm text-foreground/60 leading-relaxed max-w-xs">{contactInfo.bio}</p>
-          </div>
-
-          {/* Navigation Links */}
-          <div className="space-y-2">
-            {navigationLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="flex items-center gap-3 rounded-xl border border-border/30 bg-background/50 px-4 py-3 font-medium text-foreground/80 transition-all duration-200 hover:border-primary/50 hover:bg-primary/10 hover:text-primary group"
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <button
+                type="button"
+                onClick={() => copyValue('email', contactInfo.email, 'Email')}
+                className="inline-flex min-h-[38px] sm:min-h-[44px] items-center gap-1.5 rounded-full bg-[#0F0F10] text-[#F3F1EC] hover:bg-[#2236F0] dark:bg-[#F3F1EC] dark:text-[#0F0F10] dark:hover:bg-[#E7E3DA] px-4 sm:px-5 text-[12.5px] sm:text-[13.5px] font-semibold transition-colors cursor-pointer"
               >
-                <span className="flex-shrink-0 text-foreground/50 group-hover:text-primary transition-colors">
-                  {link.icon}
-                </span>
-                <span className="text-sm">{link.label}</span>
-                <Icons.ArrowRight size={14} className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
+                {copiedKey === 'email' ? <Check size={13} /> : <Copy size={13} />}
+                <span>{copiedKey === 'email' ? 'Copied' : 'Copy email'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => copyValue('phone', contactInfo.phone, 'Phone')}
+                className="inline-flex min-h-[38px] sm:min-h-[44px] items-center gap-1.5 rounded-full bg-[#F3F1EC] text-[#0F0F10] hover:bg-[#E7E3DA] dark:bg-[#0F0F10] dark:text-[#F3F1EC] dark:hover:bg-[#242429] px-3.5 sm:px-5 text-[12px] sm:text-[13.5px] font-medium transition-colors cursor-pointer"
+              >
+                {copiedKey === 'phone' ? <Check size={13} className="text-[#2236F0] dark:text-[#C9CEFF]" /> : <Phone size={13} />}
+                <span>{contactInfo.phone}</span>
+              </button>
+              <a
+                href="/documents/cv.pdf"
+                download
+                className="inline-flex min-h-[38px] sm:min-h-[44px] items-center gap-1.5 rounded-full bg-[#F3F1EC] text-[#0F0F10] hover:bg-[#E7E3DA] dark:bg-[#0F0F10] dark:text-[#F3F1EC] dark:hover:bg-[#242429] px-3.5 sm:px-5 text-[12px] sm:text-[13.5px] font-medium transition-colors"
+              >
+                <Download size={13} />
+                <span>CV</span>
+              </a>
+            </div>
+          </div>
+        </Reveal>
+
+        {/* Social Channels 2x2 Grid — stays 2x2 on mobile! */}
+        <Reveal delay={50}>
+          <div className="space-y-2.5 sm:space-y-3">
+            <p className="font-mono text-[10.5px] sm:text-[11.5px] uppercase tracking-[0.04em] text-[#2236F0] dark:text-[#C9CEFF] px-1">
+              01 / Social channels
+            </p>
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
+              {contactInfo.socialLinks.map((link) => {
+                const detail = socialDetails[link.platform] || {
+                  handle: link.platform,
+                  tagline: link.label,
+                }
+                return (
+                  <SpotlightCard key={link.platform} className="rounded-[20px] sm:rounded-[24px]">
+                    <a
+                      href={link.url}
+                      target={link.url.startsWith('mailto:') ? undefined : '_blank'}
+                      rel={link.url.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+                      className="group relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 rounded-[20px] sm:rounded-[24px] bg-white dark:bg-[#18181B] hover:bg-[#FAF9F6] dark:hover:bg-[#1E1E22] p-4 sm:p-6 transition-all duration-200 hover:-translate-y-0.5 h-full"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4 min-w-0">
+                        <div className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-[12px] sm:rounded-[16px] bg-[#F3F1EC] dark:bg-[#0F0F10] text-[#0F0F10] dark:text-[#C9CEFF] group-hover:bg-[#2236F0] group-hover:text-white dark:group-hover:bg-[#C9CEFF] dark:group-hover:text-[#0F0F10] transition-colors">
+                          {getSocialIcon(link.icon)}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-[family-name:var(--font-display)] text-[15.5px] sm:text-[18px] font-semibold leading-tight">
+                            {link.platform}
+                          </p>
+                          <p className="font-mono text-[10px] sm:text-[11.5px] text-[#5E5B55] dark:text-[#A9A7A1] truncate mt-0.5">
+                            {detail.handle}
+                          </p>
+                          <p className="hidden sm:block text-[12px] text-[#5E5B55]/80 dark:text-[#A9A7A1]/80 mt-0.5">
+                            {detail.tagline}
+                          </p>
+                        </div>
+                      </div>
+                      <ArrowUpRight
+                        size={15}
+                        className="hidden sm:block shrink-0 text-[#5E5B55] dark:text-[#A9A7A1] group-hover:text-[#2236F0] dark:group-hover:text-[#C9CEFF] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                      />
+                    </a>
+                  </SpotlightCard>
+                )
+              })}
+            </div>
+          </div>
+        </Reveal>
+
+        {/* Quick Stats Strip — 4 columns compact even on mobile! */}
+        <Reveal delay={80}>
+          <div className="grid grid-cols-4 gap-2 sm:gap-3">
+            {[
+              { value: String(experienceCount).padStart(2, '0'), label: 'Roles', href: '/experience' },
+              { value: String(certCount), label: 'Certs', href: '/certification' },
+              { value: String(orgCount).padStart(2, '0'), label: 'Teams', href: '/organization' },
+              { value: String(achievementCount).padStart(2, '0'), label: 'Awards', href: '/achievement' },
+            ].map((stat) => (
+              <Link
+                key={stat.label}
+                href={stat.href}
+                className="rounded-[18px] sm:rounded-[22px] bg-white dark:bg-[#18181B] hover:bg-[#E8EBFF] dark:hover:bg-[#1E1E22] p-3 sm:p-5 text-center sm:text-left transition-colors"
+              >
+                <p className="font-[family-name:var(--font-display)] text-[22px] sm:text-[32px] font-semibold leading-none tracking-[-0.03em] text-[#2236F0] dark:text-[#C9CEFF]">
+                  {stat.value}
+                </p>
+                <p className="mt-1 sm:mt-2 font-mono text-[9px] sm:text-[11px] uppercase tracking-[0.04em] text-[#5E5B55] dark:text-[#A9A7A1]">
+                  {stat.label}
+                </p>
               </Link>
             ))}
           </div>
+        </Reveal>
 
-          {/* Footer */}
-          <div className="border-t border-border/30 pt-5 text-center">
-            <p className="text-xs text-foreground/40">
-              {year} {portfolioData.profile.name}
+        {/* Portfolio Directory Grid — 2 columns even on mobile! */}
+        <Reveal delay={110}>
+          <div className="space-y-2.5 sm:space-y-3">
+            <p className="font-mono text-[10.5px] sm:text-[11.5px] uppercase tracking-[0.04em] text-[#2236F0] dark:text-[#C9CEFF] px-1">
+              02 / Explore portfolio
             </p>
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
+              {directory.map((item) => (
+                <SpotlightCard key={item.href} className="rounded-[18px] sm:rounded-[20px]">
+                  <Link
+                    href={item.href}
+                    className="group relative z-10 flex items-center gap-2.5 sm:gap-3.5 rounded-[18px] sm:rounded-[20px] bg-white dark:bg-[#18181B] hover:bg-[#FAF9F6] dark:hover:bg-[#1E1E22] p-3 sm:p-4 transition-colors"
+                  >
+                    <span className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-[10px] sm:rounded-[12px] bg-[#F3F1EC] dark:bg-[#0F0F10] text-[#5E5B55] dark:text-[#A9A7A1] group-hover:text-[#2236F0] dark:group-hover:text-[#C9CEFF] transition-colors">
+                      {item.icon}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="hidden sm:inline font-mono text-[10.5px] text-[#2236F0] dark:text-[#C9CEFF]">
+                          {item.idx}
+                        </span>
+                        <span className="text-[12.5px] sm:text-[14.5px] font-semibold truncate">{item.label}</span>
+                      </div>
+                      <p className="hidden sm:block text-[12.5px] text-[#5E5B55] dark:text-[#A9A7A1] truncate">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </Link>
+                </SpotlightCard>
+              ))}
+            </div>
           </div>
-        </div>
+        </Reveal>
 
-        {/* Back to Portfolio Link */}
-        <div className="text-center">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm text-foreground/50 hover:text-primary transition-colors"
-          >
-            <Icons.ArrowLeft size={14} />
-            Back to Portfolio
+        {/* Latest Highlights */}
+        <Reveal delay={180}>
+          <div className="f-navy rounded-[28px] p-6 sm:p-8 space-y-5">
+            <p className="font-mono text-[11.5px] uppercase tracking-[0.04em] text-[#C9CEFF]">
+              03 / Recent highlights
+            </p>
+            <div className="space-y-2.5">
+              {highlights.map((h) => (
+                <Link
+                  key={h.title}
+                  href={h.href}
+                  className="group flex items-center justify-between gap-4 rounded-[16px] bg-white/8 hover:bg-white/14 px-4 py-3.5 transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="shrink-0 rounded-full bg-[#C9CEFF]/18 px-2.5 py-0.5 font-mono text-[10px] text-[#C9CEFF]">
+                      {h.tag}
+                    </span>
+                    <span className="text-[14px] font-medium text-[#F3F1EC] truncate">
+                      {h.title}
+                    </span>
+                  </div>
+                  <ArrowUpRight size={15} className="shrink-0 text-[#C9CEFF] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+
+        {/* Footer */}
+        <div className="pt-4 pb-6 flex flex-wrap items-center justify-between gap-3 font-mono text-[11.5px] text-[#5E5B55] dark:text-[#A9A7A1]">
+          <Link href="/" className="hover:text-[#0F0F10] dark:hover:text-[#F3F1EC] transition-colors">
+            ← Back to full portfolio
           </Link>
+          <span>© {year} {portfolioData.profile.name}</span>
         </div>
       </div>
     </div>

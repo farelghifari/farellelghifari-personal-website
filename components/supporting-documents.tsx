@@ -44,24 +44,24 @@ export function SupportingDocuments({
   return (
     <>
       {/* Supporting Documents */}
-      <div className="rounded-2xl border border-border bg-card/40 backdrop-blur-xl p-5 shadow-sm">
+      <div className="rounded-[22px] bg-[#F3F1EC] dark:bg-[#151518] p-5">
 
-        <h4 className="text-xs font-bold uppercase tracking-wider text-foreground/50 mb-4 flex items-center gap-2">
-          <FileText size={16} className="text-primary" />
+        <h4 className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#5E5B55] dark:text-[#A9A7A1] mb-4 flex items-center gap-2">
+          <FileText size={15} className="text-[#2236F0] dark:text-[#C9CEFF]" />
           {title}
         </h4>
 
-        <div className="space-y-2.5">
+        <div className="space-y-2">
 
           {documents.map((doc) => (
             <button
               key={doc.id}
               onClick={() => handleDocumentClick(doc)}
               className={cn(
-                'w-full flex items-center gap-3 px-4 py-3 rounded-xl',
-                'bg-background/40 border border-border/50',
-                'hover:bg-primary/10 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5',
-                'transition-all duration-200 group text-left'
+                'w-full flex items-center gap-3 px-4 py-3 rounded-[14px]',
+                'bg-white dark:bg-[#1E1E22]',
+                'hover:bg-[#E8EBFF] dark:hover:bg-[#25252C]',
+                'transition-colors duration-150 group text-left cursor-pointer'
               )}
             >
 
@@ -103,12 +103,12 @@ export function SupportingDocuments({
       {isModalOpen && selectedDoc && (
 
         <div
-          className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
           onClick={() => setIsModalOpen(false)}
         >
 
           <div
-            className="bg-background/95 backdrop-blur-2xl rounded-2xl border border-border w-[1000px] max-h-[90vh] overflow-hidden flex flex-col shadow-2xl"
+            className="bg-white dark:bg-[#151518] rounded-[24px] w-[1000px] max-w-full max-h-[90vh] overflow-hidden flex flex-col shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
 

@@ -1,37 +1,25 @@
-"use client";
+'use client'
 
-import React from "react";
-import Image from "next/image";
-import { motion } from "framer-motion";
-import { GlassCard } from "./glass-card";
-import { ArrowRight, MessageSquare } from "lucide-react";
+import React, { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { ArrowRight, Maximize2 } from 'lucide-react'
+import { QuickViewModal } from '@/components/interactive-primitives'
 
 interface HeroSectionProps {
-  name: string;
-  title: string;
-  bio: string;
-  profileImage: string;
+  name: string
+  title: string
+  bio: string
+  profileImage: string
 }
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-      delayChildren: 0.1,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
-  },
-};
+const rotatingWords = ['technology', 'energy', 'operations', 'ventures']
+const heroTags = [
+  { label: 'Naval Architecture', wordIdx: 0 },
+  { label: 'Energy Systems', wordIdx: 1 },
+  { label: 'Export Logistics', wordIdx: 2 },
+  { label: 'Software & Ops', wordIdx: 3 },
+]
 
 export function HeroSection({
   name,
@@ -39,113 +27,308 @@ export function HeroSection({
   bio,
   profileImage,
 }: HeroSectionProps) {
+  const [wordIndex, setWordIndex] = useState(0)
+  const [profileOpen, setProfileOpen] = useState(false)
+
+  const parallaxRef = useRef<HTMLDivElement>(null)
+  const rafRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setWordIndex((prev) => (prev + 1) % rotatingWords.length)
+    }, 2600)
+    return () => window.clearInterval(id)
+  }, [])
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (!parallaxRef.current || window.innerWidth < 1024) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const nx = (e.clientX - rect.left) / rect.width - 0.5
+    const ny = (e.clientY - rect.top) / rect.height - 0.5
+    if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    rafRef.current = requestAnimationFrame(() => {
+      if (!parallaxRef.current) return
+      parallaxRef.current.style.transform = `perspective(900px) rotateY(${nx * 6}deg) rotateX(${-ny * 5}deg) translate3d(${nx * 10}px, ${ny * 8}px, 0)`
+    })
+  }
+
+  const handleMouseLeave = () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    if (parallaxRef.current) {
+      parallaxRef.current.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg) translate3d(0,0,0)'
+    }
+  }
+
   return (
-    <motion.section
-      className="relative flex items-center justify-center px-4 pt-20 pb-4 md:pt-28 md:pb-6 overflow-hidden"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
+    <section
+      id="top"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="f-ink relative flex min-h-0 lg:min-h-[100svh] flex-col justify-between px-4 sm:px-8 lg:px-14 pt-20 sm:pt-24 lg:pt-28 pb-7 sm:pb-9 lg:pb-10"
     >
-      {/* Background Decorative Mesh Grids */}
-      <div className="absolute inset-0 pointer-events-none -z-10 opacity-30 dark:opacity-20">
-        <svg className="absolute w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" strokeWidth="0.5" className="text-foreground/10" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#grid)" />
-        </svg>
+      {/* Clean top status bar */}
+      <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-2 font-mono text-[10.5px] sm:text-[12px] tracking-[0.03em] text-[#5E5B55] dark:text-[#A9A7A1] whitespace-nowrap">
+        <span className="inline-flex items-center gap-2">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#2236F0] dark:bg-[#C9CEFF]" />
+          <span className="sm:hidden">PROFESSIONAL PORTFOLIO</span>
+          <span className="hidden sm:inline">PORTFOLIO · ENGINEERING &amp; BUSINESS</span>
+        </span>
+        <span className="sm:hidden">JAKARTA, ID</span>
+        <span className="hidden sm:inline">JAKARTA · UTC+7</span>
       </div>
 
-      <div className="mx-auto max-w-6xl w-full">
-        <div className="grid gap-12 md:gap-16 md:grid-cols-12 items-center">
-          {/* Text Content */}
-          <motion.div
-            className="flex flex-col justify-center gap-6 order-2 md:order-1 md:col-span-7"
-            variants={itemVariants}
-          >
-            {/* Top Badge */}
-            <motion.div 
-              className="inline-flex items-center gap-2 self-start rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary border border-primary/20"
-              variants={itemVariants}
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-              Multidisciplinary Engineer
-            </motion.div>
+      {/* Main focal frame */}
+      <div className="mx-auto my-auto w-full max-w-[1440px] py-5 sm:py-8 lg:py-12">
+        {/* MOBILE / TABLET (< lg): prominent framed portrait + compact typography */}
+        <div className="lg:hidden space-y-5">
+          {/* Featured 3:4 pas foto portrait */}
+          <div className="mx-auto w-full max-w-[246px] sm:max-w-[288px]">
+            <div className="relative">
+              <span className="pointer-events-none absolute -top-2 -left-2 h-4 w-4 border-t-2 border-l-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-tl-md" />
+              <span className="pointer-events-none absolute -top-2 -right-2 h-4 w-4 border-t-2 border-r-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-tr-md" />
+              <span className="pointer-events-none absolute -bottom-2 -left-2 h-4 w-4 border-b-2 border-l-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-bl-md" />
+              <span className="pointer-events-none absolute -bottom-2 -right-2 h-4 w-4 border-b-2 border-r-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-br-md" />
 
-            <motion.h1
-              className="text-4xl sm:text-5xl md:text-5xl lg:text-6xl font-black leading-tight text-foreground text-balance tracking-tight"
-              variants={itemVariants}
-            >
-            Hi, I'm{" "}
-            <span className="text-primary">
-              {name}
-            </span>
-          </motion.h1>
-
-          <motion.h2
-            className="text-lg sm:text-xl md:text-2xl font-bold text-foreground/80 leading-relaxed border-l-2 border-primary/40 pl-4 py-1"
-            variants={itemVariants}
-          >
-            {title}
-          </motion.h2>
-
-          <motion.p
-            className="text-base sm:text-lg leading-relaxed text-foreground/75 text-pretty"
-            variants={itemVariants}
-          >
-            {bio}
-          </motion.p>
-
-          <motion.div
-            className="flex flex-col sm:flex-row gap-4 pt-4"
-            variants={itemVariants}
-          >
-            <motion.a
-              href="/experience"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-primary text-primary-foreground px-8 py-3.5 font-semibold shadow-lg shadow-primary/20 transition-all duration-300 hover:bg-primary/95 hover:shadow-xl hover:shadow-primary/30"
-            >
-              <span>Explore Portfolio</span>
-              <ArrowRight size={18} className="transition-transform duration-300 group-hover:translate-x-1" />
-            </motion.a>
-            <motion.a
-              href="/contact"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              className="group inline-flex items-center justify-center gap-2 rounded-xl border border-foreground/15 bg-background/30 backdrop-blur-sm px-8 py-3.5 font-semibold text-foreground transition-all duration-300 hover:bg-foreground/5 hover:border-foreground/25"
-            >
-              <span>Get in Touch</span>
-              <MessageSquare size={18} className="text-foreground/60 transition-transform duration-300 group-hover:scale-110" />
-            </motion.a>
-          </motion.div>
-        </motion.div>
-
-        {/* Profile Image with Dynamic Neon Border Frame */}
-        <motion.div
-          className="flex items-center justify-center order-1 md:order-2 md:col-span-5 relative"
-          variants={itemVariants}
-        >
-          <div className="relative w-full max-w-sm aspect-[4/5] p-1">
-            {/* Background glowing frame decoration */}
-            <div className="absolute inset-0 rounded-2xl bg-gradient-to-tr from-primary/20 via-accent/25 to-indigo-500/20 opacity-30 blur-xl" />
-            
-            <GlassCard className="relative w-full h-full p-0 overflow-hidden border border-border/80 shadow-2xl shadow-black/20 dark:shadow-black/40 rounded-2xl">
-              <Image
-                src={profileImage}
-                alt={name}
-                fill
-                priority
-                className="object-cover object-top transition-transform duration-700 ease-out hover:scale-[1.03]"
-                sizes="(max-width: 768px) 100vw, 384px"
-              />
-            </GlassCard>
+              <button
+                type="button"
+                onClick={() => setProfileOpen(true)}
+                className="relative block aspect-[3/4] w-full overflow-hidden rounded-[22px] bg-[#E7E3DA] dark:bg-[#18181B] active:scale-[0.985] transition-transform cursor-pointer text-left"
+                aria-label="Open profile snapshot popup"
+              >
+                <Image
+                  src={profileImage}
+                  alt={name}
+                  fill
+                  priority
+                  className="object-cover object-top"
+                  sizes="(max-width: 640px) 290px, 340px"
+                />
+                <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between rounded-full bg-[#0F0F10]/80 px-3 py-1 font-mono text-[10px] tracking-[0.04em] text-[#F3F1EC]">
+                  <span>B.ENG · UNDIP</span>
+                  <span className="text-[#C9CEFF]">FEP</span>
+                </div>
+              </button>
+            </div>
           </div>
-        </motion.div>
+
+          <div className="space-y-3 text-left">
+            <h1 className="font-[family-name:var(--font-display)] text-[clamp(28px,7.5vw,44px)] font-semibold leading-[1.05] tracking-[-0.03em] text-[#0F0F10] dark:text-[#F3F1EC]">
+              <span className="block">{name}.</span>
+              <span className="block text-[#5E5B55] dark:text-[#A9A7A1] text-[0.76em] mt-1">
+                Engineering, business
+              </span>
+              <span className="flex items-baseline gap-x-[0.2em] text-[#5E5B55] dark:text-[#A9A7A1] text-[0.76em]">
+                <span className="shrink-0">&amp;</span>
+                <span className="relative flex-1 min-w-0 h-[1.2em] overflow-hidden align-bottom text-[#2236F0] dark:text-[#C9CEFF]">
+                  <span
+                    className="flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+                    style={{ transform: `translate3d(0, -${wordIndex * 1.2}em, 0)` }}
+                  >
+                    {rotatingWords.map((word) => (
+                      <span key={word} className="block h-[1.2em] leading-[1.2em] whitespace-nowrap">
+                        {word}.
+                      </span>
+                    ))}
+                  </span>
+                </span>
+              </span>
+            </h1>
+
+            <p className="text-[13.5px] sm:text-[15px] leading-[1.52] text-[#5E5B55] dark:text-[#A9A7A1]">
+              {bio}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <Link
+              href="/experience"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-[#0F0F10] text-[#F3F1EC] dark:bg-[#F3F1EC] dark:text-[#0F0F10] px-4 text-[13px] font-semibold active:scale-[0.97] transition-transform"
+            >
+              <span>Experience</span>
+              <ArrowRight size={14} />
+            </Link>
+            <Link
+              href="/contact"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#E7E3DA] text-[#0F0F10] dark:bg-[#18181B] dark:text-[#F3F1EC] px-4 text-[13px] font-medium active:scale-[0.97] transition-transform"
+            >
+              Get in touch
+            </Link>
+          </div>
+        </div>
+
+        {/* DESKTOP (lg+) */}
+        <div className="hidden lg:grid lg:grid-cols-12 items-center gap-12">
+          <div className="lg:col-span-7 space-y-8">
+            <h1 className="font-[family-name:var(--font-display)] text-[clamp(34px,4.55vw,66px)] font-semibold leading-[1.04] tracking-[-0.035em] text-[#0F0F10] dark:text-[#F3F1EC]">
+              <span className="block">{name}.</span>
+              <span className="block text-[#5E5B55] dark:text-[#A9A7A1]">
+                Engineering, business
+              </span>
+              <span className="flex items-baseline gap-x-[0.22em] text-[#5E5B55] dark:text-[#A9A7A1]">
+                <span className="shrink-0">&amp;</span>
+                <span className="relative flex-1 min-w-0 h-[1.18em] overflow-hidden align-bottom text-[#2236F0] dark:text-[#C9CEFF]">
+                  <span
+                    className="flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+                    style={{ transform: `translate3d(0, -${wordIndex * 1.18}em, 0)` }}
+                  >
+                    {rotatingWords.map((word) => (
+                      <span
+                        key={word}
+                        className="block h-[1.18em] leading-[1.18em] whitespace-nowrap"
+                      >
+                        {word}.
+                      </span>
+                    ))}
+                  </span>
+                </span>
+              </span>
+            </h1>
+
+            <p className="max-w-[50ch] text-[clamp(16px,1.4vw,19px)] leading-[1.55] text-[#5E5B55] dark:text-[#A9A7A1]">
+              {bio}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                href="/experience"
+                className="group inline-flex min-h-[50px] items-center gap-2.5 rounded-full bg-[#0F0F10] text-[#F3F1EC] hover:bg-[#2236F0] dark:bg-[#F3F1EC] dark:text-[#0F0F10] dark:hover:bg-[#E7E3DA] px-7 text-[14.5px] font-semibold transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97]"
+              >
+                <span>Explore experience</span>
+                <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex min-h-[50px] items-center rounded-full bg-[#E7E3DA] text-[#0F0F10] hover:bg-[#DDD8CC] dark:bg-[#18181B] dark:text-[#F3F1EC] dark:hover:bg-[#242429] px-7 text-[14.5px] font-medium transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97]"
+              >
+                Get in touch
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 flex justify-end">
+            <div
+              ref={parallaxRef}
+              className="relative w-full max-w-[372px] transition-transform duration-300 ease-out will-change-transform"
+            >
+              <span className="pointer-events-none absolute -top-2.5 -left-2.5 h-5 w-5 border-t-2 border-l-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-tl-md" />
+              <span className="pointer-events-none absolute -top-2.5 -right-2.5 h-5 w-5 border-t-2 border-r-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-tr-md" />
+              <span className="pointer-events-none absolute -bottom-2.5 -left-2.5 h-5 w-5 border-b-2 border-l-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-bl-md" />
+              <span className="pointer-events-none absolute -bottom-2.5 -right-2.5 h-5 w-5 border-b-2 border-r-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-br-md" />
+
+              <button
+                type="button"
+                onClick={() => setProfileOpen(true)}
+                className="group relative block aspect-[3/4] w-full overflow-hidden rounded-[24px] bg-[#E7E3DA] dark:bg-[#18181B] cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-[#C9CEFF]"
+                aria-label="Open profile snapshot popup"
+              >
+                <Image
+                  src={profileImage}
+                  alt={name}
+                  fill
+                  priority
+                  className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                  sizes="396px"
+                />
+                <div className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#0F0F10]/70 text-[#F3F1EC] opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                  <Maximize2 size={13} />
+                </div>
+                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-full bg-[#0F0F10]/82 px-3.5 py-1.5 font-mono text-[10.5px] tracking-[0.04em] text-[#F3F1EC]">
+                  <span>B.ENG · UNDIP</span>
+                  <span className="text-[#C9CEFF]">FEP</span>
+                </div>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
-    </motion.section>
-  );
+
+      {/* Bottom clickable domain pills */}
+      <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4">
+        <div className="flex w-full sm:w-auto flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          {heroTags.map((tag) => {
+            const active = wordIndex === tag.wordIdx
+            return (
+              <button
+                key={tag.label}
+                type="button"
+                onClick={() => setWordIndex(tag.wordIdx)}
+                className={`shrink-0 rounded-full px-3 sm:px-3.5 py-1.5 font-mono text-[10.5px] sm:text-[11.5px] tracking-[0.01em] transition-all duration-200 cursor-pointer active:scale-95 ${
+                  active
+                    ? 'bg-[#2236F0] text-[#F3F1EC] dark:bg-[#C9CEFF] dark:text-[#0F0F10]'
+                    : 'bg-[#E7E3DA] text-[#0F0F10] hover:bg-[#DDD8CC] dark:bg-[#18181B] dark:text-[#F3F1EC] dark:hover:bg-[#242429]'
+                }`}
+              >
+                {tag.label}
+              </button>
+            )
+          })}
+        </div>
+
+        <span className="hidden lg:inline shrink-0 font-mono text-[11.5px] tracking-[0.02em] text-[#5E5B55] dark:text-[#A9A7A1]">
+          ENG / OPS / BIZ
+        </span>
+      </div>
+
+      {/* Profile Quick-View Popup */}
+      <QuickViewModal
+        open={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        eyebrow="PROFILE OVERVIEW"
+        title={name}
+        footer={
+          <>
+            <span className="font-mono text-[11.5px] text-[#5E5B55] dark:text-[#A9A7A1]">
+              JAKARTA · UTC+7
+            </span>
+            <div className="flex items-center gap-2">
+              <a
+                href="/documents/cv.pdf"
+                download
+                className="rounded-full bg-[#E7E3DA] text-[#0F0F10] dark:bg-[#1E1E22] dark:text-[#F3F1EC] px-4 py-2 text-[13px] font-medium hover:opacity-90"
+              >
+                Download CV
+              </a>
+              <Link
+                href="/contact"
+                onClick={() => setProfileOpen(false)}
+                className="rounded-full bg-[#0F0F10] text-[#F3F1EC] dark:bg-[#F3F1EC] dark:text-[#0F0F10] px-4 py-2 text-[13px] font-semibold hover:opacity-90"
+              >
+                Contact
+              </Link>
+            </div>
+          </>
+        }
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
+          <div className="sm:col-span-5 relative aspect-[3/4] max-w-[180px] sm:max-w-none overflow-hidden rounded-[18px] bg-[#E7E3DA] dark:bg-[#18181B]">
+            <Image
+              src={profileImage}
+              alt={name}
+              fill
+              className="object-cover object-top"
+              sizes="260px"
+            />
+          </div>
+          <div className="sm:col-span-7 space-y-3.5">
+            <p className="text-[14.5px] sm:text-[15.5px] font-semibold text-[#2236F0] dark:text-[#C9CEFF]">
+              {title}
+            </p>
+            <p className="text-[13.5px] sm:text-[14.5px] leading-[1.6] text-[#5E5B55] dark:text-[#A9A7A1]">
+              {bio}
+            </p>
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <div className="rounded-[14px] bg-[#F3F1EC] dark:bg-[#18181B] p-3">
+                <p className="font-mono text-[10px] text-[#5E5B55] dark:text-[#A9A7A1]">EDUCATION</p>
+                <p className="text-[13px] font-semibold mt-0.5">Diponegoro Univ.</p>
+              </div>
+              <div className="rounded-[14px] bg-[#F3F1EC] dark:bg-[#18181B] p-3">
+                <p className="font-mono text-[10px] text-[#5E5B55] dark:text-[#A9A7A1]">DEGREE</p>
+                <p className="text-[13px] font-semibold mt-0.5">Naval Architecture</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </QuickViewModal>
+    </section>
+  )
 }

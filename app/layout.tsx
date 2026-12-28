@@ -1,40 +1,57 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Inter, Inter_Tight, IBM_Plex_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { Navbar } from '@/components/navbar'
 import { DesktopPageNav } from '@/components/desktop-page-nav'
 import { Footer } from '@/components/footer'
-import { CursorGlow } from '@/components/cursor-glow'
 import { ScrollProgressAndTop } from '@/components/scroll-progress-and-top'
-
 import { ThemeProvider } from '@/components/theme-provider'
-import { SystemThemeSync } from '@/components/system-theme-sync'
-
 import { Toaster } from 'sonner'
 import './globals.css'
 
-const _geistSans = Geist({ subsets: ['latin'], display: 'swap', })
-const _geistMono = Geist_Mono({ subsets: ['latin'], display: 'swap', })
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-inter',
+  display: 'swap',
+})
+
+const interTight = Inter_Tight({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-inter-tight',
+  display: 'swap',
+})
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-ibm-plex-mono',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
-  title: 'Farell Elghifari Putratama - Professional Portfolio',
+  title: 'Farell Elghifari Putratama — Portfolio',
   description:
-    'Professional portfolio showcasing multidisciplinary engineering expertise, business leadership, and research contributions',
+    'Multidisciplinary engineer bridging naval architecture, energy systems, operations, technology, and business.',
   icons: {
     icon: [
       {
-        url: '/images/logo-light.png',
+        url: '/images/favicon-light.png',
         media: '(prefers-color-scheme: light)',
+        type: 'image/png',
       },
       {
-        url: '/images/logo-dark.png',
+        url: '/images/favicon-dark.png',
         media: '(prefers-color-scheme: dark)',
+        type: 'image/png',
       },
       {
         url: '/icon.svg',
         type: 'image/svg+xml',
       },
     ],
+    shortcut: '/images/favicon-dark.png',
     apple: '/apple-icon.png',
   },
 }
@@ -45,35 +62,27 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className="font-sans antialiased w-full overflow-x-hidden">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${interTight.variable} ${ibmPlexMono.variable}`}
+    >
+      <body className="font-sans antialiased w-full overflow-x-hidden bg-background text-foreground">
         <ThemeProvider
           attribute="class"
-          defaultTheme="light"
-          enableSystem
+          defaultTheme="dark"
+          enableSystem={false}
+          storageKey="fep-theme"
         >
-          {}
-          <SystemThemeSync />
-          <CursorGlow />
-          <ScrollProgressAndTop />
-
           <Navbar />
           <DesktopPageNav />
 
-          <main className="w-full h-full top-0 bg-transparent relative z-10">
+          <main className="relative z-10 w-full min-h-screen">
             {children}
           </main>
 
-          {/* Dynamic Premium Glassmorphic Mesh Background */}
-          <div className="fixed inset-0 -z-20 overflow-hidden pointer-events-none bg-background transition-colors duration-500">
-            {/* Ambient Base Glows */}
-            <div className="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] rounded-full bg-primary/20 blur-[130px] dark:bg-primary/25 animate-float-slow" />
-            <div className="absolute top-[25%] right-[-10%] w-[70%] h-[70%] rounded-full bg-accent/20 blur-[140px] dark:bg-accent/20 animate-float-medium" />
-            <div className="absolute bottom-[-10%] left-[10%] w-[65%] h-[65%] rounded-full bg-primary/15 blur-[150px] dark:bg-primary/20 animate-float-reverse" />
-            <div className="absolute top-[55%] left-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-500/15 blur-[120px] dark:bg-indigo-500/20 animate-float-slow" />
-          </div>
-
           <Footer />
+          <ScrollProgressAndTop />
           <Toaster />
           <Analytics />
         </ThemeProvider>

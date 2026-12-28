@@ -1,59 +1,71 @@
-"use client";
+'use client'
 
-import React, { useState, useEffect, useRef } from "react";
-import Image from "next/image";
-import { ChevronDown, ArrowRight, ChevronLeft, ChevronRight, X, Calendar, CheckCircle2, Maximize2, ExternalLink, FileText } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { motion, AnimatePresence } from "framer-motion";
-import { NestedAccordionSection } from "./nested-accordion-section";
-import { SkillsSection } from "./skills-section";
-import { SupportingDocuments } from "./supporting-documents";
-import type { SupportingDocument } from "@/data/portfolio";
-import { scrollLockToElement } from "@/lib/scroll-lock"
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import {
+  ArrowRight,
+  Calendar,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  FileText,
+  Maximize2,
+  X,
+} from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { NestedAccordionSection } from './nested-accordion-section'
+import { SkillsSection } from './skills-section'
+import { SupportingDocuments } from './supporting-documents'
+import type { SupportingDocument } from '@/data/portfolio'
 
 interface VolunteeringItem {
-  id: string;
-  organization: string;
-  role: string;
-  description: string;
-  impact: string[];
-  tags: string[];
+  id: string
+  organization: string
+  role: string
+  description: string
+  impact: string[]
+  tags: string[]
 }
 
 interface AchievementItem {
-  id: string;
-  title: string;
-  date: string;
-  category: string;
-  description: string;
-  details: string[];
-  tags: string[];
+  id: string
+  title: string
+  date: string
+  category: string
+  description: string
+  details: string[]
+  tags: string[]
 }
 
 interface AccordionItemProps {
-  id: string;
-  title: string;
-  subtitle?: string;
-  logo?: string;
-  summary: string;
-  details?: string[];
-  responsibilities?: string[];
-  tags?: string[];
-  images?: string[];
-  imageTitles?: string[]; // added
-  startDate?: string;
-  endDate?: string;
-  volunteering?: VolunteeringItem[];
-  achievements?: any[];
-  skills?: string[];
-  supportingDocuments?: SupportingDocument[];
-  isPlaceholder?: boolean;
-  detailLink?: string;
-  category?: string;
-  variants?: any;
-  isOpen?: boolean;
-  onToggle?: () => void;
+  id: string
+  title: string
+  subtitle?: string
+  logo?: string
+  summary: string
+  details?: string[]
+  responsibilities?: string[]
+  tags?: string[]
+  images?: string[]
+  imageTitles?: string[]
+  startDate?: string
+  endDate?: string
+  volunteering?: VolunteeringItem[]
+  achievements?: any[]
+  skills?: string[]
+  supportingDocuments?: SupportingDocument[]
+  isPlaceholder?: boolean
+  detailLink?: string
+  category?: string
+  variants?: any
+  isOpen?: boolean
+  onToggle?: () => void
 }
+
+type TabKey = 'overview' | 'highlights' | 'evidence'
 
 export function AccordionItem({
   id,
@@ -65,543 +77,564 @@ export function AccordionItem({
   responsibilities = [],
   tags = [],
   images = [],
-  imageTitles = [], // added
+  imageTitles = [],
   startDate,
   endDate,
   volunteering = [],
   achievements = [],
   skills = [],
   supportingDocuments = [],
-  isPlaceholder = false,
   detailLink,
   category,
-  variants,
   isOpen,
   onToggle,
 }: AccordionItemProps) {
+  const [internalOpen, setInternalOpen] = useState(false)
+  const isExpanded = isOpen !== undefined ? isOpen : internalOpen
+  const toggle = onToggle || (() => setInternalOpen((v) => !v))
 
-  const [internalOpen, setInternalOpen] = useState(false);
-  const isExpanded = isOpen !== undefined ? isOpen : internalOpen;
-  const toggle = onToggle || (() => setInternalOpen(!internalOpen));
+  const [activeTab, setActiveTab] = useState<TabKey>('overview')
+  const [imageIndex, setImageIndex] = useState(0)
+  const [viewerOpen, setViewerOpen] = useState(false)
+  const [imageError, setImageError] = useState(false)
 
-  const [imageIndex, setImageIndex] = useState(0);
-  const [viewerOpen, setViewerOpen] = useState(false);
-  const [imageError, setImageError] = useState(false);
-
-  const ref = useRef<HTMLDivElement>(null);
-  const scrollToHeader = () => {
-  if (!ref.current) return
-
-    const offset = 120
-
-    const top =
-      ref.current.getBoundingClientRect().top +
-      window.scrollY -
-      offset
-
-    window.scrollTo({
-      top,
-      behavior: "smooth"
-    })
-  }
+  const ref = useRef<HTMLDivElement>(null)
 
   const dateRange =
-    startDate && endDate ? `${startDate} - ${endDate}` : startDate || null;
+    startDate && endDate ? `${startDate} — ${endDate}` : startDate || null
 
-  const currentImage = images[imageIndex] || null;
+  const allKeyPoints = useMemo(
+    () =>
+      [
+        ...details,
+        ...responsibilities,
+        ...(category !== 'education' ? achievements : []),
+      ].filter((p) => p && (typeof p === 'string' || p.title)),
+    [details, responsibilities, achievements, category]
+  )
 
-  const allKeyPoints = [
-    ...details,
-    ...responsibilities,
-    ...(category !== "education" ? achievements : []),
-  ].filter((p) => p && (typeof p === "string" || p.title));
+  const hasHighlights =
+    allKeyPoints.length > 0 ||
+    volunteering.length > 0 ||
+    (category === 'education' && achievements.length > 0)
 
+  const hasEvidence = images.length > 0 || supportingDocuments.length > 0
+
+  const tabs = useMemo(() => {
+    const list: { key: TabKey; label: string; count?: number }[] = [
+      { key: 'overview', label: 'Overview' },
+    ]
+    if (hasHighlights) {
+      const count =
+        allKeyPoints.length +
+        volunteering.length +
+        (category === 'education' ? achievements.length : 0)
+      list.push({ key: 'highlights', label: 'Highlights', count })
+    }
+    if (hasEvidence) {
+      list.push({
+        key: 'evidence',
+        label: 'Evidence',
+        count: images.length + supportingDocuments.length,
+      })
+    }
+    return list
+  }, [
+    hasHighlights,
+    hasEvidence,
+    allKeyPoints.length,
+    volunteering.length,
+    category,
+    achievements.length,
+    images.length,
+    supportingDocuments.length,
+  ])
+
+  /* Gentle scroll only if card header is hidden behind fixed navbar */
   useEffect(() => {
+    if (!isExpanded || !ref.current) return
+    const rect = ref.current.getBoundingClientRect()
+    if (rect.top < 84) {
+      window.scrollTo({
+        top: window.scrollY + rect.top - 92,
+        behavior: 'smooth',
+      })
+    }
+  }, [isExpanded])
 
-  if (!isExpanded || !ref.current) return
-
-  const el = ref.current
-
-  const timer = setTimeout(() => {
-
-    const rect = el.getBoundingClientRect()
-
-    const offset = 110
-
-    const target =
-      window.scrollY +
-      rect.top -
-      offset
-
-    window.scrollTo({
-      top: target,
-      behavior: "smooth"
-    })
-
-  }, 350)   // tunggu animasi accordion selesai
-
-  return () => clearTimeout(timer)
-
-}, [isExpanded])
-
-  /* AUTO SLIDE (ONLY PREVIEW) */
+  /* Escape key closes fullscreen viewer */
   useEffect(() => {
-    if (!isExpanded || images.length <= 1 || viewerOpen) return;
+    if (!viewerOpen) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setViewerOpen(false)
+      if (e.key === 'ArrowRight' && images.length > 1) {
+        setImageIndex((p) => (p + 1) % images.length)
+      }
+      if (e.key === 'ArrowLeft' && images.length > 1) {
+        setImageIndex((p) => (p === 0 ? images.length - 1 : p - 1))
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prev
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [viewerOpen, images.length])
 
-    const interval = setInterval(() => {
-      setImageIndex((prev) => (prev + 1) % images.length);
-    }, 8000);
-
-    return () => clearInterval(interval);
-  }, [isExpanded, images.length, viewerOpen]);
-
-  const nextImage = () =>
-    setImageIndex((prev) => (prev + 1) % images.length);
-
+  const currentImage = images[imageIndex] || null
+  const nextImage = () => setImageIndex((prev) => (prev + 1) % images.length)
   const prevImage = () =>
-    setImageIndex((prev) =>
-      prev === 0 ? images.length - 1 : prev - 1
-    );
+    setImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1))
+
+  const dedicatedHref = detailLink || (category && id ? `/${category}/${id}` : null)
 
   return (
     <>
-      <motion.div
+      <div
         ref={ref}
-        variants={variants}
-        layout="position"
-        transition={{ layout: { duration: 0.35, ease: [0.16, 1, 0.3, 1] } }}
         className={cn(
-          "rounded-2xl glass-card-item overflow-hidden transition-all duration-300 shadow-sm",
-          "hover:glass-card-item-hover hover:shadow-lg hover:shadow-primary/5 hover:scale-[1.01] hover:-translate-y-0.5 active:scale-[0.99]",
-          isExpanded && "glass-card-item-hover shadow-lg shadow-primary/5"
+          'rounded-[22px] sm:rounded-[26px] bg-white dark:bg-[#18181B] overflow-hidden transition-colors duration-200',
+          isExpanded
+            ? 'ring-1 ring-[#2236F0]/35 dark:ring-[#C9CEFF]/30'
+            : 'hover:bg-[#FAF9F6] dark:hover:bg-[#1E1E22]'
         )}
       >
-
-        {/* HEADER */}
+        {/* COMPACT HORIZONTAL HEADER (comfortable on mobile!) */}
         <button
+          type="button"
           onClick={() => toggle()}
+          aria-expanded={isExpanded}
           className={cn(
-            "group w-full px-5 sm:px-6 py-5 text-left transition-all duration-300",
-            isExpanded 
-              ? "border-b border-border/60 bg-gradient-to-r from-primary/10 via-primary/2 to-transparent" 
-              : "hover:bg-primary/5 dark:hover:bg-primary/10"
+            'group w-full px-4 py-3.5 sm:px-6 sm:py-5 text-left transition-colors duration-150 cursor-pointer',
+            isExpanded && 'border-b border-[#E5E1D8] dark:border-[#242429]'
           )}
         >
-          <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 w-full sm:items-center">
-
-            <div className="relative w-12 h-12 sm:w-14 sm:h-14 flex-shrink-0 overflow-hidden rounded-xl border border-border bg-background/50 shadow-sm flex items-center justify-center group-hover:border-primary/45 transition-colors">
+          <div className="flex items-center gap-3 sm:gap-4 w-full">
+            {/* Logo tile */}
+            <div className="relative h-11 w-11 sm:h-14 sm:w-14 shrink-0 overflow-hidden rounded-[13px] sm:rounded-[16px] bg-[#F3F1EC] dark:bg-white/95 flex items-center justify-center">
               {logo && !imageError ? (
                 <Image
                   src={logo}
                   alt={title}
                   fill
-                  className="object-contain p-2 transition-transform duration-500 group-hover:scale-105"
+                  className="object-contain p-1.5"
                   onError={() => setImageError(true)}
+                  sizes="56px"
                 />
               ) : (
-                <span className="text-lg sm:text-xl font-black text-primary uppercase">
+                <span className="font-[family-name:var(--font-display)] text-base sm:text-xl font-semibold text-[#2236F0] uppercase">
                   {title?.charAt(0)}
                 </span>
               )}
             </div>
 
-            <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <h3
-                  className={cn(
-                    "font-bold transition-colors text-base sm:text-lg tracking-tight",
-                    isExpanded
-                      ? "text-primary"
-                      : "text-foreground group-hover:text-primary"
-                  )}
-                >
-                  {title}
-                </h3>
-
-                {subtitle && (
-                  <p className="text-xs sm:text-sm text-foreground/80 font-medium">
-                    {subtitle}
-                  </p>
+            {/* Text block */}
+            <div className="flex-1 min-w-0 space-y-0.5 sm:space-y-1">
+              <h3
+                className={cn(
+                  'font-[family-name:var(--font-display)] text-[15px] sm:text-[18px] font-semibold leading-[1.22] tracking-[-0.02em] transition-colors line-clamp-2',
+                  isExpanded
+                    ? 'text-[#2236F0] dark:text-[#C9CEFF]'
+                    : 'text-foreground group-hover:text-[#2236F0] dark:group-hover:text-[#C9CEFF]'
                 )}
+              >
+                {title}
+              </h3>
 
+              {subtitle && (
+                <p className="text-[12.5px] sm:text-[13.5px] text-[#5E5B55] dark:text-[#A9A7A1] truncate">
+                  {subtitle}
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5">
                 {dateRange && (
-                  <p className="text-[11px] sm:text-xs text-foreground/50 flex items-center gap-1.5 font-medium">
-                    <Calendar size={12} className="text-primary/70" />
-                    {dateRange}
-                  </p>
+                  <span className="inline-flex items-center gap-1 font-mono text-[10px] sm:text-[11px] text-[#5E5B55] dark:text-[#A9A7A1]">
+                    <Calendar size={10} className="shrink-0" />
+                    <span>{dateRange}</span>
+                  </span>
+                )}
+                {!isExpanded && hasHighlights && (
+                  <span className="hidden sm:inline font-mono text-[10px] text-[#2236F0] dark:text-[#C9CEFF]">
+                    · {allKeyPoints.length} points
+                  </span>
+                )}
+                {!isExpanded && hasEvidence && (
+                  <span className="hidden sm:inline font-mono text-[10px] text-[#5E5B55] dark:text-[#A9A7A1]">
+                    · {images.length + supportingDocuments.length} files
+                  </span>
                 )}
               </div>
+            </div>
 
-              <div className={cn(
-                "flex items-center justify-center w-8 h-8 rounded-full border border-border/60 bg-background/50 text-foreground/50 shadow-sm transition-all duration-300 group-hover:text-primary group-hover:border-primary/30 ml-auto sm:ml-0",
-                isExpanded && "bg-primary text-primary-foreground border-primary rotate-180"
-              )}>
-                <ChevronDown size={16} />
-              </div>
+            {/* Chevron pill */}
+            <div
+              className={cn(
+                'flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-[#F3F1EC] dark:bg-[#0F0F10] text-[#5E5B55] dark:text-[#A9A7A1] transition-all duration-200',
+                isExpanded &&
+                  'rotate-180 bg-[#2236F0] text-white dark:bg-[#C9CEFF] dark:text-[#0F0F10]'
+              )}
+            >
+              <ChevronDown size={15} />
             </div>
           </div>
         </button>
 
-        {/* CONTENT */}
-        <AnimatePresence mode="wait">
-          {isExpanded && (
-            <motion.div
-              initial={{ height: 0, opacity: 0, y: 15 }}
-              animate={{ height: "auto", opacity: 1, y: 0 }}
-              exit={{ height: 0, opacity: 0, y: 10 }}
-              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div className="p-5 sm:p-6 bg-background/25 dark:bg-black/15 flex flex-col gap-6">
-
-                {/* Scribd Document & Evidence Viewer (Full width at the top if currentImage exists) */}
-                {currentImage && (
-                  <div className="w-full space-y-3 animate-fade-in-up">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-foreground/50 flex items-center gap-1.5 px-1">
-                      <FileText size={13} className="text-primary" />
-                      Document / Evidence Viewer
-                    </h4>
-
-                    {/* Scribd Document Viewer Frame */}
-                    <div className="w-full bg-white dark:bg-zinc-950 border border-border/70 rounded-2xl overflow-hidden shadow-md flex flex-col">
-                      
-                      {/* Top Bar of the Doc Viewer */}
-                      <div className="bg-muted/40 dark:bg-zinc-900/60 border-b border-border/40 px-4 py-3 flex items-center justify-between text-xs font-semibold text-foreground/75 select-none">
-                        <div className="flex items-center gap-2 truncate">
-                          <div className="w-2.5 h-2.5 rounded-full bg-red-500 flex-shrink-0" />
-                          <span className="truncate">{title.replace(/\s+/g, '_')}_Evidence.pdf</span>
-                        </div>
-                        <div className="flex items-center gap-4">
-                          <span className="text-foreground/45">
-                            Page {imageIndex + 1} of {images.length}
-                          </span>
-                          <div className="h-3 w-px bg-border/50" />
-                          <button
-                            onClick={() => setViewerOpen(true)}
-                            className="p-1 rounded hover:bg-foreground/5 text-foreground/60 hover:text-foreground transition-all flex items-center gap-1"
-                            title="Zoom document fullscreen"
-                          >
-                            <Maximize2 size={13} />
-                          </button>
-                          <a
-                            href={currentImage}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="p-1 rounded hover:bg-foreground/5 text-foreground/60 hover:text-foreground transition-all flex items-center gap-1"
-                            title="Open direct file link"
-                          >
-                            <ExternalLink size={13} />
-                          </a>
-                        </div>
-                      </div>
-
-                      {/* Main Canvas Area */}
-                      <div className="relative w-full bg-zinc-50 dark:bg-zinc-900/50 flex justify-center items-center overflow-hidden min-h-[380px] md:min-h-[500px]">
-                        <AnimatePresence mode="wait">
-                          <motion.div
-                            key={currentImage}
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.3 }}
-                            className="absolute inset-0 flex items-center justify-center p-4 md:p-6"
-                          >
-                            <Image
-                              src={currentImage}
-                              alt={title}
-                              width={1200}
-                              height={900}
-                              className="object-contain max-h-[480px] md:max-h-[560px] cursor-zoom-in rounded shadow-sm transition-transform duration-300 hover:scale-[1.005]"
-                              onClick={() => setViewerOpen(true)}
-                            />
-                          </motion.div>
-                        </AnimatePresence>
-
-                        {/* Slide Caption Overlay */}
-                        {imageTitles?.[imageIndex] && (
-                          <div className="absolute bottom-4 left-4 right-4 bg-black/75 backdrop-blur-md px-4 py-2.5 rounded-xl text-white max-w-lg shadow-lg pointer-events-none">
-                            <p className="font-semibold text-xs sm:text-sm">
-                              {imageTitles[imageIndex]}
-                            </p>
-                          </div>
-                        )}
-
-                        {/* Hover Overlay Help */}
-                        <div 
-                          onClick={() => setViewerOpen(true)}
-                          className="absolute inset-0 bg-transparent hover:bg-black/5 flex items-center justify-center cursor-zoom-in opacity-0 hover:opacity-100 transition-opacity duration-300 group"
-                        >
-                          <span className="bg-black/70 backdrop-blur text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow flex items-center gap-1.5">
-                            <Maximize2 size={12} />
-                            Click to View Full Screen
-                          </span>
-                        </div>
-
-                        {/* Page navigation controls */}
-                        {images.length > 1 && (
-                          <>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                prevImage();
-                              }}
-                              className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/90 dark:bg-zinc-800/90 hover:bg-primary hover:text-primary-foreground border border-border/50 text-foreground shadow-md backdrop-blur p-2.5 rounded-full transition-all"
-                            >
-                              <ChevronLeft size={18} />
-                            </button>
-
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                nextImage();
-                              }}
-                              className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/90 dark:bg-zinc-800/90 hover:bg-primary hover:text-primary-foreground border border-border/50 text-foreground shadow-md backdrop-blur p-2.5 rounded-full transition-all"
-                            >
-                              <ChevronRight size={18} />
-                            </button>
-                          </>
-                        )}
-                      </div>
-
-                      {/* Thumbnails list at bottom (if multiple images) */}
-                      {images.length > 1 && (
-                        <div className="bg-muted/20 dark:bg-zinc-950 border-t border-border/40 p-3 flex gap-2 overflow-x-auto pb-2.5 scrollbar-thin">
-                          {images.map((img, i) => (
-                            <button
-                              key={i}
-                              onClick={() => setImageIndex(i)}
-                              className={cn(
-                                "relative w-20 h-14 rounded-lg overflow-hidden border transition-all flex-shrink-0",
-                                i === imageIndex
-                                  ? "border-primary ring-1 ring-primary shadow-sm"
-                                  : "border-border/60 opacity-60 hover:opacity-100"
-                              )}
-                            >
-                              <Image
-                                src={img}
-                                alt={imageTitles?.[i] || title}
-                                fill
-                                className="object-cover"
-                              />
-                            </button>
-                          ))}
-                        </div>
+        {/* EXPANDED CONTENT — interactive tabs prevent endless mobile scrolling! */}
+        {isExpanded && (
+          <div className="bg-[#FAF9F6] dark:bg-[#131316] p-4 sm:p-6 space-y-4 sm:space-y-5 animate-fade-in">
+            {/* Pill Tab Bar */}
+            {tabs.length > 1 && (
+              <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                {tabs.map((tab) => {
+                  const active = activeTab === tab.key
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setActiveTab(tab.key)}
+                      className={cn(
+                        'shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] sm:text-[13px] font-medium transition-all duration-150 cursor-pointer active:scale-95',
+                        active
+                          ? 'bg-[#0F0F10] text-[#F3F1EC] dark:bg-[#F3F1EC] dark:text-[#0F0F10]'
+                          : 'bg-white text-[#5E5B55] hover:text-[#0F0F10] dark:bg-[#18181B] dark:text-[#A9A7A1] dark:hover:text-[#F3F1EC]'
                       )}
-                    </div>
+                    >
+                      <span>{tab.label}</span>
+                      {tab.count !== undefined && (
+                        <span
+                          className={cn(
+                            'rounded-full px-1.5 py-0.2 font-mono text-[10px]',
+                            active
+                              ? 'bg-white/18 text-[#F3F1EC] dark:bg-black/12 dark:text-[#0F0F10]'
+                              : 'bg-[#F3F1EC] text-[#5E5B55] dark:bg-[#0F0F10] dark:text-[#A9A7A1]'
+                          )}
+                        >
+                          {tab.count}
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+
+            {/* TAB 1: OVERVIEW */}
+            {activeTab === 'overview' && (
+              <div className="space-y-4 animate-fade-in">
+                <p className="rounded-[18px] bg-white dark:bg-[#18181B] p-4 sm:p-5 text-[13.5px] sm:text-[15px] leading-[1.6] text-[#35332E] dark:text-[#D9D6CE]">
+                  {summary}
+                </p>
+
+                {tags.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full bg-white dark:bg-[#18181B] px-3 py-1 font-mono text-[10.5px] sm:text-[11px] text-[#5E5B55] dark:text-[#A9A7A1]"
+                      >
+                        {tag}
+                      </span>
+                    ))}
                   </div>
                 )}
 
-                {/* Grid details (Overview, Achievements, etc.) below the document reader */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 w-full mt-4">
+                {skills.length > 0 && (
+                  <SkillsSection skills={skills} certificationTitle={title} />
+                )}
 
-                  {/* Left Column - Text details */}
-                  <div className="lg:col-span-7 space-y-8">
-
-                    {/* OVERVIEW */}
-                    <div className="space-y-3">
-                      <h4 className="text-xs font-bold uppercase tracking-widest text-primary">
-                        Overview
-                      </h4>
-                      <div className="border-l-2 border-primary bg-primary/5 dark:bg-primary/2 p-5 rounded-r-2xl text-foreground/80 leading-relaxed text-sm sm:text-base">
-                        {summary}
-                      </div>
-                    </div>
-
-                    {/* KEY POINTS */}
-                    {allKeyPoints.length > 0 && (
-                      <div className="space-y-4">
-                        <h4 className="text-xs font-bold uppercase tracking-widest text-primary">
-                          Key Achievements & Details
-                        </h4>
-
-                        <ul className="grid grid-cols-1 gap-3">
-                          {allKeyPoints.map((point, idx) => (
-                            <li
-                              key={idx}
-                              className="flex items-start gap-3.5 text-sm text-foreground/85 leading-relaxed bg-background/20 dark:bg-card/10 border border-border/40 rounded-2xl p-4 hover:border-primary/30 hover:bg-background/30 transition-all shadow-sm"
-                            >
-                              <CheckCircle2 size={16} className="text-primary mt-0.5 flex-shrink-0" />
-                              <span>
-                                {typeof point === "string"
-                                  ? point
-                                  : point.title}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+                {/* Quick jump chips so users can jump straight to highlights/evidence */}
+                {(hasHighlights || hasEvidence) && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {hasHighlights && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('highlights')}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#E8EBFF] text-[#2236F0] dark:bg-[#1E1E22] dark:text-[#C9CEFF] px-3.5 py-1.5 text-[12px] font-medium cursor-pointer hover:opacity-90"
+                      >
+                        <span>View {allKeyPoints.length} highlights</span>
+                        <ArrowRight size={13} />
+                      </button>
                     )}
-
-                    {/* VOLUNTEERING */}
-                    {volunteering.length > 0 && (
-                      <NestedAccordionSection
-                        title="Volunteering Details"
-                        items={volunteering.map((v) => ({
-                          id: v.id,
-                          title: v.organization,
-                          subtitle: v.role,
-                          description: v.description,
-                          details: v.impact,
-                          tags: v.tags,
-                        }))}
-                        variant="volunteering"
-                      />
+                    {hasEvidence && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('evidence')}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#E8EBFF] text-[#2236F0] dark:bg-[#1E1E22] dark:text-[#C9CEFF] px-3.5 py-1.5 text-[12px] font-medium cursor-pointer hover:opacity-90"
+                      >
+                        <FileText size={12} />
+                        <span>View evidence ({images.length + supportingDocuments.length})</span>
+                      </button>
                     )}
-
-                    {/* ACHIEVEMENTS */}
-                    {category === "education" && achievements.length > 0 && (
-                      <NestedAccordionSection
-                        title="Academic & Competition Achievements"
-                        items={achievements.map((a: AchievementItem) => ({
-                          id: a.id,
-                          title: a.title,
-                          subtitle: `${a.category} • ${a.date}`,
-                          description: a.description,
-                          details: a.details,
-                          tags: a.tags,
-                        }))}
-                        variant="achievements"
-                      />
-                    )}
-
                   </div>
+                )}
+              </div>
+            )}
 
-                  {/* Right Column - Secondary information & attachments */}
-                  <div className="lg:col-span-5 space-y-8">
-
-                    {/* Supporting Documents */}
-                    {supportingDocuments.length > 0 && (
-                      <div className="space-y-3">
-                        <h4 className="text-xs font-bold uppercase tracking-widest text-primary">
-                          Supporting Attachments
-                        </h4>
-                        <SupportingDocuments documents={supportingDocuments} />
-                      </div>
-                    )}
-
-                    {/* Skills & Domain tags */}
-                    <div className="space-y-4">
-                      {tags.length > 0 && (
-                        <div className="space-y-3">
-                          <h4 className="text-xs font-bold uppercase tracking-widest text-primary">
-                            Domain Skills
-                          </h4>
-                          <div className="flex flex-wrap gap-2">
-                            {tags.map((tag) => (
-                              <span
-                                key={tag}
-                                className="px-3 py-1 rounded-xl bg-primary/10 border border-primary/20 text-primary text-xs font-semibold"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {skills.length > 0 && (
-                        <SkillsSection
-                          skills={skills}
-                          certificationTitle={title}
+            {/* TAB 2: HIGHLIGHTS */}
+            {activeTab === 'highlights' && (
+              <div className="space-y-4 animate-fade-in">
+                {allKeyPoints.length > 0 && (
+                  <ul className="space-y-2">
+                    {allKeyPoints.map((point, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-2.5 rounded-[16px] bg-white dark:bg-[#18181B] p-3.5 sm:p-4 text-[13px] sm:text-[14px] leading-[1.52] text-foreground/90"
+                      >
+                        <CheckCircle2
+                          size={15}
+                          className="mt-0.5 shrink-0 text-[#2236F0] dark:text-[#C9CEFF]"
                         />
-                      )}
-                    </div>
+                        <span>
+                          {typeof point === 'string' ? point : point.title}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
-                    {/* Dedicated Detail Link */}
-                    {(detailLink || (category && id)) && (
-                      <div className="flex justify-end pt-6 border-t border-border/40">
-                        <a
-                          href={detailLink || `/${category}/${id}`}
-                          target={
-                            detailLink?.startsWith("http")
-                              ? "_blank"
-                              : "_self"
-                          }
-                          className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-primary/10 hover:bg-primary hover:text-primary-foreground border border-primary/20 hover:border-primary text-primary px-5 py-3 text-sm font-semibold transition-all group/btn"
+                {volunteering.length > 0 && (
+                  <NestedAccordionSection
+                    title="Volunteering Details"
+                    items={volunteering.map((v) => ({
+                      id: v.id,
+                      title: v.organization,
+                      subtitle: v.role,
+                      description: v.description,
+                      details: v.impact,
+                      tags: v.tags,
+                    }))}
+                    variant="volunteering"
+                  />
+                )}
+
+                {category === 'education' && achievements.length > 0 && (
+                  <NestedAccordionSection
+                    title="Academic & Competition Achievements"
+                    items={achievements.map((a: AchievementItem) => ({
+                      id: a.id,
+                      title: a.title,
+                      subtitle: `${a.category} • ${a.date}`,
+                      description: a.description,
+                      details: a.details,
+                      tags: a.tags,
+                    }))}
+                    variant="achievements"
+                  />
+                )}
+              </div>
+            )}
+
+            {/* TAB 3: EVIDENCE */}
+            {activeTab === 'evidence' && (
+              <div className="space-y-4 animate-fade-in">
+                {currentImage && (
+                  <div className="overflow-hidden rounded-[20px] bg-white dark:bg-[#18181B]">
+                    {/* Viewer header */}
+                    <div className="flex items-center justify-between gap-2 border-b border-[#E5E1D8] dark:border-[#242429] px-3.5 py-2.5 text-[11px] font-mono text-[#5E5B55] dark:text-[#A9A7A1]">
+                      <span className="truncate">
+                        {imageIndex + 1} / {images.length}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setViewerOpen(true)}
+                          className="inline-flex items-center gap-1 rounded-full bg-[#F3F1EC] dark:bg-[#0F0F10] px-2.5 py-1 text-[10.5px] text-foreground cursor-pointer"
                         >
-                          <span>Open Dedicated Page</span>
-                          <ArrowRight size={16} className="transition-transform duration-300 group-hover/btn:translate-x-1" />
+                          <Maximize2 size={11} />
+                          <span>Zoom</span>
+                        </button>
+                        <a
+                          href={currentImage}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full bg-[#F3F1EC] dark:bg-[#0F0F10] px-2.5 py-1 text-[10.5px] text-foreground"
+                        >
+                          <ExternalLink size={11} />
+                          <span className="hidden sm:inline">Open</span>
                         </a>
                       </div>
+                    </div>
+
+                    {/* Compact preview area */}
+                    <div className="relative h-[230px] sm:h-[360px] md:h-[420px] w-full bg-[#F3F1EC] dark:bg-[#0F0F10] flex items-center justify-center p-3">
+                      <Image
+                        src={currentImage}
+                        alt={imageTitles?.[imageIndex] || title}
+                        width={1100}
+                        height={820}
+                        className="object-contain max-h-full max-w-full rounded-lg cursor-zoom-in"
+                        onClick={() => setViewerOpen(true)}
+                      />
+
+                      {images.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={prevImage}
+                            className="absolute left-2.5 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-[#0F0F10]/80 text-white hover:bg-[#2236F0] transition-colors cursor-pointer"
+                            aria-label="Previous document"
+                          >
+                            <ChevronLeft size={16} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={nextImage}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-[#0F0F10]/80 text-white hover:bg-[#2236F0] transition-colors cursor-pointer"
+                            aria-label="Next document"
+                          >
+                            <ChevronRight size={16} />
+                          </button>
+                        </>
+                      )}
+                    </div>
+
+                    {imageTitles?.[imageIndex] && (
+                      <div className="border-t border-[#E5E1D8] dark:border-[#242429] px-4 py-2.5 text-[12px] font-medium text-foreground">
+                        {imageTitles[imageIndex]}
+                      </div>
                     )}
 
+                    {images.length > 1 && (
+                      <div className="flex gap-2 overflow-x-auto no-scrollbar border-t border-[#E5E1D8] dark:border-[#242429] p-2.5">
+                        {images.map((img, i) => (
+                          <button
+                            key={i}
+                            type="button"
+                            onClick={() => setImageIndex(i)}
+                            className={cn(
+                              'relative h-12 w-16 shrink-0 overflow-hidden rounded-[10px] transition-all cursor-pointer',
+                              i === imageIndex
+                                ? 'ring-2 ring-[#2236F0] dark:ring-[#C9CEFF] opacity-100'
+                                : 'opacity-55 hover:opacity-100'
+                            )}
+                          >
+                            <Image
+                              src={img}
+                              alt={imageTitles?.[i] || title}
+                              fill
+                              className="object-cover"
+                              sizes="64px"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
+                )}
 
-                </div>
-
+                {supportingDocuments.length > 0 && (
+                  <SupportingDocuments documents={supportingDocuments} />
+                )}
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
+            )}
 
-      {/* FULLSCREEN VIEWER */}
-      {viewerOpen && (
+            {/* Compact footer actions (easy thumb Close + Dedicated Page) */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#E5E1D8] dark:border-[#242429] pt-3.5">
+              <button
+                type="button"
+                onClick={() => toggle()}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-white dark:bg-[#18181B] px-4 text-[12.5px] font-medium text-[#5E5B55] hover:text-foreground dark:text-[#A9A7A1] dark:hover:text-foreground transition-colors cursor-pointer"
+              >
+                <ChevronDown size={14} className="rotate-180" />
+                <span>Collapse</span>
+              </button>
+
+              {dedicatedHref && (
+                dedicatedHref.startsWith('http') ? (
+                  <a
+                    href={dedicatedHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0F0F10] text-[#F3F1EC] hover:bg-[#2236F0] dark:bg-[#F3F1EC] dark:text-[#0F0F10] dark:hover:bg-[#E7E3DA] px-4 text-[12.5px] font-semibold transition-colors"
+                  >
+                    <span>Open page</span>
+                    <ArrowRight size={13} />
+                  </a>
+                ) : (
+                  <Link
+                    href={dedicatedHref}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0F0F10] text-[#F3F1EC] hover:bg-[#2236F0] dark:bg-[#F3F1EC] dark:text-[#0F0F10] dark:hover:bg-[#E7E3DA] px-4 text-[12.5px] font-semibold transition-colors"
+                  >
+                    <span>Open full page</span>
+                    <ArrowRight size={13} />
+                  </Link>
+                )
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* FULLSCREEN VIEWER (clean matte mobile-friendly overlay) */}
+      {viewerOpen && currentImage && (
         <div
-          className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/92 p-4 animate-fade-in"
           onClick={() => setViewerOpen(false)}
         >
+          {/* Top bar */}
+          <div
+            className="fixed top-4 inset-x-4 flex items-center justify-between gap-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className="rounded-full bg-white/12 px-3.5 py-1.5 font-mono text-[11.5px] text-white">
+              {imageIndex + 1} / {images.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => setViewerOpen(false)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-4 py-1.5 text-[13px] font-medium text-white cursor-pointer"
+            >
+              <X size={15} />
+              <span>Close</span>
+            </button>
+          </div>
 
           <Image
-            src={images[imageIndex]}
-            alt="preview"
+            src={currentImage}
+            alt={imageTitles?.[imageIndex] || title}
             width={1600}
-            height={1000}
-            className="object-contain max-h-[90vh]"
+            height={1100}
+            className="object-contain max-h-[78vh] max-w-full rounded-lg"
+            onClick={(e) => e.stopPropagation()}
           />
 
-          {/* NEW: FULLSCREEN CAPTION */}
           {imageTitles?.[imageIndex] && (
-            <div className="absolute bottom-10 left-10 bg-black/60 backdrop-blur p-4 rounded-lg text-white max-w-md">
-              <p className="font-semibold text-lg">
-                {imageTitles[imageIndex]}
-              </p>
-              {subtitle && (
-                <p className="text-sm opacity-80">
-                  {subtitle}
-                </p>
-              )}
+            <div
+              className="mt-4 max-w-xl rounded-[16px] bg-white/10 px-4 py-2.5 text-center text-white"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <p className="text-[13.5px] font-medium">{imageTitles[imageIndex]}</p>
             </div>
           )}
 
-          <button
-            className="absolute top-6 right-6
-            bg-black/40 border border-white/20
-            backdrop-blur p-2 rounded-full"
-            onClick={() => setViewerOpen(false)}
-          >
-            <X size={24} color="white" />
-          </button>
-
           {images.length > 1 && (
-            <>
+            <div
+              className="fixed bottom-5 flex items-center gap-3"
+              onClick={(e) => e.stopPropagation()}
+            >
               <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  prevImage();
-                }}
-                className="absolute left-6
-                bg-black/40 border border-white/20
-                backdrop-blur p-3 rounded-full"
+                type="button"
+                onClick={prevImage}
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 text-white cursor-pointer"
+                aria-label="Previous image"
               >
-                <ChevronLeft size={28} color="white" />
+                <ChevronLeft size={20} />
               </button>
-
               <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  nextImage();
-                }}
-                className="absolute right-6
-                bg-black/40 border border-white/20
-                backdrop-blur p-3 rounded-full"
+                type="button"
+                onClick={nextImage}
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 text-white cursor-pointer"
+                aria-label="Next image"
               >
-                <ChevronRight size={28} color="white" />
+                <ChevronRight size={20} />
               </button>
-            </>
+            </div>
           )}
-
         </div>
       )}
     </>
-  );
+  )
 }

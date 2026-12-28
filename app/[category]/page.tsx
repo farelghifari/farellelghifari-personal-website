@@ -192,30 +192,81 @@ export default function CategoryPage({ params }: { params: Promise<{ category: s
   return (
     <div className="relative overflow-hidden min-h-[calc(100vh-80px)]">
 
-      <section className="px-4 py-32 md:px-6">
+      <section className="px-4 pt-22 pb-16 sm:py-32 md:px-6">
         <div className="mx-auto max-w-4xl">
 
-          <div className="mb-8 space-y-4 animate-fade-in-up">
+          <div className="mb-6 sm:mb-8 space-y-3.5 sm:space-y-5 animate-fade-in-up">
 
-            <div className="flex items-center gap-3">
-              <h1 className="text-5xl md:text-6xl font-black text-foreground text-balance tracking-tight">
+            <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5">
+              {[
+                { key: 'education', label: 'Education' },
+                { key: 'experience', label: 'Experience' },
+                { key: 'organization', label: 'Organizations' },
+                { key: 'certification', label: 'Certifications' },
+                { key: 'achievement', label: 'Achievements' },
+                { key: 'volunteering', label: 'Volunteering' },
+              ].map((tab) => {
+                const active = category === tab.key
+                return (
+                  <Link
+                    key={tab.key}
+                    href={`/${tab.key}`}
+                    className={cn(
+                      'shrink-0 rounded-full px-3 sm:px-3.5 py-1.5 font-mono text-[10.5px] sm:text-[11.5px] transition-colors',
+                      active
+                        ? 'bg-[#2236F0] text-[#F3F1EC] dark:bg-[#C9CEFF] dark:text-[#0F0F10]'
+                        : 'bg-white text-[#5E5B55] hover:text-[#0F0F10] dark:bg-[#18181B] dark:text-[#A9A7A1] dark:hover:text-[#F3F1EC]'
+                    )}
+                  >
+                    {tab.label}
+                  </Link>
+                )
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="font-[family-name:var(--font-display)] text-4xl sm:text-5xl md:text-6xl font-semibold text-foreground text-balance tracking-[-0.03em]">
                 {title}
               </h1>
 
               {isPlaceholder && (
-                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary">
-                  Skeleton Draft
+                <span className="font-mono text-[11px] px-3 py-1 rounded-full bg-[#2236F0]/10 text-[#2236F0] dark:bg-[#C9CEFF]/15 dark:text-[#C9CEFF]">
+                  Draft
                 </span>
               )}
             </div>
 
-            <p className="max-w-2xl text-lg text-foreground/75 md:text-xl leading-relaxed">
+            <p className="max-w-2xl text-lg text-[#5E5B55] dark:text-[#A9A7A1] md:text-xl leading-relaxed">
               {description}
             </p>
 
-            <p className="text-xs text-foreground/50 font-bold uppercase tracking-wider">
-              {searchQuery ? `${totalFilteredCount} matching` : `${items.length} total`} item{items.length !== 1 ? 's' : ''}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="font-mono text-[11.5px] text-[#5E5B55] dark:text-[#A9A7A1] uppercase tracking-[0.04em]">
+                {searchQuery ? `${totalFilteredCount} matching` : `${items.length} total`} item{items.length !== 1 ? 's' : ''}
+              </p>
+              {category === 'certification' && Object.keys(filteredGrouped).length > 0 && !searchQuery && (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next: Record<string, boolean> = {}
+                      Object.keys(groupedItems).forEach((k) => { next[k] = true })
+                      setExpandedCategories(next)
+                    }}
+                    className="rounded-full bg-white dark:bg-[#18181B] px-3 py-1 font-mono text-[11px] hover:bg-[#E7E3DA] dark:hover:bg-[#1E1E22] transition-colors cursor-pointer"
+                  >
+                    Expand all
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setExpandedCategories({})}
+                    className="rounded-full bg-white dark:bg-[#18181B] px-3 py-1 font-mono text-[11px] hover:bg-[#E7E3DA] dark:hover:bg-[#1E1E22] transition-colors cursor-pointer"
+                  >
+                    Collapse all
+                  </button>
+                </div>
+              )}
+            </div>
 
           </div>
 
@@ -230,7 +281,7 @@ export default function CategoryPage({ params }: { params: Promise<{ category: s
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={`Search ${title.toLowerCase()} by skill, company, title, or keyword...`}
-                className="w-full pl-11 pr-10 py-3.5 rounded-2xl border border-border/60 bg-card/30 backdrop-blur-xl text-foreground placeholder:text-foreground/45 text-sm focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/25 shadow-sm transition-all"
+                className="w-full pl-11 pr-10 py-3.5 rounded-full bg-white dark:bg-[#18181B] text-foreground placeholder:text-[#5E5B55]/70 dark:placeholder:text-[#A9A7A1]/60 text-sm focus:outline-none focus:ring-2 focus:ring-[#2236F0] dark:focus:ring-[#C9CEFF] transition-shadow"
               />
               {searchQuery && (
                 <button
@@ -272,48 +323,37 @@ export default function CategoryPage({ params }: { params: Promise<{ category: s
                     <button
                       onClick={() => handleCategoryToggle(groupName)}
                       className={cn(
-                        "w-full text-left transition-all duration-300 rounded-2xl p-5 border shadow-sm",
+                        "w-full text-left transition-colors duration-200 rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 cursor-pointer",
                         (searchQuery || expandedCategories[groupName])
-                          ? "bg-primary/5 border-primary/25 shadow-md shadow-primary/3"
-                          : "bg-card/40 hover:bg-card/60 backdrop-blur-xl border-border/80 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5"
+                          ? "bg-[#E8EBFF] dark:bg-[#1E1E22] ring-1 ring-[#2236F0]/30 dark:ring-[#C9CEFF]/25"
+                          : "bg-white hover:bg-[#FAF9F6] dark:bg-[#18181B] dark:hover:bg-[#1E1E22]"
                       )}
                     >
 
-                      <div className="flex flex-col gap-2">
-
-                        <div className="flex items-center justify-between">
-
-                          <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="space-y-1 min-w-0">
+                          <h2 className="font-[family-name:var(--font-display)] text-[17px] sm:text-2xl font-semibold text-foreground tracking-[-0.02em] leading-snug">
                             {groupName}
                           </h2>
-
-                          {!searchQuery && (
-                            <div className={cn(
-                              "flex items-center justify-center w-8 h-8 rounded-full border border-border/60 bg-background/50 text-foreground/50 shadow-sm transition-all duration-300",
-                              expandedCategories[groupName] && "bg-primary text-primary-foreground border-primary rotate-180"
-                            )}>
-                              <svg width="16" height="16" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" strokeWidth="2.5"
-                                className="transition-transform duration-300">
-                                <polyline points="6 9 12 15 18 9"></polyline>
-                              </svg>
-                            </div>
-                          )}
-
-                        </div>
-
-                        <div className="flex flex-col gap-1.5">
-
-                          <span className="text-xs sm:text-sm font-semibold text-primary/90 italic">
+                          <p className="text-[12px] sm:text-sm text-[#5E5B55] dark:text-[#A9A7A1] line-clamp-2 sm:line-clamp-none">
                             {groupDescriptions[groupName] || "Professional credentials in this field."}
-                          </span>
-
-                          <span className="text-xs text-foreground/50 font-bold uppercase tracking-wider">
+                          </p>
+                          <span className="inline-block font-mono text-[10px] sm:text-[11px] text-[#2236F0] dark:text-[#C9CEFF] uppercase tracking-[0.04em] pt-0.5">
                             {groupItems?.length || 0} credential{groupItems?.length !== 1 ? 's' : ''}
                           </span>
-
                         </div>
 
+                        {!searchQuery && (
+                          <div className={cn(
+                            "flex shrink-0 items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#F3F1EC] dark:bg-[#0F0F10] text-[#5E5B55] dark:text-[#A9A7A1] transition-all duration-200",
+                            expandedCategories[groupName] && "bg-[#2236F0] text-white dark:bg-[#C9CEFF] dark:text-[#0F0F10] rotate-180"
+                          )}>
+                            <svg width="15" height="15" viewBox="0 0 24 24"
+                              fill="none" stroke="currentColor" strokeWidth="2.5">
+                              <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                          </div>
+                        )}
                       </div>
 
                     </button>
@@ -364,7 +404,7 @@ export default function CategoryPage({ params }: { params: Promise<{ category: s
 
                 ))
               ) : (
-                <div className="text-center py-16 border border-dashed border-border/80 rounded-2xl bg-card/20 backdrop-blur-xl animate-fade-in-up">
+                <div className="text-center py-16 rounded-[24px] bg-white dark:bg-[#18181B] animate-fade-in">
                   <p className="text-foreground/50 text-sm font-medium">No certifications match &ldquo;{searchQuery}&rdquo;</p>
                   <p className="text-foreground/40 text-xs mt-1">Try searching for other words like &ldquo;Safety&rdquo;, &ldquo;Piping&rdquo;, or &ldquo;ISO&rdquo;.</p>
                   <button
@@ -410,7 +450,7 @@ export default function CategoryPage({ params }: { params: Promise<{ category: s
                   )
                 })
               ) : (
-                <div className="text-center py-16 border border-dashed border-border/80 rounded-2xl bg-card/20 backdrop-blur-xl animate-fade-in-up">
+                <div className="text-center py-16 rounded-[24px] bg-white dark:bg-[#18181B] animate-fade-in">
                   <p className="text-foreground/50 text-sm font-medium">No items match &ldquo;{searchQuery}&rdquo;</p>
                   <p className="text-foreground/40 text-xs mt-1">Try searching for other keywords like skills, companies, or roles.</p>
                   <button

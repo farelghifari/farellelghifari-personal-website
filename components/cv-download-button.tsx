@@ -13,11 +13,11 @@ export function CvDownloadButton({ variant = 'default', className }: CvDownloadB
         href="/documents/cv.pdf"
         download
         className={cn(
-          'inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors font-medium text-sm',
+          'inline-flex items-center gap-1.5 rounded-full bg-[#0F0F10] text-[#F3F1EC] hover:bg-[#2236F0] dark:bg-[#F3F1EC] dark:text-[#0F0F10] dark:hover:bg-[#E7E3DA] px-4 py-2 text-[13px] font-semibold transition-colors',
           className
         )}
       >
-        <Download size={16} />
+        <Download size={14} />
         Download CV
       </a>
     )
@@ -28,16 +28,14 @@ export function CvDownloadButton({ variant = 'default', className }: CvDownloadB
       href="/documents/cv.pdf"
       download
       className={cn(
-        'inline-flex items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 px-6 py-4 text-primary transition-all hover:border-primary/40 hover:bg-primary/10',
+        'inline-flex items-center gap-3 rounded-[20px] bg-[#0F0F10] text-[#F3F1EC] hover:bg-[#2236F0] dark:bg-[#F3F1EC] dark:text-[#0F0F10] dark:hover:bg-[#E7E3DA] px-6 py-4 transition-colors',
         className
       )}
     >
-      <div className="rounded-lg bg-primary/10 p-2">
-        <Download size={20} />
-      </div>
+      <Download size={19} />
       <div className="text-left">
         <p className="text-sm font-semibold">Download CV</p>
-        <p className="text-xs text-primary/70">PDF Format</p>
+        <p className="font-mono text-[11px] opacity-70">PDF FORMAT</p>
       </div>
     </a>
   )
