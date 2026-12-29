@@ -31,7 +31,7 @@ const allProjects: Project[] = [
   {
     id: 'engineering-1',
     title: 'Undergraduate Thesis - Naval Architecture',
-    role: 'Researcher, Diponegoro University (UNDIP)',
+    role: 'Researcher, Diponegoro University',
     status: 'Published',
     summary:
       'In-depth engineering analysis on marine vessel systems, focusing on systematic evaluation of structural and operational parameters. Published in an accredited academic journal.',

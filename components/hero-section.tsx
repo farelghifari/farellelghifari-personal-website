@@ -103,9 +103,9 @@ export function HeroSection({
                   className="object-cover object-top"
                   sizes="(max-width: 1024px) 100vw, 372px"
                 />
-                <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between rounded-full bg-[#0F0F10]/80 px-3 py-1 font-mono text-[10px] tracking-[0.04em] text-[#F3F1EC]">
-                  <span>B.ENG · UNDIP</span>
-                  <span className="text-[#C9CEFF]">FEP</span>
+                <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 rounded-full bg-[#0F0F10]/82 px-3 py-1 font-mono text-[9.5px] tracking-[0.04em] text-[#F3F1EC]">
+                  <span className="truncate">B.ENG · DIPONEGORO UNIVERSITY</span>
+                  <span className="shrink-0 text-[#C9CEFF]">FEP</span>
                 </div>
               </button>
             </div>
@@ -157,7 +157,7 @@ export function HeroSection({
         </div>
 
         {/* DESKTOP (lg+) */}
-        <div className="hidden lg:grid lg:grid-cols-12 items-center gap-12">
+        <div className="hidden lg:grid lg:grid-cols-12 items-center gap-8 xl:gap-10">
           <div className="lg:col-span-7 space-y-8">
             <h1 className="font-[family-name:var(--font-display)] text-[clamp(34px,4.55vw,66px)] font-semibold leading-[1.04] tracking-[-0.035em] text-[#0F0F10] dark:text-[#F3F1EC]">
               <span className="block">{name}.</span>
@@ -205,11 +205,19 @@ export function HeroSection({
             </div>
           </div>
 
-          <div className="lg:col-span-5 flex justify-end">
+          <div className="lg:col-span-5 flex items-center justify-center lg:justify-start lg:pl-2 xl:pl-4 relative">
             <div
               ref={parallaxRef}
-              className="relative w-full max-w-[372px] transition-transform duration-300 ease-out will-change-transform"
+              className="relative w-full max-w-[366px] transition-transform duration-300 ease-out will-change-transform"
             >
+              {/* Subtle drafting crosshair & maritime coordinate mark */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none hidden xl:block absolute -right-11 top-1/2 -translate-y-1/2 font-mono text-[9.5px] tracking-[0.14em] text-[#5E5B55]/70 dark:text-[#A9A7A1]/55 [writing-mode:vertical-rl] whitespace-nowrap"
+              >
+                6.2088° S · 106.8456° E
+              </span>
+
               <span className="pointer-events-none absolute -top-2.5 -left-2.5 h-5 w-5 border-t-2 border-l-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-tl-md" />
               <span className="pointer-events-none absolute -top-2.5 -right-2.5 h-5 w-5 border-t-2 border-r-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-tr-md" />
               <span className="pointer-events-none absolute -bottom-2.5 -left-2.5 h-5 w-5 border-b-2 border-l-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-bl-md" />
@@ -227,14 +235,14 @@ export function HeroSection({
                   fill
                   priority
                   className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                  sizes="396px"
+                  sizes="366px"
                 />
                 <div className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#0F0F10]/70 text-[#F3F1EC] opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                   <Maximize2 size={13} />
                 </div>
-                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-full bg-[#0F0F10]/82 px-3.5 py-1.5 font-mono text-[10.5px] tracking-[0.04em] text-[#F3F1EC]">
-                  <span>B.ENG · UNDIP</span>
-                  <span className="text-[#C9CEFF]">FEP</span>
+                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 rounded-full bg-[#0F0F10]/82 px-3.5 py-1.5 font-mono text-[10px] tracking-[0.04em] text-[#F3F1EC]">
+                  <span className="truncate">B.ENG · DIPONEGORO UNIVERSITY</span>
+                  <span className="shrink-0 text-[#C9CEFF]">FEP</span>
                 </div>
               </button>
             </div>
@@ -319,7 +327,7 @@ export function HeroSection({
             <div className="grid grid-cols-2 gap-2.5 pt-1">
               <div className="rounded-[14px] bg-[#F3F1EC] dark:bg-[#18181B] p-3">
                 <p className="font-mono text-[10px] text-[#5E5B55] dark:text-[#A9A7A1]">EDUCATION</p>
-                <p className="text-[13px] font-semibold mt-0.5">Diponegoro Univ.</p>
+                <p className="text-[13px] font-semibold mt-0.5">Diponegoro University</p>
               </div>
               <div className="rounded-[14px] bg-[#F3F1EC] dark:bg-[#18181B] p-3">
                 <p className="font-mono text-[10px] text-[#5E5B55] dark:text-[#A9A7A1]">DEGREE</p>

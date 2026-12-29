@@ -121,7 +121,7 @@ export function CommandMenu({ open, onClose }: CommandMenuProps) {
       },
       {
         type: 'Project',
-        label: 'Research of Marine & Technology Undip',
+        label: 'Research of Marine & Technology Diponegoro University',
         sub: 'Senior Electrical Engineer',
         href: '/projects/engineering-2',
       },

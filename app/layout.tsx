@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { Inter, Inter_Tight, IBM_Plex_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { Navbar } from '@/components/navbar'
-import { DesktopPageNav } from '@/components/desktop-page-nav'
 import { Footer } from '@/components/footer'
 import { ScrollProgressAndTop } from '@/components/scroll-progress-and-top'
 import { ThemeProvider } from '@/components/theme-provider'
@@ -75,7 +74,6 @@ export default function RootLayout({
           storageKey="fep-theme"
         >
           <Navbar />
-          <DesktopPageNav />
 
           <main className="relative z-10 w-full min-h-screen">
             {children}

@@ -51,7 +51,7 @@ const featuredProjects = [
   },
   {
     id: 'engineering-2',
-    title: 'Research of Marine & Technology Undip',
+    title: 'Research of Marine & Technology Diponegoro University',
     role: 'Senior Electrical Engineer & Safety Consultant',
     status: 'Completed',
     summary:
@@ -65,26 +65,55 @@ const featuredProjects = [
   },
 ]
 
-const skillsRowA = [
-  'Naval Architecture',
-  'Marine Systems',
-  'Export Logistics',
-  'Energy Infrastructure',
-  'Electrical Safety',
-  'Supply Chain',
-  'Project Operations',
-  'Business Leadership',
+const skillTones = {
+  cobalt: {
+    pill: 'bg-[#E8EBFF] text-[#1A29B8] dark:bg-[#19204A] dark:text-[#C9CEFF]',
+    dot: 'bg-[#2236F0] dark:bg-[#7A8DFF]',
+  },
+  teal: {
+    pill: 'bg-[#E1F1EC] text-[#17594C] dark:bg-[#122B27] dark:text-[#9BE0CF]',
+    dot: 'bg-[#247A68] dark:bg-[#4CC9AA]',
+  },
+  amber: {
+    pill: 'bg-[#F7ECDC] text-[#7D4B16] dark:bg-[#2E2113] dark:text-[#F2CE9B]',
+    dot: 'bg-[#C47624] dark:bg-[#E8A855]',
+  },
+  steel: {
+    pill: 'bg-[#E4EDF6] text-[#224970] dark:bg-[#152436] dark:text-[#B3D2F2]',
+    dot: 'bg-[#3B72A8] dark:bg-[#6CA4E0]',
+  },
+  plum: {
+    pill: 'bg-[#EFE8F8] text-[#4E2F7D] dark:bg-[#241A36] dark:text-[#D7C4F5]',
+    dot: 'bg-[#784EC0] dark:bg-[#A682E8]',
+  },
+  coral: {
+    pill: 'bg-[#F6E6E2] text-[#7F3229] dark:bg-[#311B18] dark:text-[#F2BFB8]',
+    dot: 'bg-[#C25447] dark:bg-[#E68275]',
+  },
+} as const
+
+type SkillTone = keyof typeof skillTones
+
+const skillsRowA: { label: string; tone: SkillTone }[] = [
+  { label: 'Naval Architecture', tone: 'teal' },
+  { label: 'Marine Systems', tone: 'steel' },
+  { label: 'Export Logistics', tone: 'amber' },
+  { label: 'Energy Infrastructure', tone: 'cobalt' },
+  { label: 'Electrical Safety', tone: 'coral' },
+  { label: 'Supply Chain', tone: 'teal' },
+  { label: 'Project Operations', tone: 'plum' },
+  { label: 'Business Leadership', tone: 'amber' },
 ]
 
-const skillsRowB = [
-  'CAESAR II',
-  'Front-End Development',
-  'UI/UX Design',
-  'Technical Research',
-  'F&B Operations',
-  'Quality & Compliance',
-  'Vessel Surveying',
-  'Strategic Planning',
+const skillsRowB: { label: string; tone: SkillTone }[] = [
+  { label: 'CAESAR II', tone: 'cobalt' },
+  { label: 'Front-End Development', tone: 'steel' },
+  { label: 'UI/UX Design', tone: 'plum' },
+  { label: 'Technical Research', tone: 'teal' },
+  { label: 'F&B Operations', tone: 'amber' },
+  { label: 'Quality & Compliance', tone: 'coral' },
+  { label: 'Vessel Surveying', tone: 'steel' },
+  { label: 'Strategic Planning', tone: 'cobalt' },
 ]
 
 const marqueeDomains = [
@@ -101,7 +130,7 @@ const journeyPhases = [
     phase: 'Phase 01',
     period: '2019–2024',
     progress: 100,
-    title: 'Naval Architecture at Undip',
+    title: 'Naval Architecture at Diponegoro University',
     body: 'Vessel design, structural analysis, and marine tech at Diponegoro University.',
     detail:
       'Completed Bachelor of Naval Architecture coursework spanning hull resistance, propulsion, marine electrical systems, surveying, and ship production while leading student initiatives.',
@@ -113,7 +142,7 @@ const journeyPhases = [
     period: '2022–2023',
     progress: 100,
     title: 'Research & Monaco stage',
-    body: 'Innovation Prize at Monaco Energy Boat Challenge 2023 with RMT Undip.',
+    body: 'Innovation Prize at Monaco Energy Boat Challenge 2023 with RMT Diponegoro University.',
     detail:
       'Paired applied marine research with international competition engineering alongside Research of Marine Technology Diponegoro University — bringing home the Innovation Prize in Monaco plus national finalist finishes at KKCTBN 2022 and COMET 3.0.',
     link: '/achievement',
@@ -238,7 +267,7 @@ export function HomeShowcase() {
     {
       index: '03',
       title: 'Education',
-      short: 'Undip · 19–24',
+      short: 'Diponegoro University',
       href: '/education',
       desc: `${education.degree} at ${education.school} (${education.startDate}–${education.endDate}).`,
     },
@@ -326,6 +355,53 @@ export function HomeShowcase() {
             </dl>
           </Reveal>
         </div>
+
+        {/* Minimalist Naval Architecture Hull-Lines Blueprint Ornament */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 640 240"
+          fill="none"
+          className="pointer-events-none select-none hidden md:block absolute top-10 right-6 lg:right-14 w-[420px] lg:w-[540px] text-[#2236F0]/18 dark:text-[#C9CEFF]/14"
+        >
+          {/* Dashed waterline & baseline */}
+          <line x1="20" y1="128" x2="620" y2="128" stroke="currentColor" strokeWidth="1" strokeDasharray="5 5" />
+          <line x1="20" y1="196" x2="620" y2="196" stroke="currentColor" strokeWidth="1" opacity="0.55" />
+          {/* Station vertical ticks */}
+          {[90, 165, 240, 315, 390, 465, 540].map((x) => (
+            <line key={x} x1={x} y1="68" x2={x} y2="202" stroke="currentColor" strokeWidth="0.75" opacity="0.35" />
+          ))}
+          {/* Outer vessel sheer & keel profile */}
+          <path
+            d="M48 92 C120 98 220 100 350 96 C465 92 548 76 598 54 C584 114 548 168 492 186 C420 196 196 196 96 184 C74 176 58 148 48 92 Z"
+            stroke="currentColor"
+            strokeWidth="1.4"
+          />
+          {/* Secondary longitudinal offset curves */}
+          <path
+            d="M66 116 C160 120 340 120 572 98"
+            stroke="currentColor"
+            strokeWidth="1"
+            opacity="0.7"
+          />
+          <path
+            d="M78 148 C185 154 365 152 544 132"
+            stroke="currentColor"
+            strokeWidth="1"
+            opacity="0.6"
+          />
+          <path
+            d="M98 174 C210 180 390 176 512 162"
+            stroke="currentColor"
+            strokeWidth="0.9"
+            opacity="0.45"
+          />
+          {/* Labels */}
+          <text x="24" y="122" fill="currentColor" fontSize="10" fontFamily="monospace" opacity="0.8">WL</text>
+          <text x="24" y="191" fill="currentColor" fontSize="10" fontFamily="monospace" opacity="0.7">BL</text>
+          <text x="456" y="48" fill="currentColor" fontSize="9.5" fontFamily="monospace" opacity="0.75">LINES PLAN · 01</text>
+          <circle cx="598" cy="54" r="3" fill="currentColor" opacity="0.75" />
+          <circle cx="48" cy="92" r="2.5" fill="currentColor" opacity="0.7" />
+        </svg>
 
         <span
           ref={wm1Ref}
@@ -459,29 +535,37 @@ export function HomeShowcase() {
             </h3>
           </div>
 
-          <div className="overflow-hidden">
+          <div className="overflow-hidden py-0.5">
             <div className="marquee-left gap-2 sm:gap-3 pr-2 sm:pr-3">
-              {[...skillsRowA, ...skillsRowA].map((skill, idx) => (
-                <span
-                  key={`a-${idx}`}
-                  className="shrink-0 rounded-full bg-white dark:bg-[#18181B] hover:bg-[#2236F0] hover:text-white dark:hover:bg-[#C9CEFF] dark:hover:text-[#0F0F10] px-3.5 sm:px-5 py-1.5 sm:py-2.5 text-[12px] sm:text-[14px] font-medium text-[#0F0F10] dark:text-[#F3F1EC] transition-colors cursor-default"
-                >
-                  {skill}
-                </span>
-              ))}
+              {[...skillsRowA, ...skillsRowA].map((skill, idx) => {
+                const tone = skillTones[skill.tone]
+                return (
+                  <span
+                    key={`a-${idx}`}
+                    className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 sm:px-5 py-1.5 sm:py-2.5 text-[12px] sm:text-[14px] font-medium transition-all duration-150 hover:-translate-y-0.5 hover:brightness-105 cursor-default ${tone.pill}`}
+                  >
+                    <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${tone.dot}`} aria-hidden="true" />
+                    <span>{skill.label}</span>
+                  </span>
+                )
+              })}
             </div>
           </div>
 
-          <div className="overflow-hidden">
+          <div className="overflow-hidden py-0.5">
             <div className="marquee-right gap-2 sm:gap-3 pr-2 sm:pr-3">
-              {[...skillsRowB, ...skillsRowB].map((skill, idx) => (
-                <span
-                  key={`b-${idx}`}
-                  className="shrink-0 rounded-full bg-[#E7E3DA] dark:bg-[#1E1E22] hover:bg-[#2236F0] hover:text-white dark:hover:bg-[#C9CEFF] dark:hover:text-[#0F0F10] px-3.5 sm:px-5 py-1.5 sm:py-2.5 text-[12px] sm:text-[14px] font-medium text-[#0F0F10] dark:text-[#F3F1EC] transition-colors cursor-default"
-                >
-                  {skill}
-                </span>
-              ))}
+              {[...skillsRowB, ...skillsRowB].map((skill, idx) => {
+                const tone = skillTones[skill.tone]
+                return (
+                  <span
+                    key={`b-${idx}`}
+                    className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 sm:px-5 py-1.5 sm:py-2.5 text-[12px] sm:text-[14px] font-medium transition-all duration-150 hover:-translate-y-0.5 hover:brightness-105 cursor-default ${tone.pill}`}
+                  >
+                    <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${tone.dot}`} aria-hidden="true" />
+                    <span>{skill.label}</span>
+                  </span>
+                )
+              })}
             </div>
           </div>
         </div>
@@ -817,6 +901,25 @@ export function HomeShowcase() {
 
       {/* BAND 8: Navy Builder Ethos Banner (distinct from footer contact/CV!) */}
       <section className="f-navy relative overflow-hidden px-4 sm:px-8 lg:px-14 py-12 sm:py-16 lg:py-[clamp(80px,11vw,156px)]">
+        {/* Subtle Maritime Compass Rose / Azimuth Ring Ornament */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 280 280"
+          fill="none"
+          className="pointer-events-none select-none hidden sm:block absolute -top-12 right-6 lg:right-16 w-[210px] lg:w-[270px] text-[#C9CEFF]/16"
+        >
+          <circle cx="140" cy="140" r="118" stroke="currentColor" strokeWidth="1" />
+          <circle cx="140" cy="140" r="96" stroke="currentColor" strokeWidth="0.75" strokeDasharray="3 5" />
+          <circle cx="140" cy="140" r="42" stroke="currentColor" strokeWidth="0.75" opacity="0.7" />
+          <line x1="140" y1="12" x2="140" y2="268" stroke="currentColor" strokeWidth="0.75" opacity="0.6" />
+          <line x1="12" y1="140" x2="268" y2="140" stroke="currentColor" strokeWidth="0.75" opacity="0.6" />
+          <path d="M140 52 L149 131 L140 140 L131 131 Z" fill="currentColor" opacity="0.55" />
+          <path d="M140 228 L149 149 L140 140 L131 149 Z" stroke="currentColor" strokeWidth="0.75" opacity="0.55" />
+          <text x="135.5" y="34" fill="currentColor" fontSize="10" fontFamily="monospace">N</text>
+          <text x="136" y="256" fill="currentColor" fontSize="10" fontFamily="monospace">S</text>
+          <text x="247" y="143.5" fill="currentColor" fontSize="10" fontFamily="monospace">E</text>
+          <text x="22" y="143.5" fill="currentColor" fontSize="10" fontFamily="monospace">W</text>
+        </svg>
         <div className="relative z-10 mx-auto max-w-[1440px] space-y-6 sm:space-y-8">
           <Reveal>
             <div className="space-y-3 sm:space-y-5">
