@@ -17,6 +17,7 @@ import {
 import { toast } from 'sonner'
 import { portfolioData } from '@/data/portfolio'
 import { SpotlightCard } from '@/components/interactive-primitives'
+import { useContactModal } from '@/components/contact-modal'
 
 interface CommandMenuProps {
   open: boolean
@@ -25,6 +26,7 @@ interface CommandMenuProps {
 
 export function CommandMenu({ open, onClose }: CommandMenuProps) {
   const router = useRouter()
+  const { openContact } = useContactModal()
   const { resolvedTheme, setTheme } = useTheme()
   const [query, setQuery] = useState('')
   const [copied, setCopied] = useState(false)
@@ -166,6 +168,10 @@ export function CommandMenu({ open, onClose }: CommandMenuProps) {
 
   const navigate = (href: string) => {
     onClose()
+    if (href === '/contact') {
+      openContact()
+      return
+    }
     router.push(href)
   }
 

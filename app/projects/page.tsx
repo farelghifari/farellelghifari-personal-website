@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import Link from 'next/link'
 import { ArrowUpRight, Briefcase, FlaskConical } from 'lucide-react'
 import { Reveal, SpotlightCard } from '@/components/interactive-primitives'
+import { useDetailPopup } from '@/components/detail-popup-modal'
 
 interface ProjectCardProps {
   id: string
@@ -49,6 +50,7 @@ const allProjects: ProjectCardProps[] = [
 ]
 
 export default function ProjectsPage() {
+  const { openDetail } = useDetailPopup()
   const [filter, setFilter] = useState<'all' | 'business' | 'engineering'>('all')
 
   const visible =
@@ -100,6 +102,10 @@ export default function ProjectsPage() {
               <SpotlightCard className="h-full rounded-[22px] sm:rounded-[28px]">
                 <Link
                   href={`/projects/${project.id}`}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    openDetail(`/projects/${project.id}`)
+                  }}
                   className="group relative z-10 flex h-full min-h-[210px] sm:min-h-[290px] flex-col justify-between gap-4 sm:gap-6 rounded-[22px] sm:rounded-[28px] bg-white dark:bg-[#18181B] hover:bg-[#FAF9F6] dark:hover:bg-[#1E1E22] p-5 sm:p-8 transition-all duration-200 hover:-translate-y-1"
                 >
                   <div className="space-y-4">

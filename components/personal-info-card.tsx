@@ -26,12 +26,12 @@ export function PersonalInfoCard({ contactInfo }: PersonalInfoCardProps) {
 
   return (
     <GlassCard hover={false} className="space-y-6">
-      <div className="relative mx-auto aspect-[3/4] w-full max-w-[280px] overflow-hidden rounded-[20px] bg-[#E7E3DA] dark:bg-[#0F0F10]">
+      <div className="portrait-glass relative mx-auto aspect-[3/4] w-full max-w-[280px] overflow-hidden rounded-[20px]">
         <Image
           src={contactInfo.profileImage}
           alt={contactInfo.bio}
           fill
-          className="object-cover object-top"
+          className="object-cover object-top drop-shadow-[0_14px_26px_rgba(14,18,51,0.3)]"
           sizes="(max-width: 1024px) 95vw, 520px"
         />
       </div>
@@ -74,6 +74,15 @@ export function PersonalInfoCard({ contactInfo }: PersonalInfoCardProps) {
 
       <div className="space-y-3 border-t border-[#E5E1D8] dark:border-[#242429] pt-5">
         <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#5E5B55] dark:text-[#A9A7A1]">Connect</p>
+        <a
+          href="https://wa.me/6281346864377"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#1C8D5B] text-white hover:bg-[#16734A] px-5 text-[13.5px] font-semibold transition-colors"
+        >
+          <Icons.MessageCircle size={16} />
+          <span>Chat on WhatsApp</span>
+        </a>
         <div className="grid grid-cols-2 gap-2.5">
           {contactInfo.socialLinks.map((link) => (
             <GlassButton

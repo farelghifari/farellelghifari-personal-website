@@ -30,6 +30,7 @@ import { contactInfo } from '@/data/contact'
 import { portfolioData } from '@/data/portfolio'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { Reveal, SpotlightCard } from '@/components/interactive-primitives'
+import { useContactModal } from '@/components/contact-modal'
 
 const socialDetails: Record<string, { handle: string; tagline: string }> = {
   LinkedIn: { handle: '/in/farell-elghifari', tagline: 'Career history & network' },
@@ -54,6 +55,7 @@ const getSocialIcon = (iconName: string) => {
 }
 
 export default function LinksPage() {
+  const { openContact } = useContactModal()
   const [year, setYear] = useState(2026)
   const [shared, setShared] = useState(false)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
@@ -146,7 +148,7 @@ export default function LinksPage() {
         <Reveal>
           <div className="rounded-[24px] sm:rounded-[30px] bg-white dark:bg-[#18181B] p-5 sm:p-10 space-y-4 sm:space-y-6">
             <div className="flex items-center gap-4 sm:gap-6">
-              <div className="relative w-[68px] sm:w-[96px] aspect-[3/4] shrink-0 overflow-hidden rounded-[16px] sm:rounded-[20px] bg-[#E7E3DA] dark:bg-[#0F0F10]">
+              <div className="portrait-glass relative w-[68px] sm:w-[96px] aspect-[3/4] shrink-0 overflow-hidden rounded-[16px] sm:rounded-[20px]">
                 <Image
                   src={contactInfo.profileImage}
                   alt={portfolioData.profile.name}
@@ -288,6 +290,14 @@ export default function LinksPage() {
                 <SpotlightCard key={item.href} className="rounded-[18px] sm:rounded-[20px]">
                   <Link
                     href={item.href}
+                    onClick={
+                      item.href === '/contact'
+                        ? (e) => {
+                            e.preventDefault()
+                            openContact()
+                          }
+                        : undefined
+                    }
                     className="group relative z-10 flex items-center gap-2.5 sm:gap-3.5 rounded-[18px] sm:rounded-[20px] bg-white dark:bg-[#18181B] hover:bg-[#FAF9F6] dark:hover:bg-[#1E1E22] p-3 sm:p-4 transition-colors"
                   >
                     <span className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-[10px] sm:rounded-[12px] bg-[#F3F1EC] dark:bg-[#0F0F10] text-[#5E5B55] dark:text-[#A9A7A1] group-hover:text-[#2236F0] dark:group-hover:text-[#C9CEFF] transition-colors">

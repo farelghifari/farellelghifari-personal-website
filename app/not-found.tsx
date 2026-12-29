@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { OpenContactButton } from '@/components/contact-modal'
 
 export default function NotFound() {
   return (
@@ -23,12 +24,11 @@ export default function NotFound() {
           >
             Go home
           </Link>
-          <Link
-            href="/contact"
+          <OpenContactButton
             className="inline-flex min-h-[48px] items-center rounded-full bg-[#E7E3DA] text-[#0F0F10] hover:bg-[#DDD8CC] dark:bg-[#1E1E22] dark:text-[#F3F1EC] dark:hover:bg-[#2A2A30] px-7 text-[14px] font-medium transition-colors"
           >
             Contact me
-          </Link>
+          </OpenContactButton>
         </div>
       </div>
     </div>

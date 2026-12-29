@@ -4,6 +4,7 @@ import React from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { GlassCard } from '@/components/glass-card'
+import { useDetailPopup } from '@/components/detail-popup-modal'
 import { ArrowLeft, Briefcase, FlaskConical, ExternalLink } from 'lucide-react'
 
 interface Project {
@@ -71,6 +72,7 @@ const fadeInUp = {
 };
 
 export default function ProjectsAllPage() {
+  const { openDetail } = useDetailPopup()
   const businessProjects = allProjects.filter((p) => p.type === 'business')
   const engineeringProjects = allProjects.filter((p) => p.type === 'engineering')
 
@@ -120,7 +122,14 @@ export default function ProjectsAllPage() {
     }
 
     return (
-      <Link href={`/projects/${project.id}`} className={wrapperClass}>
+      <Link
+        href={`/projects/${project.id}`}
+        onClick={(e) => {
+          e.preventDefault()
+          openDetail(`/projects/${project.id}`)
+        }}
+        className={wrapperClass}
+      >
         {cardContent}
       </Link>
     )

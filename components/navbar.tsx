@@ -8,6 +8,7 @@ import { Menu, X, LayoutGrid, Download, Copy, Check } from 'lucide-react'
 import { toast } from 'sonner'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { CommandMenu } from '@/components/command-menu'
+import { useContactModal } from '@/components/contact-modal'
 
 const navItems = [
   { label: 'Home', href: '/' },
@@ -46,6 +47,7 @@ function FpLogo({ size = 22 }: { size?: number }) {
 
 export function Navbar() {
   const pathname = usePathname()
+  const { openContact, isOpen: contactOpen } = useContactModal()
   const [isOpen, setIsOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [brandExpanded, setBrandExpanded] = useState(false)
@@ -237,18 +239,18 @@ export function Navbar() {
               <ThemeToggle />
             </div>
 
-            <Link
-              href="/contact"
-              onClick={() => handleNavClick('/contact')}
+            <button
+              type="button"
+              onClick={() => openContact()}
               className={cn(
-                'inline-flex h-[52px] items-center justify-center rounded-full px-5 xl:px-6 text-[13.5px] font-semibold transition-all duration-200 hover:-translate-y-px active:scale-[0.95] whitespace-nowrap shadow-[0_8px_24px_-12px_rgba(0,0,0,0.3)]',
-                isActive('/contact')
+                'inline-flex h-[52px] items-center justify-center rounded-full px-5 xl:px-6 text-[13.5px] font-semibold transition-all duration-200 hover:-translate-y-px active:scale-[0.95] whitespace-nowrap shadow-[0_8px_24px_-12px_rgba(0,0,0,0.3)] cursor-pointer',
+                isActive('/contact') || contactOpen
                   ? 'bg-[#2236F0] text-[#F3F1EC] dark:bg-[#C9CEFF] dark:text-[#0F0F10]'
                   : 'bg-[#0F0F10] text-[#F3F1EC] hover:bg-[#2236F0] dark:bg-[#F3F1EC] dark:text-[#0F0F10] dark:hover:bg-[#C9CEFF]'
               )}
             >
               Contact
-            </Link>
+            </button>
           </div>
         </div>
       </header>
@@ -422,21 +424,21 @@ export function Navbar() {
                 </a>
               </div>
 
-              <Link
-                href="/contact"
+              <button
+                type="button"
                 onClick={() => {
-                  handleNavClick('/contact')
                   setIsOpen(false)
+                  openContact()
                 }}
                 className={cn(
-                  'block rounded-[16px] px-4 py-3 text-center text-[14.5px] font-semibold transition-colors active:scale-95',
-                  isActive('/contact')
+                  'block w-full rounded-[16px] px-4 py-3 text-center text-[14.5px] font-semibold transition-colors active:scale-95 cursor-pointer',
+                  isActive('/contact') || contactOpen
                     ? 'bg-[#2236F0] text-[#F3F1EC] dark:bg-[#C9CEFF] dark:text-[#0F0F10]'
                     : 'bg-[#0F0F10] text-[#F3F1EC] dark:bg-[#F3F1EC] dark:text-[#0F0F10]'
                 )}
               >
                 Contact
-              </Link>
+              </button>
             </div>
           </div>
         </>

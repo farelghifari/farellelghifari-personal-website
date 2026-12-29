@@ -24,6 +24,15 @@ export interface IEducation {
   achievements?: IAchievement[];
 }
 
+export interface IExperienceMilestone {
+  role: string;
+  unit?: string;
+  period: string;
+  logo?: string;
+  description: string;
+  highlights: string[];
+}
+
 export interface IExperience {
   id: string;
   company: string;
@@ -35,8 +44,10 @@ export interface IExperience {
   tags: string[];
   images: string[];
   logo?: string;
+  secondaryLogo?: string;
   pdf?: string;
   supportingDocuments?: SupportingDocument[];
+  careerProgression?: IExperienceMilestone[];
 }
 
 export interface IOrganization {
@@ -425,6 +436,60 @@ export const portfolioData: IPortfolioData = {
     },
   ],
   experience: [
+    {
+      id: "exp-mandiri",
+      company: "PT Bank Mandiri (Persero) Tbk",
+      logo: "/logo/logo-bank-mandiri.png",
+      secondaryLogo: "/logo/logo-mandiri-bullion.png",
+      position: "Officer — Bullion Bank Operations (Bulk Payment & Account Opening)",
+      startDate: "July 3, 2026",
+      endDate: "Present",
+      description:
+        "Joined PT Bank Mandiri (Persero) Tbk through the Officer Development Program (ODP) — Business Enabler Stream and was appointed as a Signed Officer leading end-to-end operational readiness and execution for Bank Mandiri’s Bullion Bank initiative within the Bulk Payment & Account Opening (BAO) Department, Cash & Trade Operations Group, Directorate of Operations.",
+      achievements: [
+        "Initiated and structured early-stage Bullion Bank operational design, drafting end-to-end Process & Technical Operations (PTO) workflows and cross-unit coordination procedures",
+        "Supported operational launch readiness for Bank Mandiri’s Bullion Bank services introduced during the bank’s 28th Anniversary celebration",
+        "Processed end-to-end gold bullion operations across Tabungan Emas (gold savings & physical minting/printing), Titip Emas (gold custody/safekeeping), and ATGM / ATM Emas (physical gold ATM withdrawal services)",
+        "Progressed from ODP Business Enabler Stream to Signed Officer within Cash & Trade Operations",
+      ],
+      tags: [
+        "Bullion Banking",
+        "ODP Business Enabler",
+        "Banking Operations",
+        "Process Design (PTO)",
+        "Cash & Trade Operations",
+      ],
+      images: [],
+      supportingDocuments: [],
+      careerProgression: [
+        {
+          role: "Officer — Bullion Bank Operations (Signed Officer)",
+          unit: "Bulk Payment & Account Opening (BAO) Dept · Cash & Trade Operations Group · Directorate of Operations",
+          period: "September 4, 2026 – Present",
+          logo: "/logo/logo-mandiri-bullion.png",
+          description:
+            "Spearheaded early-stage Bullion Bank project initiation, PTO workflow design, and end-to-end operational execution through the official Bullion Bank Mandiri launch during Bank Mandiri’s 28th Anniversary.",
+          highlights: [
+            "Initiated the Bullion Bank operational framework, drafting PTO documentation, transaction flow diagrams, and cross-unit escalation procedures",
+            "Executed end-to-end bullion gold processing including Tabungan Emas (gold savings & physical printing/minting), Titip Emas (gold custody/safekeeping), and ATGM / ATM Emas operations",
+            "Coordinated with Cash & Trade Operations teams, technology units, and internal stakeholders to ensure compliant, accurate, and timely gold settlement",
+          ],
+        },
+        {
+          role: "Officer Development Program (ODP) — Business Enabler Stream",
+          unit: "Directorate of Operations · PT Bank Mandiri (Persero) Tbk",
+          period: "July 3, 2026 – September 3, 2026",
+          logo: "/logo/logo-bank-mandiri.png",
+          description:
+            "Selected for Bank Mandiri’s intensive Officer Development Program (ODP) under the Business Enabler stream, building strong foundations in banking governance, operational excellence, and cross-functional project execution.",
+          highlights: [
+            "Trained across core banking operations, bulk payment processing, account opening workflows, and regulatory compliance standards",
+            "Strengthened analytical, process-mapping, and stakeholder management skills inside Cash & Trade Operations",
+            "Successfully completed program evaluation and transitioned into Signed Officer role for the Bullion Bank initiative",
+          ],
+        },
+      ],
+    },
     {
       id: "exp-1",
       company: "PT Adaro Indonesia",

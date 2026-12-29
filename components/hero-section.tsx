@@ -5,6 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Maximize2 } from 'lucide-react'
 import { QuickViewModal } from '@/components/interactive-primitives'
+import { OpenContactButton, useContactModal } from '@/components/contact-modal'
 
 interface HeroSectionProps {
   name: string
@@ -27,6 +28,7 @@ export function HeroSection({
   bio,
   profileImage,
 }: HeroSectionProps) {
+  const { openContact } = useContactModal()
   const [wordIndex, setWordIndex] = useState(0)
   const [profileOpen, setProfileOpen] = useState(false)
 
@@ -92,7 +94,7 @@ export function HeroSection({
               <button
                 type="button"
                 onClick={() => setProfileOpen(true)}
-                className="relative block aspect-[3/4] w-full overflow-hidden rounded-[22px] bg-[#E7E3DA] dark:bg-[#18181B] active:scale-[0.99] transition-transform cursor-pointer text-left"
+                className="portrait-glass relative block aspect-[3/4] w-full overflow-hidden rounded-[22px] active:scale-[0.99] transition-transform cursor-pointer text-left"
                 aria-label="Open profile snapshot popup"
               >
                 <Image
@@ -100,7 +102,7 @@ export function HeroSection({
                   alt={name}
                   fill
                   priority
-                  className="object-cover object-top"
+                  className="object-cover object-top drop-shadow-[0_14px_24px_rgba(14,18,51,0.28)]"
                   sizes="(max-width: 1024px) 100vw, 372px"
                 />
                 <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 rounded-full bg-[#0F0F10]/82 px-3 py-1 font-mono text-[9.5px] tracking-[0.04em] text-[#F3F1EC]">
@@ -147,12 +149,11 @@ export function HeroSection({
               <span>Experience</span>
               <ArrowRight size={14} />
             </Link>
-            <Link
-              href="/contact"
+            <OpenContactButton
               className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#E7E3DA] text-[#0F0F10] dark:bg-[#18181B] dark:text-[#F3F1EC] px-4 text-[13px] font-medium active:scale-[0.97] transition-transform"
             >
               Get in touch
-            </Link>
+            </OpenContactButton>
           </div>
         </div>
 
@@ -196,12 +197,11 @@ export function HeroSection({
                 <span>Explore experience</span>
                 <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
-              <Link
-                href="/contact"
+              <OpenContactButton
                 className="inline-flex min-h-[50px] items-center rounded-full bg-[#E7E3DA] text-[#0F0F10] hover:bg-[#DDD8CC] dark:bg-[#18181B] dark:text-[#F3F1EC] dark:hover:bg-[#242429] px-7 text-[14.5px] font-medium transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97]"
               >
                 Get in touch
-              </Link>
+              </OpenContactButton>
             </div>
           </div>
 
@@ -226,7 +226,7 @@ export function HeroSection({
               <button
                 type="button"
                 onClick={() => setProfileOpen(true)}
-                className="group relative block aspect-[3/4] w-full overflow-hidden rounded-[24px] bg-[#E7E3DA] dark:bg-[#18181B] cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-[#C9CEFF]"
+                className="portrait-glass group relative block aspect-[3/4] w-full overflow-hidden rounded-[24px] cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-[#C9CEFF]"
                 aria-label="Open profile snapshot popup"
               >
                 <Image
@@ -234,7 +234,7 @@ export function HeroSection({
                   alt={name}
                   fill
                   priority
-                  className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                  className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04] drop-shadow-[0_18px_32px_rgba(14,18,51,0.32)]"
                   sizes="366px"
                 />
                 <div className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#0F0F10]/70 text-[#F3F1EC] opacity-0 group-hover:opacity-100 transition-opacity duration-200">
@@ -250,9 +250,9 @@ export function HeroSection({
         </div>
       </div>
 
-      {/* Bottom clickable domain pills */}
-      <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4">
-        <div className="flex w-full sm:w-auto flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5">
+      {/* Bottom clickable domain pills — cleanly wrapped & centered on mobile (zero crop) */}
+      <div className="mx-auto flex w-full max-w-[1440px] items-center justify-center lg:justify-between gap-4">
+        <div className="flex w-full lg:w-auto flex-wrap items-center justify-center lg:justify-start gap-1.5 sm:gap-2 pb-0.5">
           {heroTags.map((tag) => {
             const active = wordIndex === tag.wordIdx
             return (
@@ -296,24 +296,27 @@ export function HeroSection({
               >
                 Download CV
               </a>
-              <Link
-                href="/contact"
-                onClick={() => setProfileOpen(false)}
-                className="rounded-full bg-[#0F0F10] text-[#F3F1EC] dark:bg-[#F3F1EC] dark:text-[#0F0F10] px-4 py-2 text-[13px] font-semibold hover:opacity-90"
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileOpen(false)
+                  openContact()
+                }}
+                className="rounded-full bg-[#0F0F10] text-[#F3F1EC] dark:bg-[#F3F1EC] dark:text-[#0F0F10] px-4 py-2 text-[13px] font-semibold hover:opacity-90 cursor-pointer"
               >
                 Contact
-              </Link>
+              </button>
             </div>
           </>
         }
       >
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
-          <div className="sm:col-span-5 relative aspect-[3/4] max-w-[180px] sm:max-w-none overflow-hidden rounded-[18px] bg-[#E7E3DA] dark:bg-[#18181B]">
+          <div className="portrait-glass sm:col-span-5 relative aspect-[3/4] max-w-[180px] sm:max-w-none overflow-hidden rounded-[18px]">
             <Image
               src={profileImage}
               alt={name}
               fill
-              className="object-cover object-top"
+              className="object-cover object-top drop-shadow-[0_12px_20px_rgba(14,18,51,0.28)]"
               sizes="260px"
             />
           </div>

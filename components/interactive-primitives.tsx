@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -197,6 +198,12 @@ export function QuickViewModal({
   children,
   footer,
 }: QuickViewModalProps) {
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
   useEffect(() => {
     if (!open) return
     const prevOverflow = document.body.style.overflow
@@ -211,29 +218,29 @@ export function QuickViewModal({
     }
   }, [open, onClose])
 
-  if (!open) return null
+  if (!open || !mounted) return null
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 sm:p-6 animate-fade-in"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-4 sm:p-6 animate-fade-in"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden rounded-[28px] bg-white text-[#0F0F10] dark:bg-[#151518] dark:text-[#F3F1EC] shadow-[0_40px_100px_-20px_rgba(0,0,0,0.75)] ring-1 ring-black/8 dark:ring-white/10 animate-modal-pop"
+        className="relative w-full max-w-2xl max-h-[86svh] flex flex-col overflow-hidden rounded-[24px] sm:rounded-[28px] bg-white text-[#0F0F10] dark:bg-[#151518] dark:text-[#F3F1EC] shadow-[0_40px_100px_-20px_rgba(0,0,0,0.75)] ring-1 ring-black/8 dark:ring-white/10 animate-modal-pop"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#E5E1D8] dark:border-[#242429] px-6 sm:px-8 py-5">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E5E1D8] dark:border-[#242429] px-5 sm:px-8 py-4 sm:py-5">
           <div className="space-y-1 min-w-0">
             {eyebrow && (
-              <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#2236F0] dark:text-[#C9CEFF]">
+              <p className="font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.04em] text-[#2236F0] dark:text-[#C9CEFF]">
                 {eyebrow}
               </p>
             )}
-            <h3 className="font-[family-name:var(--font-display)] text-[clamp(22px,3vw,28px)] font-semibold leading-[1.15] tracking-[-0.025em]">
+            <h3 className="font-[family-name:var(--font-display)] text-[clamp(20px,3vw,28px)] font-semibold leading-[1.15] tracking-[-0.025em]">
               {title}
             </h3>
           </div>
@@ -248,17 +255,18 @@ export function QuickViewModal({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-6 sm:px-8 py-6">
+        <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-8 py-5 sm:py-6">
           {children}
         </div>
 
         {/* Optional Footer */}
         {footer && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E1D8] dark:border-[#242429] px-6 sm:px-8 py-4 bg-[#FAF9F6] dark:bg-[#0F0F10]">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[#E5E1D8] dark:border-[#242429] px-5 sm:px-8 py-4 bg-[#FAF9F6] dark:bg-[#0F0F10]">
             {footer}
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

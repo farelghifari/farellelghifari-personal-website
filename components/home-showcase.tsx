@@ -19,6 +19,8 @@ import {
   Reveal,
   SpotlightCard,
 } from '@/components/interactive-primitives'
+import { useContactModal } from '@/components/contact-modal'
+import { useDetailPopup } from '@/components/detail-popup-modal'
 
 const featuredProjects = [
   {
@@ -192,6 +194,8 @@ export function HomeShowcase() {
   const [selectedPhase, setSelectedPhase] = useState<(typeof journeyPhases)[number] | null>(null)
 
   const experience = portfolioData.experience
+  const { openContact } = useContactModal()
+  const { openDetail } = useDetailPopup()
   const education = portfolioData.education[0]
   const achievements = portfolioData.education.flatMap((e) => e.achievements || [])
   const volunteeringCount = portfolioData.education.flatMap((e) => e.volunteering || []).length
@@ -255,7 +259,7 @@ export function HomeShowcase() {
       title: 'Experience',
       short: `${experience.length} roles`,
       href: '/experience',
-      desc: `${experience.length} roles across export operations, marine survey, UI/UX, and software engineering.`,
+      desc: `${experience.length} roles across banking & bullion, export operations, marine survey, UI/UX, and software.`,
     },
     {
       index: '02',
@@ -356,53 +360,6 @@ export function HomeShowcase() {
           </Reveal>
         </div>
 
-        {/* Minimalist Naval Architecture Hull-Lines Blueprint Ornament */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 640 240"
-          fill="none"
-          className="pointer-events-none select-none hidden md:block absolute top-10 right-6 lg:right-14 w-[420px] lg:w-[540px] text-[#2236F0]/18 dark:text-[#C9CEFF]/14"
-        >
-          {/* Dashed waterline & baseline */}
-          <line x1="20" y1="128" x2="620" y2="128" stroke="currentColor" strokeWidth="1" strokeDasharray="5 5" />
-          <line x1="20" y1="196" x2="620" y2="196" stroke="currentColor" strokeWidth="1" opacity="0.55" />
-          {/* Station vertical ticks */}
-          {[90, 165, 240, 315, 390, 465, 540].map((x) => (
-            <line key={x} x1={x} y1="68" x2={x} y2="202" stroke="currentColor" strokeWidth="0.75" opacity="0.35" />
-          ))}
-          {/* Outer vessel sheer & keel profile */}
-          <path
-            d="M48 92 C120 98 220 100 350 96 C465 92 548 76 598 54 C584 114 548 168 492 186 C420 196 196 196 96 184 C74 176 58 148 48 92 Z"
-            stroke="currentColor"
-            strokeWidth="1.4"
-          />
-          {/* Secondary longitudinal offset curves */}
-          <path
-            d="M66 116 C160 120 340 120 572 98"
-            stroke="currentColor"
-            strokeWidth="1"
-            opacity="0.7"
-          />
-          <path
-            d="M78 148 C185 154 365 152 544 132"
-            stroke="currentColor"
-            strokeWidth="1"
-            opacity="0.6"
-          />
-          <path
-            d="M98 174 C210 180 390 176 512 162"
-            stroke="currentColor"
-            strokeWidth="0.9"
-            opacity="0.45"
-          />
-          {/* Labels */}
-          <text x="24" y="122" fill="currentColor" fontSize="10" fontFamily="monospace" opacity="0.8">WL</text>
-          <text x="24" y="191" fill="currentColor" fontSize="10" fontFamily="monospace" opacity="0.7">BL</text>
-          <text x="456" y="48" fill="currentColor" fontSize="9.5" fontFamily="monospace" opacity="0.75">LINES PLAN · 01</text>
-          <circle cx="598" cy="54" r="3" fill="currentColor" opacity="0.75" />
-          <circle cx="48" cy="92" r="2.5" fill="currentColor" opacity="0.7" />
-        </svg>
-
         <span
           ref={wm1Ref}
           aria-hidden="true"
@@ -421,8 +378,8 @@ export function HomeShowcase() {
                 <span className="font-mono text-[10.5px] sm:text-[12px] tracking-[0.03em] text-[#2236F0] dark:text-[#C9CEFF]">
                   01 / EXPERIENCE LOG
                 </span>
-                <h2 className="max-w-[17ch] font-[family-name:var(--font-display)] text-[clamp(24px,4vw,54px)] font-semibold leading-[1.05] tracking-[-0.03em]">
-                  Five roles across sea, software, and exports.
+                <h2 className="max-w-[18ch] font-[family-name:var(--font-display)] text-[clamp(24px,4vw,54px)] font-semibold leading-[1.05] tracking-[-0.03em]">
+                  {experience.length} roles across banking, energy, sea, and software.
                 </h2>
               </div>
 
@@ -764,6 +721,14 @@ export function HomeShowcase() {
                 <SpotlightCard className="rounded-[18px] md:rounded-[24px] h-full">
                   <Link
                     href={shot.href}
+                    onClick={
+                      shot.href === '/contact'
+                        ? (e) => {
+                            e.preventDefault()
+                            openContact()
+                          }
+                        : undefined
+                    }
                     className="group relative z-10 flex h-full flex-col justify-between gap-2 rounded-[18px] bg-white dark:bg-[#18181B] p-4 md:grid md:grid-cols-12 md:items-center md:gap-6 md:rounded-[24px] md:bg-transparent md:dark:bg-transparent md:hover:bg-white md:dark:hover:bg-[#18181B] md:px-6 md:py-6 transition-colors duration-200"
                   >
                     <div className="flex items-center justify-between md:justify-start md:col-span-2 gap-2 font-mono text-[10.5px] md:text-[12px] text-[#2236F0] dark:text-[#C9CEFF]">
@@ -1042,15 +1007,26 @@ export function HomeShowcase() {
       >
         {selectedExp && (
           <div className="space-y-4 sm:space-y-5">
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-center gap-3">
               {selectedExp.logo && (
-                <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-[12px] bg-[#F3F1EC] dark:bg-white p-1.5">
+                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[12px] bg-white p-1.5 ring-1 ring-black/8">
                   <Image
                     src={selectedExp.logo}
                     alt={selectedExp.company}
                     fill
                     className="object-contain p-1"
-                    sizes="44px"
+                    sizes="48px"
+                  />
+                </div>
+              )}
+              {selectedExp.secondaryLogo && (
+                <div className="relative h-12 w-14 shrink-0 overflow-hidden rounded-[12px] bg-[#0B2246] p-1.5 ring-1 ring-black/10">
+                  <Image
+                    src={selectedExp.secondaryLogo}
+                    alt={`${selectedExp.company} Bullion`}
+                    fill
+                    className="object-contain p-1"
+                    sizes="56px"
                   />
                 </div>
               )}
@@ -1066,23 +1042,60 @@ export function HomeShowcase() {
               {selectedExp.description}
             </p>
 
-            {selectedExp.achievements?.length > 0 && (
-              <div className="space-y-2">
+            {selectedExp.careerProgression && selectedExp.careerProgression.length > 0 ? (
+              <div className="space-y-3">
                 <p className="font-mono text-[10.5px] uppercase tracking-[0.04em] text-[#2236F0] dark:text-[#C9CEFF]">
-                  Key contributions
+                  Career progression
                 </p>
-                <ul className="space-y-2">
-                  {selectedExp.achievements.map((item, i) => (
-                    <li key={i} className="flex items-start gap-2.5 text-[13.5px] sm:text-[14px] leading-[1.5]">
-                      <CheckCircle2
-                        size={14}
-                        className="mt-0.5 shrink-0 text-[#2236F0] dark:text-[#C9CEFF]"
+                <div className="relative space-y-3 pl-4 before:content-[''] before:absolute before:left-[5px] before:top-2 before:bottom-2 before:w-[2px] before:bg-[#2236F0]/30 dark:before:bg-[#C9CEFF]/25">
+                  {selectedExp.careerProgression.map((step, i) => (
+                    <div
+                      key={i}
+                      className="relative rounded-[16px] bg-[#F3F1EC] dark:bg-[#1E1E22] p-3.5 space-y-1.5"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`absolute -left-[15px] top-4 h-2.5 w-2.5 rounded-full ${
+                          i === 0 ? 'bg-[#D4A017] dark:bg-[#F5C542]' : 'bg-[#2236F0] dark:bg-[#C9CEFF]'
+                        }`}
                       />
-                      <span>{item}</span>
-                    </li>
+                      <p className="font-mono text-[10px] text-[#5E5B55] dark:text-[#A9A7A1]">
+                        {step.period}
+                      </p>
+                      <p className="text-[14px] font-semibold text-foreground leading-snug">
+                        {step.role}
+                      </p>
+                      {step.unit && (
+                        <p className="text-[11.5px] text-[#2236F0] dark:text-[#C9CEFF] leading-snug">
+                          {step.unit}
+                        </p>
+                      )}
+                      <p className="text-[12.5px] text-[#5E5B55] dark:text-[#A9A7A1] leading-relaxed">
+                        {step.description}
+                      </p>
+                    </div>
                   ))}
-                </ul>
+                </div>
               </div>
+            ) : (
+              selectedExp.achievements?.length > 0 && (
+                <div className="space-y-2">
+                  <p className="font-mono text-[10.5px] uppercase tracking-[0.04em] text-[#2236F0] dark:text-[#C9CEFF]">
+                    Key contributions
+                  </p>
+                  <ul className="space-y-2">
+                    {selectedExp.achievements.map((item, i) => (
+                      <li key={i} className="flex items-start gap-2.5 text-[13.5px] sm:text-[14px] leading-[1.5]">
+                        <CheckCircle2
+                          size={14}
+                          className="mt-0.5 shrink-0 text-[#2236F0] dark:text-[#C9CEFF]"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
             )}
 
             <div className="flex flex-wrap gap-1.5 pt-1">
@@ -1113,7 +1126,12 @@ export function HomeShowcase() {
               </span>
               <Link
                 href={`/projects/${selectedProject.id}`}
-                onClick={() => setSelectedProject(null)}
+                onClick={(e) => {
+                  e.preventDefault()
+                  const target = `/projects/${selectedProject.id}`
+                  setSelectedProject(null)
+                  openDetail(target)
+                }}
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#0F0F10] text-[#F3F1EC] dark:bg-[#F3F1EC] dark:text-[#0F0F10] px-5 py-2 text-[13px] font-semibold hover:opacity-90"
               >
                 <span>Open case page</span>

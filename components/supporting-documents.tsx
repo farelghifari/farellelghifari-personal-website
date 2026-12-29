@@ -3,8 +3,6 @@
 import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
-  Download,
-  ExternalLink,
   FileText,
   Link as LinkIcon,
   Maximize2,
@@ -12,6 +10,7 @@ import {
   X,
   Youtube,
 } from 'lucide-react'
+import { PdfCanvasViewer } from '@/components/pdf-canvas-viewer'
 import { cn } from '@/lib/utils'
 import type { SupportingDocument } from '@/data/portfolio'
 
@@ -22,7 +21,6 @@ interface SupportingDocumentsProps {
 
 function safeUrl(raw: string) {
   try {
-    // Avoid double-encoding already encoded URLs
     return encodeURI(decodeURI(raw))
   } catch {
     return encodeURI(raw)
@@ -49,6 +47,15 @@ export function SupportingDocuments({
       if (e.key === 'Escape') {
         setSelectedDoc(null)
         setIsFullscreen(false)
+        return
+      }
+      /* Block common save / print shortcuts while viewing protected PDFs */
+      if (
+        selectedDoc.type === 'pdf' &&
+        (e.metaKey || e.ctrlKey) &&
+        ['s', 'p', 'u'].includes(e.key.toLowerCase())
+      ) {
+        e.preventDefault()
       }
     }
     window.addEventListener('keydown', onKey)
@@ -136,7 +143,7 @@ export function SupportingDocuments({
         </div>
       </div>
 
-      {/* PORTAL MODAL — never clipped by card overflow/transform */}
+      {/* NATIVE IN-WEB PORTAL MODAL — NO Adobe plugin, NO external redirect, NO download */}
       {mounted &&
         selectedDoc &&
         createPortal(
@@ -145,21 +152,22 @@ export function SupportingDocuments({
             aria-modal="true"
             aria-label={selectedDoc.title}
             className={cn(
-              'fixed inset-0 z-[100] flex items-center justify-center bg-black/82 animate-fade-in',
-              isFullscreen ? 'p-0' : 'p-2.5 sm:p-6'
+              'fixed inset-0 z-[100] flex items-center justify-center bg-black/84 animate-fade-in select-none',
+              isFullscreen ? 'p-0' : 'p-2.5 sm:p-5'
             )}
             onClick={closeModal}
+            onContextMenu={(e) => e.preventDefault()}
           >
             <div
               className={cn(
                 'flex flex-col overflow-hidden bg-white text-[#0F0F10] dark:bg-[#151518] dark:text-[#F3F1EC] shadow-2xl ring-1 ring-black/10 dark:ring-white/10 animate-modal-pop',
                 isFullscreen
                   ? 'h-full w-full rounded-none'
-                  : 'h-[88svh] w-full max-w-5xl rounded-[20px] sm:rounded-[26px]'
+                  : 'h-[90svh] w-full max-w-5xl rounded-[20px] sm:rounded-[26px]'
               )}
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Header */}
+              {/* Clean Header — ONLY fullscreen & close (no Download / Open) */}
               <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E5E1D8] dark:border-[#242429] px-3.5 sm:px-5 py-3">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#F3F1EC] dark:bg-[#1E1E22] text-[#2236F0] dark:text-[#C9CEFF]">
@@ -174,36 +182,14 @@ export function SupportingDocuments({
                       {selectedDoc.title}
                     </h3>
                     <p className="font-mono text-[9.5px] uppercase tracking-[0.04em] text-[#5E5B55] dark:text-[#A9A7A1]">
-                      {selectedDoc.type === 'pdf' ? 'PDF Viewer' : 'Video Player'}
+                      {selectedDoc.type === 'pdf'
+                        ? 'PDF Preview'
+                        : 'Video Player'}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1.5">
-                  {selectedDoc.type === 'pdf' && (
-                    <>
-                      <a
-                        href={encodedDocUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#F3F1EC] hover:bg-[#E7E3DA] dark:bg-[#1E1E22] dark:hover:bg-[#2A2A30] px-3 text-[12px] font-medium transition-colors"
-                        title="Open PDF in new tab"
-                      >
-                        <ExternalLink size={13} />
-                        <span className="hidden sm:inline">Open</span>
-                      </a>
-                      <a
-                        href={encodedDocUrl}
-                        download
-                        className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#0F0F10] text-[#F3F1EC] hover:bg-[#2236F0] dark:bg-[#F3F1EC] dark:text-[#0F0F10] dark:hover:bg-[#E7E3DA] px-3 text-[12px] font-semibold transition-colors"
-                        title="Download PDF"
-                      >
-                        <Download size={13} />
-                        <span className="hidden sm:inline">Download</span>
-                      </a>
-                    </>
-                  )}
-
                   <button
                     type="button"
                     onClick={() => setIsFullscreen((v) => !v)}
@@ -225,46 +211,9 @@ export function SupportingDocuments({
               </div>
 
               {/* Body */}
-              <div className="relative flex-1 min-h-0 bg-[#EAE6DD] dark:bg-[#0F0F10]">
+              <div className="relative flex-1 min-h-0 overflow-hidden bg-[#EAE6DD] dark:bg-[#0F0F10]">
                 {selectedDoc.type === 'pdf' && (
-                  <object
-                    data={`${encodedDocUrl}#view=FitH`}
-                    type="application/pdf"
-                    className="h-full w-full bg-white"
-                    aria-label={selectedDoc.title}
-                  >
-                    {/* Clean fallback for browsers that cannot embed multi-page PDFs inline */}
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-4 p-6 text-center bg-[#F3F1EC] dark:bg-[#0F0F10]">
-                      <div className="flex h-14 w-14 items-center justify-center rounded-[18px] bg-white dark:bg-[#18181B] text-[#2236F0] dark:text-[#C9CEFF]">
-                        <FileText size={26} />
-                      </div>
-                      <div className="space-y-1 max-w-sm">
-                        <p className="text-[15px] font-semibold">{selectedDoc.title}</p>
-                        <p className="text-[13px] text-[#5E5B55] dark:text-[#A9A7A1]">
-                          Inline PDF preview is not supported on this browser. Open or download the file to read all pages.
-                        </p>
-                      </div>
-                      <div className="flex flex-wrap items-center justify-center gap-2.5">
-                        <a
-                          href={encodedDocUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0F0F10] text-[#F3F1EC] dark:bg-[#F3F1EC] dark:text-[#0F0F10] px-5 text-[13.5px] font-semibold"
-                        >
-                          <ExternalLink size={14} />
-                          <span>Open PDF</span>
-                        </a>
-                        <a
-                          href={encodedDocUrl}
-                          download
-                          className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-white text-[#0F0F10] dark:bg-[#18181B] dark:text-[#F3F1EC] px-5 text-[13.5px] font-medium"
-                        >
-                          <Download size={14} />
-                          <span>Download</span>
-                        </a>
-                      </div>
-                    </div>
-                  </object>
+                  <PdfCanvasViewer url={encodedDocUrl} title={selectedDoc.title} />
                 )}
 
                 {selectedDoc.type === 'youtube' && (
@@ -281,21 +230,6 @@ export function SupportingDocuments({
                   </div>
                 )}
               </div>
-
-              {/* Mobile helper footer */}
-              {selectedDoc.type === 'pdf' && (
-                <div className="flex sm:hidden shrink-0 items-center justify-between gap-2 border-t border-[#E5E1D8] dark:border-[#242429] px-3.5 py-2 font-mono text-[10px] text-[#5E5B55] dark:text-[#A9A7A1]">
-                  <span>Multi-page PDF?</span>
-                  <a
-                    href={encodedDocUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#2236F0] dark:text-[#C9CEFF] underline underline-offset-2"
-                  >
-                    Open full viewer ↗
-                  </a>
-                </div>
-              )}
             </div>
           </div>,
           document.body

@@ -3,7 +3,8 @@
 import React, { useState } from 'react'
 import { GlassCard } from './glass-card'
 import { toast } from 'sonner'
-import { Send, Loader } from 'lucide-react'
+import { Send, Loader, Check } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 interface FormData {
   name: string
@@ -19,7 +20,8 @@ export function ContactForm() {
     subject: '',
     message: '',
   })
-  const [isLoading, setIsLoading] = useState(false)
+  const [sendState, setSendState] = useState<'idle' | 'sending' | 'sent'>('idle')
+  const isLoading = sendState === 'sending'
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -45,7 +47,7 @@ export function ContactForm() {
       return
     }
 
-    setIsLoading(true)
+    setSendState('sending')
 
     try {
       const response = await fetch('/api/send-email', {
@@ -64,13 +66,14 @@ export function ContactForm() {
 
       toast.success("Message sent successfully! I'll get back to you soon.")
       setFormData({ name: '', email: '', subject: '', message: '' })
+      setSendState('sent')
+      window.setTimeout(() => setSendState('idle'), 2600)
     } catch (error) {
       console.error('Form submission error:', error)
       toast.error(
         error instanceof Error ? error.message : 'Failed to send message. Please try again.'
       )
-    } finally {
-      setIsLoading(false)
+      setSendState('idle')
     }
   }
 
@@ -151,16 +154,31 @@ export function ContactForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-[#0F0F10] text-[#F3F1EC] hover:bg-[#2236F0] dark:bg-[#F3F1EC] dark:text-[#0F0F10] dark:hover:bg-[#E7E3DA] px-6 font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          className={cn(
+            'group relative overflow-hidden w-full flex min-h-[50px] items-center justify-center gap-2 rounded-full px-6 font-semibold transition-all duration-300 active:scale-[0.97] cursor-pointer disabled:cursor-wait',
+            sendState === 'sent'
+              ? 'bg-[#1C8D5B] text-white'
+              : sendState === 'sending'
+                ? 'bg-[#2236F0] text-[#F3F1EC] btn-send-shimmer'
+                : 'bg-[#0F0F10] text-[#F3F1EC] hover:bg-[#2236F0] dark:bg-[#F3F1EC] dark:text-[#0F0F10] dark:hover:bg-[#C9CEFF]'
+          )}
         >
-          {isLoading ? (
+          {sendState === 'sending' ? (
             <>
               <Loader size={18} className="animate-spin" />
               <span>Sending...</span>
             </>
+          ) : sendState === 'sent' ? (
+            <span className="inline-flex items-center gap-2 animate-send-check">
+              <Check size={18} strokeWidth={2.5} />
+              <span>Message sent!</span>
+            </span>
           ) : (
             <>
-              <Send size={16} />
+              <Send
+                size={16}
+                className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
               <span>Send message</span>
             </>
           )}

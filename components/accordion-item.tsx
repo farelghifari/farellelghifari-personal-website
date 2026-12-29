@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils'
 import { NestedAccordionSection } from './nested-accordion-section'
 import { SkillsSection } from './skills-section'
 import { SupportingDocuments } from './supporting-documents'
+import { useDetailPopup } from './detail-popup-modal'
 import type { SupportingDocument } from '@/data/portfolio'
 
 interface VolunteeringItem {
@@ -89,6 +90,7 @@ export function AccordionItem({
   isOpen,
   onToggle,
 }: AccordionItemProps) {
+  const { openDetail } = useDetailPopup()
   const [internalOpen, setInternalOpen] = useState(false)
   const isExpanded = isOpen !== undefined ? isOpen : internalOpen
   const toggle = onToggle || (() => setInternalOpen((v) => !v))
@@ -556,6 +558,10 @@ export function AccordionItem({
                 ) : (
                   <Link
                     href={dedicatedHref}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      openDetail(dedicatedHref)
+                    }}
                     className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0F0F10] text-[#F3F1EC] hover:bg-[#2236F0] dark:bg-[#F3F1EC] dark:text-[#0F0F10] dark:hover:bg-[#E7E3DA] px-4 text-[12.5px] font-semibold transition-colors"
                   >
                     <span>Open full page</span>

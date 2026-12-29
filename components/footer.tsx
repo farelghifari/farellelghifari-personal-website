@@ -3,15 +3,26 @@
 import React, { useState, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { Mail, Phone, MapPin, Send, ExternalLink } from 'lucide-react'
+import {
+  Check,
+  ExternalLink,
+  Loader2,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Send,
+} from 'lucide-react'
+import { toast } from 'sonner'
 import { CvDownloadButton } from '@/components/cv-download-button'
+import { cn } from '@/lib/utils'
 
 export function Footer() {
   const pathname = usePathname()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [sendState, setSendState] = useState<'idle' | 'sending' | 'sent'>('idle')
   const [year, setYear] = useState<number>(2026)
 
   useEffect(() => {
@@ -24,7 +35,8 @@ export function Footer() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setIsSubmitting(true)
+    if (sendState === 'sending') return
+    setSendState('sending')
 
     try {
       const response = await fetch('/api/send-email', {
@@ -37,21 +49,29 @@ export function Footer() {
           message,
         }),
       })
-      if (response.ok) {
-        setEmail('')
-        setName('')
-        setMessage('')
-        alert('Message sent successfully!')
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
+        throw new Error(data.error || 'Failed to send message')
       }
+      setEmail('')
+      setName('')
+      setMessage('')
+      setSendState('sent')
+      toast.success("Message sent! I'll get back to you soon.")
+      window.setTimeout(() => setSendState('idle'), 2600)
     } catch (error) {
       console.error('Error sending message:', error)
-    } finally {
-      setIsSubmitting(false)
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Failed to send message. Please try again.'
+      )
+      setSendState('idle')
     }
   }
 
   return (
-    <footer className="f-ink px-4 sm:px-8 lg:px-14 pt-10 sm:pt-14 pb-3 sm:pb-4">
+    <footer className="relative z-10 f-ink px-4 sm:px-8 lg:px-14 pt-10 sm:pt-14 pb-3 sm:pb-4">
       <div className="mx-auto max-w-[1440px] space-y-6 sm:space-y-8">
         <div className="grid gap-7 sm:gap-10 lg:grid-cols-12 items-start">
           {/* Brand & Info — second on mobile, left on desktop */}
@@ -90,6 +110,15 @@ export function Footer() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href="https://wa.me/6281346864377"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#1C8D5B] text-white hover:bg-[#16734A] px-4 py-2 text-[13px] font-semibold transition-colors"
+              >
+                <MessageCircle size={14} />
+                <span>WhatsApp</span>
+              </a>
               <Link
                 href="/links"
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#E7E3DA] text-[#0F0F10] hover:bg-[#DDD8CC] dark:bg-[#18181B] dark:text-[#F3F1EC] dark:hover:bg-[#242429] px-4 py-2 text-[13px] font-medium transition-colors"
@@ -101,8 +130,8 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Quick Message Card — first on mobile, right on desktop */}
-          <div className="order-1 lg:order-2 lg:col-span-7 rounded-[22px] sm:rounded-[26px] bg-white dark:bg-[#18181B] p-4 sm:p-8 space-y-3 sm:space-y-4">
+          {/* Quick Message Card — desktop only; mobile uses floating bottom-right Contact Center button */}
+          <div className="hidden lg:block order-1 lg:order-2 lg:col-span-7 rounded-[22px] sm:rounded-[26px] bg-white dark:bg-[#18181B] p-4 sm:p-8 space-y-3 sm:space-y-4">
             <div className="space-y-0.5 sm:space-y-1">
               <h3 className="font-[family-name:var(--font-display)] text-[17px] sm:text-[19px] font-semibold tracking-[-0.02em]">
                 Quick message
@@ -120,6 +149,7 @@ export function Footer() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
+                  disabled={sendState === 'sending'}
                   suppressHydrationWarning
                   className="w-full rounded-[12px] sm:rounded-[14px] bg-[#F3F1EC] dark:bg-[#0F0F10] px-3 sm:px-4 py-2.5 sm:py-3 text-[13px] sm:text-[14px] text-[#0F0F10] dark:text-[#F3F1EC] placeholder:text-[#5E5B55]/70 dark:placeholder:text-[#A9A7A1]/60 focus:outline-none focus:ring-2 focus:ring-[#2236F0] dark:focus:ring-[#C9CEFF]"
                 />
@@ -129,6 +159,7 @@ export function Footer() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
+                  disabled={sendState === 'sending'}
                   suppressHydrationWarning
                   className="w-full rounded-[12px] sm:rounded-[14px] bg-[#F3F1EC] dark:bg-[#0F0F10] px-3 sm:px-4 py-2.5 sm:py-3 text-[13px] sm:text-[14px] text-[#0F0F10] dark:text-[#F3F1EC] placeholder:text-[#5E5B55]/70 dark:placeholder:text-[#A9A7A1]/60 focus:outline-none focus:ring-2 focus:ring-[#2236F0] dark:focus:ring-[#C9CEFF]"
                 />
@@ -139,24 +170,49 @@ export function Footer() {
                 onChange={(e) => setMessage(e.target.value)}
                 required
                 rows={2}
+                disabled={sendState === 'sending'}
                 suppressHydrationWarning
                 className="w-full rounded-[12px] sm:rounded-[14px] bg-[#F3F1EC] dark:bg-[#0F0F10] px-3 sm:px-4 py-2.5 sm:py-3 text-[13px] sm:text-[14px] text-[#0F0F10] dark:text-[#F3F1EC] placeholder:text-[#5E5B55]/70 dark:placeholder:text-[#A9A7A1]/60 focus:outline-none focus:ring-2 focus:ring-[#2236F0] dark:focus:ring-[#C9CEFF] resize-none"
               />
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={sendState === 'sending'}
                 suppressHydrationWarning
-                className="w-full sm:w-auto inline-flex min-h-[42px] sm:min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#0F0F10] text-[#F3F1EC] hover:bg-[#2236F0] dark:bg-[#F3F1EC] dark:text-[#0F0F10] dark:hover:bg-[#E7E3DA] px-6 text-[13.5px] sm:text-[14px] font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+                className={cn(
+                  'group relative overflow-hidden w-full sm:w-auto inline-flex min-h-[42px] sm:min-h-[46px] items-center justify-center gap-2 rounded-full px-6 text-[13.5px] sm:text-[14px] font-semibold transition-all duration-300 active:scale-[0.97] cursor-pointer disabled:cursor-wait',
+                  sendState === 'sent'
+                    ? 'bg-[#1C8D5B] text-white'
+                    : sendState === 'sending'
+                      ? 'bg-[#2236F0] text-[#F3F1EC] btn-send-shimmer'
+                      : 'bg-[#0F0F10] text-[#F3F1EC] hover:bg-[#2236F0] dark:bg-[#F3F1EC] dark:text-[#0F0F10] dark:hover:bg-[#C9CEFF]'
+                )}
               >
-                <span>{isSubmitting ? 'Sending...' : 'Send message'}</span>
-                <Send size={14} />
+                {sendState === 'sending' ? (
+                  <>
+                    <Loader2 size={15} className="animate-spin" />
+                    <span>Sending...</span>
+                  </>
+                ) : sendState === 'sent' ? (
+                  <span className="inline-flex items-center gap-2 animate-send-check">
+                    <Check size={16} strokeWidth={2.5} />
+                    <span>Message sent!</span>
+                  </span>
+                ) : (
+                  <>
+                    <span>Send message</span>
+                    <Send
+                      size={14}
+                      className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </>
+                )}
               </button>
             </form>
           </div>
         </div>
 
-        {/* Slim copyright strip pinned tight at the bottom */}
-        <div className="border-t border-[#DDD8CC] dark:border-[#1E1E22] pt-3 text-center font-mono text-[10.5px] leading-none text-[#5E5B55] dark:text-[#A9A7A1]">
+        {/* Slim copyright strip pinned tight at the bottom — NO divider line */}
+        <div className="pt-2 text-center font-mono text-[10.5px] leading-none text-[#5E5B55] dark:text-[#A9A7A1]">
           <p>© {year} Farell Elghifari Putratama</p>
         </div>
       </div>

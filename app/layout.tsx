@@ -4,6 +4,9 @@ import { Analytics } from '@vercel/analytics/next'
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
 import { ScrollProgressAndTop } from '@/components/scroll-progress-and-top'
+import { AmbientScrollBackdrop } from '@/components/ambient-scroll-backdrop'
+import { ContactProvider } from '@/components/contact-modal'
+import { DetailPopupProvider } from '@/components/detail-popup-modal'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from 'sonner'
 import './globals.css'
@@ -73,15 +76,20 @@ export default function RootLayout({
           enableSystem={false}
           storageKey="fep-theme"
         >
-          <Navbar />
+          <ContactProvider>
+            <DetailPopupProvider>
+              <AmbientScrollBackdrop />
+              <Navbar />
 
-          <main className="relative z-10 w-full min-h-screen">
-            {children}
-          </main>
+              <main className="relative z-10 w-full min-h-screen">
+                {children}
+              </main>
 
-          <Footer />
-          <ScrollProgressAndTop />
-          <Toaster />
+              <Footer />
+              <ScrollProgressAndTop />
+              <Toaster />
+            </DetailPopupProvider>
+          </ContactProvider>
           <Analytics />
         </ThemeProvider>
       </body>
