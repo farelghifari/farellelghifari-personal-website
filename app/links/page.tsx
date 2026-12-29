@@ -154,7 +154,7 @@ export default function LinksPage() {
                   alt={portfolioData.profile.name}
                   fill
                   priority
-                  className="object-cover object-top"
+                  className="z-[1] object-cover object-top drop-shadow-[0_10px_18px_rgba(10,16,32,0.28)]"
                   sizes="112px"
                 />
               </div>

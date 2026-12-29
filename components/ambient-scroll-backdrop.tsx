@@ -52,6 +52,7 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v))
 interface DrawableEntry {
   el: SVGGeometryElement
   len: number
+  lastLocal: number
 }
 
 function collectDrawables(root: HTMLElement | null): DrawableEntry[] {
@@ -63,7 +64,7 @@ function collectDrawables(root: HTMLElement | null): DrawableEntry[] {
       const len = el.getTotalLength()
       if (Number.isFinite(len) && len > 0) {
         el.style.strokeDasharray = `${len}`
-        list.push({ el, len })
+        list.push({ el, len, lastLocal: -1 })
       }
     } catch {
       // ignore unsupported geometry
@@ -78,8 +79,11 @@ function setGroupProgress(entries: DrawableEntry[], progress: number) {
   for (let i = 0; i < n; i++) {
     const start = (i / Math.max(n, 1)) * 0.48
     const local = clamp01((progress - start) / 0.52)
+    // Skip redundant SVG style writes when value barely changed
+    if (Math.abs(local - entries[i].lastLocal) < 0.004) continue
+    entries[i].lastLocal = local
     entries[i].el.style.strokeDashoffset = `${entries[i].len * (1 - local)}`
-    entries[i].el.style.opacity = `${0.1 + local * 0.9}`
+    entries[i].el.style.opacity = `${0.12 + local * 0.88}`
   }
 }
 
@@ -127,6 +131,15 @@ export function AmbientScrollBackdrop() {
     if (spinePathRef.current) {
       spinePathRef.current.style.strokeDasharray = `${spineLen}`
     }
+    // Pre-sample drafting spine coordinates once (eliminates getPointAtLength on every frame!)
+    const SPINE_SAMPLES = 128
+    const spineLut: Array<[number, number]> = []
+    if (spinePathRef.current) {
+      for (let i = 0; i <= SPINE_SAMPLES; i++) {
+        const pt = spinePathRef.current.getPointAtLength((i / SPINE_SAMPLES) * spineLen)
+        spineLut.push([pt.x, pt.y])
+      }
+    }
     const trendLen = trendRef.current?.getTotalLength() || 460
     if (trendRef.current) {
       trendRef.current.style.strokeDasharray = `${trendLen}`
@@ -141,20 +154,41 @@ export function AmbientScrollBackdrop() {
       return
     }
 
-    let ticking = false
+    // Cached layout metrics (ONLY read on mount/resize — zero layout thrashing while scrolling!)
+    let docH = Math.max(document.documentElement.scrollHeight, window.innerHeight)
+    let winW = window.innerWidth
+    let winH = window.innerHeight
+    let maxScroll = Math.max(docH - winH, 1)
+    let lastTankerPct = -1
+    let lastSpineP = -1
+    let lastTrendP = -1
 
-    const apply = () => {
-      const y = window.scrollY
-      const docH = Math.max(document.documentElement.scrollHeight, window.innerHeight)
-      const maxScroll = Math.max(docH - window.innerHeight, 1)
+    const updateMetrics = () => {
+      winW = window.innerWidth
+      winH = window.innerHeight
+      docH = Math.max(document.documentElement.scrollHeight, winH)
+      maxScroll = Math.max(docH - winH, 1)
+      if (spineWrapRef.current) {
+        spineWrapRef.current.style.height = `${docH}px`
+      }
+      scheduleFrame()
+    }
+
+    // Smooth inertia lerp state (`smoothY` gently chases `targetY` at 60/120fps, stops when settled!)
+    let targetY = window.scrollY
+    let smoothY = window.scrollY
+    let rafId: number | null = null
+
+    const renderAt = (y: number) => {
       const p = clamp01(y / maxScroll)
+      const effectiveSpan = Math.max(maxScroll, 3800)
 
       // 1. Dual-depth background blueprint grids
       if (gridRef.current) {
-        gridRef.current.style.transform = `translate3d(0, ${-((y * 0.26) % 64)}px, 0)`
+        gridRef.current.style.transform = `translate3d(0, ${-((y * 0.24) % 64)}px, 0)`
       }
       if (majorGridRef.current) {
-        majorGridRef.current.style.transform = `translate3d(0, ${-((y * 0.12) % 256)}px, 0)`
+        majorGridRef.current.style.transform = `translate3d(0, ${-((y * 0.11) % 256)}px, 0)`
       }
 
       // 2. Soft horizon glows
@@ -167,123 +201,151 @@ export function AmbientScrollBackdrop() {
 
       // 3. Margin drafting rulers + rotating + crosshairs
       if (rulerLeftRef.current) {
-        rulerLeftRef.current.style.transform = `translate3d(0, ${-((y * 0.16) % 240)}px, 0)`
+        rulerLeftRef.current.style.transform = `translate3d(0, ${-((y * 0.14) % 240)}px, 0)`
       }
       if (rulerRightRef.current) {
-        rulerRightRef.current.style.transform = `translate3d(0, ${(y * 0.13) % 240 - 180}px, 0)`
+        rulerRightRef.current.style.transform = `translate3d(0, ${(y * 0.12) % 240 - 180}px, 0)`
       }
-      const crossDeg = y * 0.18
-      spinCrossLeftRef.current.forEach((el) => {
+      const crossDeg = y * 0.14
+      for (let i = 0; i < spinCrossLeftRef.current.length; i++) {
+        const el = spinCrossLeftRef.current[i]
         if (el) el.style.transform = `rotate(${crossDeg}deg)`
-      })
-      spinCrossRightRef.current.forEach((el) => {
+      }
+      for (let i = 0; i < spinCrossRightRef.current.length; i++) {
+        const el = spinCrossRightRef.current[i]
         if (el) el.style.transform = `rotate(${-crossDeg}deg)`
-      })
+      }
 
-      // 4. Full-page connected CAD drafting line growing smoothly right ahead of scroll
+      // 4. Full-page connected CAD drafting line (pure GPU translate3d via pre-sampled LUT!)
       if (spineWrapRef.current) {
-        spineWrapRef.current.style.height = `${docH}px`
         spineWrapRef.current.style.transform = `translate3d(0, ${-y}px, 0)`
       }
       const spineP = clamp01(0.06 + p * 0.94)
-      if (spinePathRef.current) {
-        spinePathRef.current.style.strokeDashoffset = `${spineLen * (1 - spineP)}`
-        if (spineDotRef.current) {
-          const pt = spinePathRef.current.getPointAtLength(spineLen * spineP)
-          spineDotRef.current.style.left = `${pt.x}%`
-          spineDotRef.current.style.top = `${pt.y / 10}%`
+      if (Math.abs(spineP - lastSpineP) >= 0.001) {
+        lastSpineP = spineP
+        if (spinePathRef.current) {
+          spinePathRef.current.style.strokeDashoffset = `${spineLen * (1 - spineP)}`
+        }
+        if (spineDotRef.current && spineLut.length > 0) {
+          const fIdx = spineP * SPINE_SAMPLES
+          const i0 = Math.min(Math.floor(fIdx), SPINE_SAMPLES)
+          const i1 = Math.min(i0 + 1, SPINE_SAMPLES)
+          const frac = fIdx - i0
+          const xNorm = spineLut[i0][0] + (spineLut[i1][0] - spineLut[i0][0]) * frac
+          const yNorm = spineLut[i0][1] + (spineLut[i1][1] - spineLut[i0][1]) * frac
+          const px = (xNorm / 100) * winW
+          const py = (yNorm / 1000) * docH
+          spineDotRef.current.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%)`
         }
       }
 
       // 5. World-space depth parallax planes (centered horizontally on every screen size!)
+      const isMobile = winW < 640
+      const maxDrift = isMobile ? 8 : 20
+      const driftScale = isMobile ? 0.25 : 1
+
       const placePlane = (el: HTMLDivElement | null, cfg: ParallaxBand) => {
-        if (!el) return
-        const targetScrollY = cfg.at * Math.max(maxScroll, 3800)
+        if (!el) return 0
+        const targetScrollY = cfg.at * effectiveSpan
         const screenY = cfg.restTop + (targetScrollY - y) * cfg.speed
-        const maxDrift = window.innerWidth < 640 ? 10 : 24
-        const tx = Math.sin(y * 0.0014 + cfg.restTop) * maxDrift + (y - targetScrollY) * (window.innerWidth < 640 ? cfg.driftX * 0.3 : cfg.driftX)
+        const tx =
+          Math.sin(y * 0.0012 + cfg.restTop) * maxDrift +
+          (y - targetScrollY) * cfg.driftX * driftScale
         el.style.transform = `translate3d(calc(-50% + ${tx}px), ${screenY}px, 0)`
+        return targetScrollY
       }
 
       placePlane(compassRef.current, BANDS.compass)
-      placePlane(tankerRef.current, BANDS.tanker)
-      placePlane(oilRigRef.current, BANDS.oilRig)
-      placePlane(financeRef.current, BANDS.finance)
-      placePlane(programmingRef.current, BANDS.programming)
-      placePlane(wavesEndRef.current, BANDS.wavesEnd)
+      const tankerTarget = placePlane(tankerRef.current, BANDS.tanker)
+      const oilTarget = placePlane(oilRigRef.current, BANDS.oilRig)
+      const financeTarget = placePlane(financeRef.current, BANDS.finance)
+      const codeTarget = placePlane(programmingRef.current, BANDS.programming)
+      const waveTarget = placePlane(wavesEndRef.current, BANDS.wavesEnd)
 
-      // 6. Scroll-drawn CAD stroke progression for EVERY ornament!
-      // Compass (top hero — draws 45% -> 100% + spins smoothly)
+      // 6. Scroll-drawn CAD stroke progression (dirty-checked for butter-smooth frames)
       const compassP = clamp01(0.45 + (y / 380) * 0.55)
       setGroupProgress(compassDraw, compassP)
       if (compassWheelRef.current) {
-        compassWheelRef.current.style.transform = `rotate(${y * 0.14}deg)`
+        compassWheelRef.current.style.transform = `rotate(${y * 0.12}deg)`
       }
 
-      // Giant Oil Tanker (profile + front body plan — draws progressively as you scroll into Overview)
-      const tankerTarget = BANDS.tanker.at * Math.max(maxScroll, 3800)
       const tankerP = clamp01(0.18 + ((y - (tankerTarget - 920)) / 920) * 0.82)
       setGroupProgress(tankerDraw, tankerP)
-      if (tankerLabelRef.current) {
-        tankerLabelRef.current.textContent = `DRAFTING ${Math.round(tankerP * 100)}%`
+      const pct = Math.round(tankerP * 100)
+      if (tankerLabelRef.current && pct !== lastTankerPct) {
+        lastTankerPct = pct
+        tankerLabelRef.current.textContent = `DRAFTING ${pct}%`
       }
 
-      // Oil & Gas Offshore Platform + Shuttle Tanker
-      const oilTarget = BANDS.oilRig.at * Math.max(maxScroll, 3800)
       const oilP = clamp01((y - (oilTarget - 1050)) / 950)
       setGroupProgress(oilDraw, oilP)
 
-      // Finance / Banking & Ops Chart (axes draw + bars grow + trendline draws + nodes pop!)
-      const financeTarget = BANDS.finance.at * Math.max(maxScroll, 3800)
       const financeP = clamp01((y - (financeTarget - 1100)) / 980)
       setGroupProgress(financeDraw, financeP)
-      barRefs.current.forEach((rect, i) => {
-        if (!rect) return
+      for (let i = 0; i < barRefs.current.length; i++) {
+        const rect = barRefs.current[i]
+        if (!rect) continue
         const local = clamp01((financeP - i * 0.075) / 0.45)
         rect.style.transform = `scaleY(${0.15 + local * 0.85})`
         rect.style.opacity = `${0.3 + local * 0.7}`
-      })
-      if (trendRef.current) {
-        const lineP = clamp01((financeP - 0.14) / 0.76)
+      }
+      const lineP = clamp01((financeP - 0.14) / 0.76)
+      if (trendRef.current && Math.abs(lineP - lastTrendP) >= 0.003) {
+        lastTrendP = lineP
         trendRef.current.style.strokeDashoffset = `${trendLen * (1 - lineP)}`
       }
-      dotRefs.current.forEach((dot, i) => {
-        if (!dot) return
+      for (let i = 0; i < dotRefs.current.length; i++) {
+        const dot = dotRefs.current[i]
+        if (!dot) continue
         const dotP = clamp01((financeP - 0.16 - i * 0.09) / 0.25)
         dot.style.opacity = `${dotP}`
         dot.style.transform = `scale(${0.4 + dotP * 0.6})`
-      })
+      }
 
-      // Programming & Software Systems Graph
-      const codeTarget = BANDS.programming.at * Math.max(maxScroll, 3800)
       const codeP = clamp01((y - (codeTarget - 1050)) / 920)
       setGroupProgress(codeDraw, codeP)
 
-      // Bottom wave & horizon lines
-      const waveTarget = BANDS.wavesEnd.at * Math.max(maxScroll, 3800)
       const waveP = clamp01((y - (waveTarget - 1100)) / 920)
       setGroupProgress(waveDraw, waveP)
-
-      ticking = false
     }
 
-    const onScroll = () => {
-      if (!ticking) {
-        ticking = true
-        requestAnimationFrame(apply)
+    const tick = () => {
+      const diff = targetY - smoothY
+      // Soft exponential damping for silky motion even with notched mouse wheels
+      if (Math.abs(diff) < 0.2) {
+        smoothY = targetY
+        renderAt(smoothY)
+        rafId = null
+        return
+      }
+      smoothY += diff * 0.12
+      renderAt(smoothY)
+      rafId = requestAnimationFrame(tick)
+    }
+
+    const scheduleFrame = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(tick)
       }
     }
 
-    const ro = new ResizeObserver(onScroll)
+    const onScroll = () => {
+      targetY = window.scrollY
+      scheduleFrame()
+    }
+
+    const ro = new ResizeObserver(updateMetrics)
     ro.observe(document.documentElement)
 
-    apply()
+    updateMetrics()
+    renderAt(smoothY)
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll, { passive: true })
+    window.addEventListener('resize', updateMetrics, { passive: true })
     return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId)
       ro.disconnect()
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      window.removeEventListener('resize', updateMetrics)
     }
   }, [])
 
@@ -343,11 +405,10 @@ export function AmbientScrollBackdrop() {
             opacity="0.34"
           />
         </svg>
-        {/* Crisp non-stretched drafting pen-nib dot riding the growing line tip */}
+        {/* Crisp non-stretched drafting pen-nib dot riding the growing line tip via pure GPU transform */}
         <div
           ref={spineDotRef}
-          className="absolute -translate-x-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full bg-[#2236F0] dark:bg-[#C9CEFF] ring-4 ring-[#2236F0]/20 dark:ring-[#C9CEFF]/20"
-          style={{ left: '28%', top: '3.2%' }}
+          className="absolute left-0 top-0 h-2.5 w-2.5 rounded-full bg-[#2236F0] dark:bg-[#C9CEFF] ring-4 ring-[#2236F0]/20 dark:ring-[#C9CEFF]/20 will-change-transform"
         />
       </div>
 

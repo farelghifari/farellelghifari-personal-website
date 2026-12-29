@@ -31,7 +31,7 @@ export function PersonalInfoCard({ contactInfo }: PersonalInfoCardProps) {
           src={contactInfo.profileImage}
           alt={contactInfo.bio}
           fill
-          className="object-cover object-top drop-shadow-[0_14px_26px_rgba(14,18,51,0.3)]"
+          className="z-[1] object-cover object-top drop-shadow-[0_18px_28px_rgba(10,16,32,0.34)]"
           sizes="(max-width: 1024px) 95vw, 520px"
         />
       </div>

@@ -72,9 +72,9 @@ export default function RootLayout({
       <body className="font-sans antialiased w-full overflow-x-hidden bg-background text-foreground">
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
-          enableSystem={false}
-          storageKey="fep-theme"
+          defaultTheme="system"
+          enableSystem
+          storageKey="fep-theme-mode"
         >
           <ContactProvider>
             <DetailPopupProvider>

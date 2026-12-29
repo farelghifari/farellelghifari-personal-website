@@ -86,10 +86,10 @@ export function HeroSection({
           {/* Full-width 3:4 pas foto portrait (aligned flush with content edges) */}
           <div className="w-full">
             <div className="relative">
-              <span className="pointer-events-none absolute -top-2 -left-2 h-4 w-4 border-t-2 border-l-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-tl-md" />
-              <span className="pointer-events-none absolute -top-2 -right-2 h-4 w-4 border-t-2 border-r-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-tr-md" />
-              <span className="pointer-events-none absolute -bottom-2 -left-2 h-4 w-4 border-b-2 border-l-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-bl-md" />
-              <span className="pointer-events-none absolute -bottom-2 -right-2 h-4 w-4 border-b-2 border-r-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-br-md" />
+              <span className="pointer-events-none absolute -top-2 -left-2 h-4 w-4 border-t-2 border-l-2 border-[#2236F0]/45 dark:border-[#C9CEFF]/38 rounded-tl-md" />
+              <span className="pointer-events-none absolute -top-2 -right-2 h-4 w-4 border-t-2 border-r-2 border-[#2236F0]/45 dark:border-[#C9CEFF]/38 rounded-tr-md" />
+              <span className="pointer-events-none absolute -bottom-2 -left-2 h-4 w-4 border-b-2 border-l-2 border-[#2236F0]/45 dark:border-[#C9CEFF]/38 rounded-bl-md" />
+              <span className="pointer-events-none absolute -bottom-2 -right-2 h-4 w-4 border-b-2 border-r-2 border-[#2236F0]/45 dark:border-[#C9CEFF]/38 rounded-br-md" />
 
               <button
                 type="button"
@@ -102,10 +102,10 @@ export function HeroSection({
                   alt={name}
                   fill
                   priority
-                  className="object-cover object-top drop-shadow-[0_14px_24px_rgba(14,18,51,0.28)]"
+                  className="z-[1] object-cover object-top drop-shadow-[0_18px_30px_rgba(10,16,32,0.34)]"
                   sizes="(max-width: 1024px) 100vw, 372px"
                 />
-                <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 rounded-full bg-[#0F0F10]/82 px-3 py-1 font-mono text-[9.5px] tracking-[0.04em] text-[#F3F1EC]">
+                <div className="z-[3] absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 rounded-full bg-[#0F0F10]/78 backdrop-blur-md px-3 py-1 font-mono text-[9.5px] tracking-[0.04em] text-[#F3F1EC] border border-white/10">
                   <span className="truncate">B.ENG · DIPONEGORO UNIVERSITY</span>
                   <span className="shrink-0 text-[#C9CEFF]">FEP</span>
                 </div>
@@ -218,10 +218,10 @@ export function HeroSection({
                 6.2088° S · 106.8456° E
               </span>
 
-              <span className="pointer-events-none absolute -top-2.5 -left-2.5 h-5 w-5 border-t-2 border-l-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-tl-md" />
-              <span className="pointer-events-none absolute -top-2.5 -right-2.5 h-5 w-5 border-t-2 border-r-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-tr-md" />
-              <span className="pointer-events-none absolute -bottom-2.5 -left-2.5 h-5 w-5 border-b-2 border-l-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-bl-md" />
-              <span className="pointer-events-none absolute -bottom-2.5 -right-2.5 h-5 w-5 border-b-2 border-r-2 border-[#2236F0]/70 dark:border-[#C9CEFF]/60 rounded-br-md" />
+              <span className="pointer-events-none absolute -top-2.5 -left-2.5 h-5 w-5 border-t-2 border-l-2 border-[#2236F0]/45 dark:border-[#C9CEFF]/38 rounded-tl-md" />
+              <span className="pointer-events-none absolute -top-2.5 -right-2.5 h-5 w-5 border-t-2 border-r-2 border-[#2236F0]/45 dark:border-[#C9CEFF]/38 rounded-tr-md" />
+              <span className="pointer-events-none absolute -bottom-2.5 -left-2.5 h-5 w-5 border-b-2 border-l-2 border-[#2236F0]/45 dark:border-[#C9CEFF]/38 rounded-bl-md" />
+              <span className="pointer-events-none absolute -bottom-2.5 -right-2.5 h-5 w-5 border-b-2 border-r-2 border-[#2236F0]/45 dark:border-[#C9CEFF]/38 rounded-br-md" />
 
               <button
                 type="button"
@@ -234,13 +234,13 @@ export function HeroSection({
                   alt={name}
                   fill
                   priority
-                  className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04] drop-shadow-[0_18px_32px_rgba(14,18,51,0.32)]"
+                  className="z-[1] object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03] drop-shadow-[0_22px_36px_rgba(10,16,32,0.38)]"
                   sizes="366px"
                 />
-                <div className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#0F0F10]/70 text-[#F3F1EC] opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                <div className="z-[3] absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#0F0F10]/68 backdrop-blur-md text-[#F3F1EC] border border-white/12 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                   <Maximize2 size={13} />
                 </div>
-                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 rounded-full bg-[#0F0F10]/82 px-3.5 py-1.5 font-mono text-[10px] tracking-[0.04em] text-[#F3F1EC]">
+                <div className="z-[3] absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 rounded-full bg-[#0F0F10]/78 backdrop-blur-md px-3.5 py-1.5 font-mono text-[10px] tracking-[0.04em] text-[#F3F1EC] border border-white/10">
                   <span className="truncate">B.ENG · DIPONEGORO UNIVERSITY</span>
                   <span className="shrink-0 text-[#C9CEFF]">FEP</span>
                 </div>
@@ -316,7 +316,7 @@ export function HeroSection({
               src={profileImage}
               alt={name}
               fill
-              className="object-cover object-top drop-shadow-[0_12px_20px_rgba(14,18,51,0.28)]"
+              className="z-[1] object-cover object-top drop-shadow-[0_14px_24px_rgba(10,16,32,0.32)]"
               sizes="260px"
             />
           </div>

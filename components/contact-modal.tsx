@@ -361,7 +361,7 @@ export function ContactProvider({ children }: { children: React.ReactNode }) {
                           alt="Farell Elghifari Putratama"
                           fill
                           sizes="54px"
-                          className="object-cover object-top"
+                          className="z-[1] object-cover object-top drop-shadow-[0_8px_14px_rgba(10,16,32,0.28)]"
                         />
                       </div>
                       <div className="min-w-0">
