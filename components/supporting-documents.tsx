@@ -11,6 +11,7 @@ import {
   Youtube,
 } from 'lucide-react'
 import { PdfCanvasViewer } from '@/components/pdf-canvas-viewer'
+import { ArticleSnapshotCards } from '@/components/article-snapshot-cards'
 import { cn } from '@/lib/utils'
 import type { SupportingDocument } from '@/data/portfolio'
 
@@ -89,58 +90,79 @@ export function SupportingDocuments({
   }
 
   const encodedDocUrl = selectedDoc ? safeUrl(selectedDoc.url) : ''
+  const mediaDocs = documents.filter((d) => d.type === 'pdf' || d.type === 'youtube')
+  const articleDocs = documents.filter((d) => d.type === 'link' || d.type === 'external')
 
   return (
     <>
-      {/* Supporting Documents List */}
-      <div className="rounded-[20px] bg-[#F3F1EC] dark:bg-[#151518] p-4 sm:p-5">
-        <h4 className="font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.04em] text-[#5E5B55] dark:text-[#A9A7A1] mb-3.5 flex items-center gap-2">
+      {/* Supporting Documents List + Rich Article Snapshots */}
+      <div className="rounded-[20px] bg-[#F3F1EC] dark:bg-[#151518] p-4 sm:p-5 space-y-4">
+        <h4 className="font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.04em] text-[#5E5B55] dark:text-[#A9A7A1] flex items-center gap-2">
           <FileText size={14} className="text-[#2236F0] dark:text-[#C9CEFF]" />
           {title}
         </h4>
 
-        <div className="space-y-2">
-          {documents.map((doc) => (
-            <button
-              key={doc.id}
-              type="button"
-              onClick={() => handleDocumentClick(doc)}
-              className={cn(
-                'w-full flex items-center gap-3 px-3.5 sm:px-4 py-3 rounded-[14px]',
-                'bg-white dark:bg-[#1E1E22]',
-                'hover:bg-[#E8EBFF] dark:hover:bg-[#25252C]',
-                'transition-colors duration-150 group text-left cursor-pointer'
-              )}
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F3F1EC] dark:bg-[#0F0F10]">
-                {doc.type === 'pdf' && (
-                  <FileText size={16} className="text-[#C25447] dark:text-[#E68275]" />
+        {mediaDocs.length > 0 && (
+          <div className="space-y-2">
+            {mediaDocs.map((doc) => (
+              <button
+                key={doc.id}
+                type="button"
+                onClick={() => handleDocumentClick(doc)}
+                className={cn(
+                  'w-full flex items-center gap-3 px-3.5 sm:px-4 py-3 rounded-[14px]',
+                  'bg-white dark:bg-[#1E1E22]',
+                  'hover:bg-[#E8EBFF] dark:hover:bg-[#25252C]',
+                  'transition-colors duration-150 group text-left cursor-pointer'
                 )}
-                {doc.type === 'youtube' && (
-                  <Youtube size={16} className="text-[#C25447] dark:text-[#E68275]" />
-                )}
-                {(doc.type === 'link' || doc.type === 'external') && (
-                  <LinkIcon size={16} className="text-[#2236F0] dark:text-[#C9CEFF]" />
-                )}
-              </span>
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F3F1EC] dark:bg-[#0F0F10]">
+                  {doc.type === 'pdf' && (
+                    <FileText size={16} className="text-[#C25447] dark:text-[#E68275]" />
+                  )}
+                  {doc.type === 'youtube' && (
+                    <Youtube size={16} className="text-[#C25447] dark:text-[#E68275]" />
+                  )}
+                </span>
 
-              <div className="flex-1 min-w-0">
-                <p className="text-[13.5px] sm:text-sm font-semibold text-foreground truncate group-hover:text-[#2236F0] dark:group-hover:text-[#C9CEFF] transition-colors">
-                  {doc.title}
-                </p>
-                <p className="font-mono text-[10px] text-[#5E5B55] dark:text-[#A9A7A1] mt-0.5 uppercase tracking-[0.03em]">
-                  {doc.type === 'pdf' && 'PDF Document'}
-                  {doc.type === 'youtube' && 'YouTube Video'}
-                  {(doc.type === 'link' || doc.type === 'external') && 'External Link'}
-                </p>
-              </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[13.5px] sm:text-sm font-semibold text-foreground truncate group-hover:text-[#2236F0] dark:group-hover:text-[#C9CEFF] transition-colors">
+                    {doc.title}
+                  </p>
+                  <p className="font-mono text-[10px] text-[#5E5B55] dark:text-[#A9A7A1] mt-0.5 uppercase tracking-[0.03em]">
+                    {doc.type === 'pdf' && 'PDF Document'}
+                    {doc.type === 'youtube' && 'YouTube Video'}
+                  </p>
+                </div>
 
-              <span className="shrink-0 rounded-full bg-[#F3F1EC] dark:bg-[#0F0F10] group-hover:bg-[#2236F0] group-hover:text-white dark:group-hover:bg-[#C9CEFF] dark:group-hover:text-[#0F0F10] px-3 py-1 font-mono text-[10.5px] font-medium transition-colors">
-                {doc.type === 'youtube' ? 'Watch' : 'View'}
-              </span>
-            </button>
-          ))}
-        </div>
+                <span className="shrink-0 rounded-full bg-[#F3F1EC] dark:bg-[#0F0F10] group-hover:bg-[#2236F0] group-hover:text-white dark:group-hover:bg-[#C9CEFF] dark:group-hover:text-[#0F0F10] px-3 py-1 font-mono text-[10.5px] font-medium transition-colors">
+                  {doc.type === 'youtube' ? 'Watch' : 'View'}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {articleDocs.length > 0 && (
+          <div className={cn(mediaDocs.length > 0 && 'pt-3 border-t border-[#E5E1D8] dark:border-[#242429] space-y-2.5')}>
+            {mediaDocs.length > 0 && (
+              <p className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-[#5E5B55] dark:text-[#A9A7A1]">
+                Articles &amp; External References
+              </p>
+            )}
+            <ArticleSnapshotCards
+              items={articleDocs.map((d) => ({
+                id: d.id,
+                title: d.title,
+                url: d.url,
+                source: d.source,
+                excerpt: d.excerpt,
+                thumbnail: d.thumbnail,
+                publishedAt: d.publishedAt,
+              }))}
+            />
+          </div>
+        )}
       </div>
 
       {/* NATIVE IN-WEB PORTAL MODAL — NO Adobe plugin, NO external redirect, NO download */}

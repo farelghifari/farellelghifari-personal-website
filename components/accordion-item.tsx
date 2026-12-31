@@ -29,6 +29,9 @@ interface VolunteeringItem {
   description: string
   impact: string[]
   tags: string[]
+  images?: string[]
+  imageTitles?: string[]
+  supportingDocuments?: SupportingDocument[]
 }
 
 interface AchievementItem {
@@ -39,6 +42,10 @@ interface AchievementItem {
   description: string
   details: string[]
   tags: string[]
+  images?: string[]
+  imageTitles?: string[]
+  supportingDocuments?: SupportingDocument[]
+  externalLink?: string
 }
 
 interface AccordionItemProps {
@@ -407,6 +414,20 @@ export function AccordionItem({
                       description: v.description,
                       details: v.impact,
                       tags: v.tags,
+                      photos: (v.images || [])
+                        .filter(Boolean)
+                        .map((src, i) => ({ src, caption: v.imageTitles?.[i] })),
+                      links: (v.supportingDocuments || [])
+                        .filter((d) => d.type === 'link' || d.type === 'external')
+                        .map((d) => ({
+                          id: d.id,
+                          title: d.title,
+                          url: d.url,
+                          source: d.source,
+                          excerpt: d.excerpt,
+                          thumbnail: d.thumbnail,
+                          publishedAt: d.publishedAt,
+                        })),
                     }))}
                     variant="volunteering"
                   />
@@ -422,6 +443,26 @@ export function AccordionItem({
                       description: a.description,
                       details: a.details,
                       tags: a.tags,
+                      photos: (a.images || [])
+                        .filter(Boolean)
+                        .map((src, i) => ({ src, caption: a.imageTitles?.[i] })),
+                      links: [
+                        ...(a.supportingDocuments || [])
+                          .filter((d) => d.type === 'link' || d.type === 'external')
+                          .map((d) => ({
+                            id: d.id,
+                            title: d.title,
+                            url: d.url,
+                            source: d.source,
+                            excerpt: d.excerpt,
+                            thumbnail: d.thumbnail,
+                            publishedAt: d.publishedAt,
+                          })),
+                        ...(a.externalLink &&
+                        !(a.supportingDocuments || []).some((d) => d.url === a.externalLink)
+                          ? [{ title: 'Reference', url: a.externalLink }]
+                          : []),
+                      ],
                     }))}
                     variant="achievements"
                   />

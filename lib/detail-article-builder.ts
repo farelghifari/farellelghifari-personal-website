@@ -133,6 +133,7 @@ export function buildDetailPropsForRoute(href: string): DetailArticleProps | nul
       highlights,
       infoRows,
       images: project.images || [],
+      imageTitles: project.imageTitles || [],
       supportingDocuments: project.supportingDocuments || [],
       supportingDocumentsTitle: 'Supporting Evidence',
       externalUrl: project.externalUrl,
@@ -288,6 +289,20 @@ export function buildDetailPropsForRoute(href: string): DetailArticleProps | nul
           description: v.description,
           details: v.impact,
           tags: v.tags,
+          photos: (Array.isArray(v.images) ? v.images : [])
+            .filter(Boolean)
+            .map((src: string, i: number) => ({ src, caption: v.imageTitles?.[i] })),
+          links: (Array.isArray(v.supportingDocuments) ? v.supportingDocuments : [])
+            .filter((d: any) => d.type === 'link' || d.type === 'external')
+            .map((d: any) => ({
+              id: d.id,
+              title: d.title,
+              url: d.url,
+              source: d.source,
+              excerpt: d.excerpt,
+              thumbnail: d.thumbnail,
+              publishedAt: d.publishedAt,
+            })),
         }))
       : []
 
@@ -302,6 +317,28 @@ export function buildDetailPropsForRoute(href: string): DetailArticleProps | nul
           description: a.description,
           details: a.details,
           tags: a.tags,
+          photos: (Array.isArray(a.images) ? a.images : [])
+            .filter(Boolean)
+            .map((src: string, i: number) => ({ src, caption: a.imageTitles?.[i] })),
+          links: [
+            ...(Array.isArray(a.supportingDocuments) ? a.supportingDocuments : [])
+              .filter((d: any) => d.type === 'link' || d.type === 'external')
+              .map((d: any) => ({
+                id: d.id,
+                title: d.title,
+                url: d.url,
+                source: d.source,
+                excerpt: d.excerpt,
+                thumbnail: d.thumbnail,
+                publishedAt: d.publishedAt,
+              })),
+            ...(a.externalLink &&
+            !(Array.isArray(a.supportingDocuments) ? a.supportingDocuments : []).some(
+              (d: any) => d.url === a.externalLink
+            )
+              ? [{ title: 'Reference', url: a.externalLink }]
+              : []),
+          ],
         }))
       : []
 

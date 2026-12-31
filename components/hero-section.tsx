@@ -105,7 +105,7 @@ export function HeroSection({
                   className="z-[1] object-cover object-top drop-shadow-[0_18px_30px_rgba(10,16,32,0.34)]"
                   sizes="(max-width: 1024px) 100vw, 372px"
                 />
-                <div className="z-[3] absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 rounded-full bg-[#0F0F10]/78 backdrop-blur-md px-3 py-1 font-mono text-[9.5px] tracking-[0.04em] text-[#F3F1EC] border border-white/10">
+                <div className="z-[3] absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 rounded-full bg-[#0F0F10]/88 px-3 py-1 font-mono text-[9.5px] tracking-[0.04em] text-[#F3F1EC] border border-white/10">
                   <span className="truncate">B.ENG · DIPONEGORO UNIVERSITY</span>
                   <span className="shrink-0 text-[#C9CEFF]">FEP</span>
                 </div>
@@ -237,10 +237,10 @@ export function HeroSection({
                   className="z-[1] object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03] drop-shadow-[0_22px_36px_rgba(10,16,32,0.38)]"
                   sizes="366px"
                 />
-                <div className="z-[3] absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#0F0F10]/68 backdrop-blur-md text-[#F3F1EC] border border-white/12 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                <div className="z-[3] absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#0F0F10]/80 text-[#F3F1EC] border border-white/12 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                   <Maximize2 size={13} />
                 </div>
-                <div className="z-[3] absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 rounded-full bg-[#0F0F10]/78 backdrop-blur-md px-3.5 py-1.5 font-mono text-[10px] tracking-[0.04em] text-[#F3F1EC] border border-white/10">
+                <div className="z-[3] absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 rounded-full bg-[#0F0F10]/88 px-3.5 py-1.5 font-mono text-[10px] tracking-[0.04em] text-[#F3F1EC] border border-white/10">
                   <span className="truncate">B.ENG · DIPONEGORO UNIVERSITY</span>
                   <span className="shrink-0 text-[#C9CEFF]">FEP</span>
                 </div>

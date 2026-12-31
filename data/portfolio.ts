@@ -6,6 +6,10 @@ export interface SupportingDocument {
   title: string;
   type: "pdf" | "youtube" | "link" | "external";
   url: string;
+  source?: string;
+  excerpt?: string;
+  thumbnail?: string;
+  publishedAt?: string;
 }
 
 export interface IEducation {
@@ -60,6 +64,7 @@ export interface IOrganization {
   responsibilities: string[];
   tags: string[];
   images: string[];
+  imageTitles?: string[];
   logo?: string;
   supportingDocuments?: SupportingDocument[];
 }
@@ -95,6 +100,8 @@ export interface IVolunteering {
   impact: string[];
   tags: string[];
   images: string[];
+  imageTitles?: string[];
+  supportingDocuments?: SupportingDocument[];
 }
 
 export interface IAchievement {
@@ -107,7 +114,9 @@ export interface IAchievement {
   details: string[];
   tags: string[];
   images: string[];
+  imageTitles?: string[];
   externalLink?: string;
+  supportingDocuments?: SupportingDocument[];
 }
 
 export interface IPortfolioData {
@@ -197,7 +206,7 @@ export const portfolioData: IPortfolioData = {
           endDate: "Februari 2023",
           cause: "Social",
           description:
-            "Led community development initiatives in Giriwoyo Village, Wonogiri, focusing on environmental sustainability, safety awareness, and agricultural innovation.",
+            "Led community development initiatives in Ngancar Village, Giriwoyo, Wonogiri, focusing on environmental sustainability, safety awareness, and agricultural innovation.",
           impact: [
             "Organized occupational safety (K3) and fire prevention workshops",
             "Developed insectarium and biopond systems for Black Soldier Fly cultivation",
@@ -207,7 +216,42 @@ export const portfolioData: IPortfolioData = {
           tags: [
             "Community Development", "Environmental Sustainability", "Occupational Safety", "Sustainable Agriculture", "Rural Development","Program Coordination",
           ],
-          images: ["/images/volunteering/vol-1/img1.jpg"],
+          images: [
+            "/images/evidence/kkn/kkn-k3-1.jpg",
+            "/images/evidence/kkn/kkn-k3-2.jpg",
+            "/images/evidence/kkn/kkn-maggot-3.jpg",
+            "/images/evidence/kkn/kkn-maggot-2.jpg",
+            "/images/evidence/kkn/kkn-maggot-1.jpg",
+          ],
+          imageTitles: [
+            "Leading the Occupational Safety (K3) & Fire Prevention workshop in Ngancar Village, Giriwoyo",
+            "Presenting household fire-prevention practices to Ngancar village residents (Jan 2023)",
+            "Handing over technical engineering drawings of the insectarium to the Ngancar Village Head",
+            "Completed Black Soldier Fly (BSF) maggot insectarium installed in Ngancar Village",
+            "3D CAD design concept of the BSF insectarium and biopond rack",
+          ],
+          supportingDocuments: [
+            {
+              id: "doc-vol-1-1",
+              title: "Mahasiswa KKN UNDIP Berhasil Ciptakan Insectarium Maggot Pertama di Desa Ngancar",
+              source: "kompasiana.com",
+              publishedAt: "Feb 2023",
+              excerpt: "Designing and building the first Black Soldier Fly (BSF) maggot insectarium and biopond system in Ngancar Village for sustainable livestock feed.",
+              thumbnail: "/images/evidence/kkn/kkn-maggot-2.jpg",
+              type: "link",
+              url: "https://www.kompasiana.com/farellelghifariputratama4685/63e91043166b427a0b1aa222/salah-satu-program-kerja-mahasiswa-kkn-tim-1-undip-berhasil-menciptakan-insectarium-maggot-pertama-dan-satu-satunya-di-desa-nngancar",
+            },
+            {
+              id: "doc-vol-1-2",
+              title: "Sering Bakar Sampah Sembarangan, Warga Desa Ngancar Butuh K3",
+              source: "kompasiana.com",
+              publishedAt: "Feb 2023",
+              excerpt: "KKN Tim 1 Diponegoro University workshop on occupational safety (K3) and fire hazard anticipation for Ngancar Village residents.",
+              thumbnail: "/images/evidence/kkn/kkn-k3-1.jpg",
+              type: "link",
+              url: "https://www.kompasiana.com/farellelghifariputratama4685/63ea1d40166b4246d81e8932/sering-bakar-sampah-sembarangan-warga-desa-ngancar-butuh-k3",
+            },
+          ],
         },
         // {
         //   id: "vol-2",
@@ -244,7 +288,47 @@ export const portfolioData: IPortfolioData = {
             // "Selected as student mentor for incoming cohort",
           ],
           tags: ["Electrical System Design", "BLDC Motor Analysis","Circuit Engineering"],
-          images: ["/images/achievement/ach-1/award.jpg"],
+          images: [
+            "/images/evidence/monaco/monaco-1.jpg",
+            "/images/evidence/monaco/monaco-2.jpg",
+            "/images/evidence/monaco/monaco-3.jpg",
+          ],
+          imageTitles: [
+            "RMT Diponegoro University winning Special Prize: Upcycling for the Ocean at Monaco Energy Boat Challenge 2023",
+            "Team Indonesia presenting on stage at Yacht Club de Monaco",
+            "Receiving the Special Prize 2023 award plaque in Monaco",
+          ],
+          supportingDocuments: [
+            {
+              id: "doc-ach-1-1",
+              title: "Mahasiswa Teknik Perkapalan UNDIP Kembali Raih Juara di Kompetisi Internasional!",
+              source: "perkapalan.undip.ac.id",
+              publishedAt: "Jul 2023 · ID",
+              excerpt: "Official UNDIP coverage highlighting the RMT Solar Boat Team winning Special Prize: Upcycling for the Ocean in Monaco.",
+              thumbnail: "/images/evidence/monaco/monaco-1.jpg",
+              type: "link",
+              url: "https://perkapalan.undip.ac.id/mahasiswa-teknik-perkapalan-undip-kembali-raih-juara-di-kompetisi-internasional/",
+            },
+            {
+              id: "doc-ach-1-2",
+              title: "UNDIP Naval Architecture Student Wins Again in International Competitions!",
+              source: "perkapalan.undip.ac.id",
+              publishedAt: "Jul 2023 · EN",
+              excerpt: "English edition detailing the solar-powered vessel Diponegoro 1.0 built with upcycled marine components by the RMT team.",
+              thumbnail: "/images/evidence/monaco/monaco-2.jpg",
+              type: "link",
+              url: "https://perkapalan.undip.ac.id/en/undip-naval-architecture-student-wins-again-in-international-competitions/",
+            },
+            {
+              id: "doc-ach-1-3",
+              title: "UNDIP Naval Architecture — Official Student Achievements Registry",
+              source: "perkapalan.undip.ac.id",
+              publishedAt: "Official Registry",
+              excerpt: "Department table recording international & national honors, including Monaco Energy Boat Challenge and COMET 3.0.",
+              type: "link",
+              url: "https://perkapalan.undip.ac.id/prestasi-mahasiswa/",
+            },
+          ],
         },
         {
           id: "ach-2",
@@ -277,6 +361,17 @@ export const portfolioData: IPortfolioData = {
           ],
           tags: ["Project", "Innovation", "Circuit Engineering", "Electrical System Design"],
           images: ["/images/achievement/ach-2/award.jpg"],
+          supportingDocuments: [
+            {
+              id: "doc-ach-3-1",
+              title: "UNDIP Naval Architecture — Official Student Achievements Registry (COMET 3.0)",
+              source: "perkapalan.undip.ac.id",
+              publishedAt: "Official Registry · 2022",
+              excerpt: "Listed under Row 19 as National Finalist at COMET 3.0 hosted by Politeknik Pelayaran Surabaya.",
+              type: "link",
+              url: "https://perkapalan.undip.ac.id/prestasi-mahasiswa/",
+            },
+          ],
         },
         {
           id: "ach-4",
@@ -416,6 +511,18 @@ export const portfolioData: IPortfolioData = {
           ],
           tags: ["Drone Technology", "Early Warning System", "Disaster Response", "Innovation Project", "International Competition"],
           images: ["/images/achievement/ach-3/award.jpg"],
+          externalLink: "https://id.wikipedia.org/wiki/SMA_Negeri_1_Semarang#Prestasi",
+          supportingDocuments: [
+            {
+              id: "doc-ach-5-1",
+              title: "SMA Negeri 1 Semarang — Prestasi (Wikipedia)",
+              source: "id.wikipedia.org",
+              publishedAt: "Feb 2017",
+              excerpt: "Records Farhan Syafiq Fadhillah & Farell Elghifari Putratama earning Honourable Mention at ISPO 2017 (advancing to International stage).",
+              type: "link",
+              url: "https://id.wikipedia.org/wiki/SMA_Negeri_1_Semarang#Prestasi",
+            },
+          ],
         },
         // {
         //   id: "ach-4",
@@ -460,7 +567,17 @@ export const portfolioData: IPortfolioData = {
         "Cash & Trade Operations",
       ],
       images: [],
-      supportingDocuments: [],
+      supportingDocuments: [
+        {
+          id: "doc-exp-mandiri-1",
+          title: "ODP Mandiri 345 Cohort — @odpmandiri.345",
+          source: "instagram.com",
+          publishedAt: "Cohort 345",
+          excerpt: "Official cohort Instagram documenting Bank Mandiri Officer Development Program (ODP) Batch 345 milestones and community.",
+          type: "link",
+          url: "https://www.instagram.com/odpmandiri.345/",
+        },
+      ],
       careerProgression: [
         {
           role: "Officer — Bullion Bank Operations (Signed Officer)",
@@ -706,8 +823,14 @@ export const portfolioData: IPortfolioData = {
         "Circuit Engineering",
       ],
       images: [
-        // "/images/organization/org-5/img1.jpg",
-        // "/images/organization/org-5/img2.jpg",
+        "/images/evidence/monaco/monaco-1.jpg",
+        "/images/evidence/monaco/monaco-2.jpg",
+        "/images/evidence/monaco/monaco-3.jpg",
+      ],
+      imageTitles: [
+        "RMT Diponegoro University winning Special Prize: Upcycling for the Ocean at Monaco Energy Boat Challenge 2023",
+        "Team Indonesia presenting on stage at Yacht Club de Monaco",
+        "Receiving the Special Prize 2023 award plaque in Monaco",
       ],
       supportingDocuments: [
         {
@@ -757,6 +880,35 @@ export const portfolioData: IPortfolioData = {
           title: "Competition Certificate",
           type: "pdf",
           url: "/documents/competition/sertifikat-monaco-energy-boat-challenge.pdf",
+        },
+        {
+          id: "doc-org-5-9",
+          title: "Mahasiswa Teknik Perkapalan UNDIP Kembali Raih Juara di Kompetisi Internasional!",
+          source: "perkapalan.undip.ac.id",
+          publishedAt: "Jul 2023 · ID",
+          excerpt: "Official UNDIP coverage highlighting the RMT Solar Boat Team winning Special Prize: Upcycling for the Ocean in Monaco.",
+          thumbnail: "/images/evidence/monaco/monaco-1.jpg",
+          type: "link",
+          url: "https://perkapalan.undip.ac.id/mahasiswa-teknik-perkapalan-undip-kembali-raih-juara-di-kompetisi-internasional/",
+        },
+        {
+          id: "doc-org-5-10",
+          title: "UNDIP Naval Architecture Student Wins Again in International Competitions!",
+          source: "perkapalan.undip.ac.id",
+          publishedAt: "Jul 2023 · EN",
+          excerpt: "English edition detailing the solar-powered vessel Diponegoro 1.0 built with upcycled marine components by the RMT team.",
+          thumbnail: "/images/evidence/monaco/monaco-2.jpg",
+          type: "link",
+          url: "https://perkapalan.undip.ac.id/en/undip-naval-architecture-student-wins-again-in-international-competitions/",
+        },
+        {
+          id: "doc-org-5-11",
+          title: "UNDIP Naval Architecture — Official Student Achievements Registry",
+          source: "perkapalan.undip.ac.id",
+          publishedAt: "Official Registry",
+          excerpt: "Department table recording international & national honors, including Monaco Energy Boat Challenge and COMET 3.0.",
+          type: "link",
+          url: "https://perkapalan.undip.ac.id/prestasi-mahasiswa/",
         },
       ],
     },
@@ -1485,7 +1637,7 @@ export const portfolioData: IPortfolioData = {
       endDate: "Februari 2023",
       cause: "KKN Program",
       description:
-        "Led community development initiatives in Giriwoyo Village, Wonogiri, focusing on environmental sustainability, safety awareness, and agricultural innovation.",
+        "Led community development initiatives in Ngancar Village, Giriwoyo, Wonogiri, focusing on environmental sustainability, safety awareness, and agricultural innovation.",
       impact: [
         "Organized occupational safety (K3) and fire prevention workshops",
         "Developed insectarium and biopond systems for Black Soldier Fly cultivation",
@@ -1494,10 +1646,45 @@ export const portfolioData: IPortfolioData = {
       ],
       tags: [
         "Environmental Sustainability",
-        "Environmental Sustainabilityt",
+        "Occupational Safety",
         "Program Coordination",
       ],
-      images: ["/images/volunteering/vol-1/img1.jpg"],
+      images: [
+        "/images/evidence/kkn/kkn-k3-1.jpg",
+        "/images/evidence/kkn/kkn-k3-2.jpg",
+        "/images/evidence/kkn/kkn-maggot-3.jpg",
+        "/images/evidence/kkn/kkn-maggot-2.jpg",
+        "/images/evidence/kkn/kkn-maggot-1.jpg",
+      ],
+      imageTitles: [
+        "Leading the Occupational Safety (K3) & Fire Prevention workshop in Ngancar Village, Giriwoyo",
+        "Presenting household fire-prevention practices to Ngancar village residents (Jan 2023)",
+        "Handing over technical engineering drawings of the insectarium to the Ngancar Village Head",
+        "Completed Black Soldier Fly (BSF) maggot insectarium installed in Ngancar Village",
+        "3D CAD design concept of the BSF insectarium and biopond rack",
+      ],
+      supportingDocuments: [
+        {
+          id: "doc-vol-1-1",
+          title: "Mahasiswa KKN UNDIP Berhasil Ciptakan Insectarium Maggot Pertama di Desa Ngancar",
+          source: "kompasiana.com",
+          publishedAt: "Feb 2023",
+          excerpt: "Designing and building the first Black Soldier Fly (BSF) maggot insectarium and biopond system in Ngancar Village for sustainable livestock feed.",
+          thumbnail: "/images/evidence/kkn/kkn-maggot-2.jpg",
+          type: "link",
+          url: "https://www.kompasiana.com/farellelghifariputratama4685/63e91043166b427a0b1aa222/salah-satu-program-kerja-mahasiswa-kkn-tim-1-undip-berhasil-menciptakan-insectarium-maggot-pertama-dan-satu-satunya-di-desa-nngancar",
+        },
+        {
+          id: "doc-vol-1-2",
+          title: "Sering Bakar Sampah Sembarangan, Warga Desa Ngancar Butuh K3",
+          source: "kompasiana.com",
+          publishedAt: "Feb 2023",
+          excerpt: "KKN Tim 1 Diponegoro University workshop on occupational safety (K3) and fire hazard anticipation for Ngancar Village residents.",
+          thumbnail: "/images/evidence/kkn/kkn-k3-1.jpg",
+          type: "link",
+          url: "https://www.kompasiana.com/farellelghifariputratama4685/63ea1d40166b4246d81e8932/sering-bakar-sampah-sembarangan-warga-desa-ngancar-butuh-k3",
+        },
+      ],
     },
     // {
     //   id: "vol-2",

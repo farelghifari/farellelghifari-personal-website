@@ -31,11 +31,11 @@ const allProjects: ProjectCardProps[] = [
     id: 'engineering-1',
     category: 'engineering',
     title: 'Undergraduate Thesis — Naval Architecture',
-    role: 'Main Researcher, Diponegoro University',
-    status: 'Published',
+    role: 'Co-Author & Researcher, Diponegoro University',
+    status: 'Published · Sinta 2',
     summary:
-      'In-depth engineering analysis on marine vessel systems, focusing on systematic evaluation of structural and operational parameters. Published in an accredited academic journal.',
-    tags: ['Naval Architecture', 'Marine Engineering', 'Research', 'Publication'],
+      'Peer-reviewed study on K-61 amphibious vehicle waterjet propulsion (KAPA), published in IJMEIR Vol. 10 No. 1 (2025), accredited Sinta 2 and indexed in Garuda.',
+    tags: ['Naval Architecture', 'IJMEIR', 'Sinta 2', 'Publication'],
   },
   {
     id: 'engineering-2',

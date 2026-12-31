@@ -125,7 +125,7 @@ export function Navbar() {
   }
 
   const glassPill =
-    'bg-white/78 dark:bg-[#0F0F10]/72 backdrop-blur-md shadow-[0_8px_28px_-12px_rgba(0,0,0,0.22)] dark:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.72)] ring-1 ring-black/7 dark:ring-white/10'
+    'bg-white/90 dark:bg-[#0F0F10]/86 backdrop-blur-sm shadow-[0_8px_24px_-12px_rgba(0,0,0,0.2)] dark:shadow-[0_10px_26px_-12px_rgba(0,0,0,0.72)] ring-1 ring-black/7 dark:ring-white/10'
 
   return (
     <>
@@ -142,10 +142,10 @@ export function Navbar() {
           <div
             ref={brandDesktopRef}
             className={cn(
-              'pointer-events-auto inline-flex h-[52px] items-center rounded-full text-[#0F0F10] dark:text-[#F3F1EC] backdrop-blur-md shadow-[0_8px_28px_-12px_rgba(0,0,0,0.22)] dark:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.72)] ring-1 transition-all duration-300 ease-[cubic-bezier(0.34,1.28,0.64,1)] hover:-translate-y-px',
+              'pointer-events-auto inline-flex h-[52px] items-center rounded-full text-[#0F0F10] dark:text-[#F3F1EC] backdrop-blur-sm shadow-[0_8px_24px_-12px_rgba(0,0,0,0.2)] dark:shadow-[0_10px_26px_-12px_rgba(0,0,0,0.72)] ring-1 transition-all duration-300 ease-[cubic-bezier(0.34,1.28,0.64,1)] hover:-translate-y-px',
               brandExpanded
-                ? 'bg-white/90 dark:bg-[#0F0F10]/88 pl-1.5 pr-5 ring-[#2236F0]/45 dark:ring-[#C9CEFF]/40'
-                : 'bg-white/78 dark:bg-[#0F0F10]/72 px-1.5 ring-black/7 dark:ring-white/10 hover:ring-[#2236F0]/40 dark:hover:ring-[#C9CEFF]/35'
+                ? 'bg-white/95 dark:bg-[#0F0F10]/92 pl-1.5 pr-5 ring-[#2236F0]/45 dark:ring-[#C9CEFF]/40'
+                : 'bg-white/90 dark:bg-[#0F0F10]/86 px-1.5 ring-black/7 dark:ring-white/10 hover:ring-[#2236F0]/40 dark:hover:ring-[#C9CEFF]/35'
             )}
           >
             <button
@@ -224,10 +224,10 @@ export function Navbar() {
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
               className={cn(
-                'flex h-[52px] w-[52px] items-center justify-center rounded-full backdrop-blur-md shadow-[0_8px_28px_-12px_rgba(0,0,0,0.22)] dark:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.72)] ring-1 hover:-translate-y-px active:scale-[0.94] transition-all duration-200 cursor-pointer',
+                'flex h-[52px] w-[52px] items-center justify-center rounded-full backdrop-blur-sm shadow-[0_8px_24px_-12px_rgba(0,0,0,0.2)] dark:shadow-[0_10px_26px_-12px_rgba(0,0,0,0.72)] ring-1 hover:-translate-y-px active:scale-[0.94] transition-all duration-200 cursor-pointer',
                 menuOpen
                   ? 'bg-[#2236F0] text-[#F3F1EC] ring-[#2236F0] dark:bg-[#C9CEFF] dark:text-[#0F0F10] dark:ring-[#C9CEFF]'
-                  : 'bg-white/78 text-[#2236F0] ring-black/7 hover:bg-[#E8EBFF] dark:bg-[#0F0F10]/72 dark:text-[#C9CEFF] dark:ring-white/10 dark:hover:bg-[#1E1E22]'
+                  : 'bg-white/90 text-[#2236F0] ring-black/7 hover:bg-[#E8EBFF] dark:bg-[#0F0F10]/86 dark:text-[#C9CEFF] dark:ring-white/10 dark:hover:bg-[#1E1E22]'
               )}
               aria-label="Open menu"
               aria-expanded={menuOpen}

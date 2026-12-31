@@ -13,6 +13,7 @@ export interface ProjectDetail {
   description?: string
   tags: string[]
   images?: string[]
+  imageTitles?: string[]
   externalUrl?: string
   externalUrlLabel?: string
   supportingDocuments?: SupportingDocument[]
@@ -52,37 +53,57 @@ The business focuses on sustainable sourcing, ethical trading practices, and com
     category: 'engineering',
     title: 'Undergraduate Thesis — Naval Architecture',
     entityName: 'Diponegoro University',
-    groupLabel: 'Published Research',
-    role: 'Researcher, Diponegoro University',
-    status: 'Published',
+    groupLabel: 'Published Research · Sinta 2',
+    role: 'Co-Author & Researcher, Diponegoro University',
+    status: 'Published · Sinta 2',
     logo: '/logo/diponegoro-university.png',
     summary:
-      'In-depth engineering analysis on marine vessel systems, focusing on systematic evaluation of structural and operational parameters. Published in an accredited academic journal.',
-    description: `This undergraduate thesis represents a comprehensive engineering analysis of marine vessel systems. The research focused on:
+      'Peer-reviewed study titled "Study and Analysis of the Performance of the Propulsion System of the K-61 Type Amphibious Vehicle for Artillery Transport (KAPA)", published in the International Journal of Marine Engineering Innovation and Research (IJMEIR), Vol. 10, No. 1 (2025), pp. 1–11 (accredited Sinta 2).',
+    description: `Published in the International Journal of Marine Engineering Innovation and Research (IJMEIR), published by ITS and accredited Sinta 2 under Indonesia's Science and Technology Index. Co-authored with Good Rindo, Ahmad Fauzan Zakki, Berlian Arswendo Adietya, and Sapto Wiratno Satoto.
 
-• Structural Analysis - Evaluating the structural integrity and design parameters of marine vessels
-• Operational Parameters - Analyzing vessel performance under various operational conditions
-• Systematic Evaluation - Using rigorous engineering methodologies to assess vessel systems
-• Data Collection & Analysis - Gathering and analyzing technical data from maritime operations
-• Academic Publication - Publishing findings in an accredited academic journal
-
-The thesis was published in an accredited academic journal, contributing to the field of naval architecture and marine engineering. The research bridged theoretical study with practical application in marine vessel design and operations.`,
+• Propulsion System Evaluation - Analyzed waterjet propulsion performance on the K-61 amphibious artillery transport vehicle (KAPA)
+• Hydraulic Thrust Analysis - Evaluated intake flow, internal pump acceleration, and discharge thrust efficiency
+• Operational Performance Modeling - Assessed vehicle maneuvering and operational parameters across waterborne conditions
+• Systematic Engineering Review - Applied rigorous naval architecture methodology and technical data analysis
+• Accredited Publication - Indexed in Garuda Kemdiktisaintek with DOI 10.12962/j25481479.v10i1.4732 (Sinta 2)`,
     tags: [
       'Naval Architecture',
       'Marine Engineering',
-      'Research',
+      'IJMEIR',
+      'Sinta 2',
       'Academic Publication',
     ],
     supportingDocuments: [
       {
         id: 'doc-eng-1-1',
-        title: 'Published Paper',
+        title: 'Study and Analysis of the Performance of the Propulsion System of the K-61 Type Amphibious Vehicle for Artillery Transport (KAPA)',
+        source: 'journal.its.ac.id · DOI',
+        publishedAt: '2025 · Sinta 2',
+        excerpt: 'Published in International Journal of Marine Engineering Innovation and Research (IJMEIR), Vol. 10 No. 1, pp. 1–11 (ITS, Sinta 2).',
         type: 'link',
         url: 'https://doi.org/10.12962/j25481479.v10i1.4732',
       },
+      {
+        id: 'doc-eng-1-2',
+        title: 'Garuda Kemdiktisaintek — Indexed Publication Record',
+        source: 'garuda.kemdiktisaintek.go.id',
+        publishedAt: 'Indexed · Sinta 2',
+        excerpt: 'Official national indexing listing all five authors from Diponegoro University and the IJMEIR Vol. 10 No. 1 article record.',
+        type: 'link',
+        url: 'https://garuda.kemdiktisaintek.go.id/documents/detail/5994271',
+      },
+      {
+        id: 'doc-eng-1-3',
+        title: 'ResearchGate — Farell Elghifari Putratama',
+        source: 'researchgate.net',
+        publishedAt: 'Academic Profile',
+        excerpt: 'Research profile showcasing published naval architecture and marine propulsion engineering work.',
+        type: 'link',
+        url: 'https://www.researchgate.net/profile/Farell-Putratama-2',
+      },
     ],
     externalUrl: 'https://doi.org/10.12962/j25481479.v10i1.4732',
-    externalUrlLabel: 'View Published Paper',
+    externalUrlLabel: 'View Published Paper (DOI)',
   },
   {
     id: 'engineering-2',
@@ -111,12 +132,51 @@ The project successfully bridged the gap between theoretical study and applied e
       'Electrical Systems',
       'Engineering Analysis',
     ],
+    images: [
+      '/images/evidence/monaco/monaco-1.jpg',
+      '/images/evidence/monaco/monaco-2.jpg',
+      '/images/evidence/monaco/monaco-3.jpg',
+    ],
+    imageTitles: [
+      'RMT Diponegoro University winning Special Prize: Upcycling for the Ocean at Monaco Energy Boat Challenge 2023',
+      'Team Indonesia presenting on stage at Yacht Club de Monaco',
+      'Receiving the Special Prize 2023 award plaque in Monaco',
+    ],
     supportingDocuments: [
       {
         id: 'doc-eng-2-1',
         title: 'Competition Certificate',
         type: 'pdf',
         url: '/documents/competition/sertifikat-monaco-energy-boat-challenge.pdf',
+      },
+      {
+        id: 'doc-eng-2-2',
+        title: 'Mahasiswa Teknik Perkapalan UNDIP Kembali Raih Juara di Kompetisi Internasional!',
+        source: 'perkapalan.undip.ac.id',
+        publishedAt: 'Jul 2023 · ID',
+        excerpt: 'Official coverage of RMT Diponegoro University winning the Special Prize: Upcycling for the Ocean at Monaco Energy Boat Challenge 2023.',
+        thumbnail: '/images/evidence/monaco/monaco-1.jpg',
+        type: 'link',
+        url: 'https://perkapalan.undip.ac.id/mahasiswa-teknik-perkapalan-undip-kembali-raih-juara-di-kompetisi-internasional/',
+      },
+      {
+        id: 'doc-eng-2-3',
+        title: 'UNDIP Naval Architecture Student Wins Again in International Competitions!',
+        source: 'perkapalan.undip.ac.id',
+        publishedAt: 'Jul 2023 · EN',
+        excerpt: 'English edition detailing the solar-powered vessel Diponegoro 1.0 built with upcycled marine components by the RMT team.',
+        thumbnail: '/images/evidence/monaco/monaco-2.jpg',
+        type: 'link',
+        url: 'https://perkapalan.undip.ac.id/en/undip-naval-architecture-student-wins-again-in-international-competitions/',
+      },
+      {
+        id: 'doc-eng-2-4',
+        title: 'UNDIP Naval Architecture — Official Student Achievements Registry',
+        source: 'perkapalan.undip.ac.id',
+        publishedAt: 'Official Registry',
+        excerpt: 'Department registry recording international and national honors including Monaco Energy Boat Challenge and COMET 3.0.',
+        type: 'link',
+        url: 'https://perkapalan.undip.ac.id/prestasi-mahasiswa/',
       },
     ],
   },

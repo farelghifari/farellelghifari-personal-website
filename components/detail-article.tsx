@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import { SupportingDocuments } from '@/components/supporting-documents'
 import { NestedAccordionSection } from '@/components/nested-accordion-section'
+import { PhotoCarousel } from '@/components/photo-carousel'
 import { useContactModal } from '@/components/contact-modal'
 import {
   getEntityProfile,
@@ -293,7 +294,14 @@ export function DetailArticle({
         )}
 
         {/* EDITORIAL ARTICLE HERO CARD */}
-        <header className="relative overflow-hidden rounded-[26px] sm:rounded-[30px] bg-white dark:bg-[#18181B] p-6 sm:p-9 lg:p-10 shadow-sm ring-1 ring-black/5 dark:ring-white/6">
+        <header
+          className={cn(
+            'relative overflow-hidden rounded-[26px] sm:rounded-[30px] p-6 sm:p-9 lg:p-10 shadow-sm ring-1 ring-black/5 dark:ring-white/8',
+            embedded
+              ? 'bg-white dark:bg-[#18181B]'
+              : 'bg-white/78 dark:bg-[#18181B]/68'
+          )}
+        >
           {/* Subtle top editorial accent line */}
           <span
             aria-hidden="true"
@@ -395,7 +403,14 @@ export function DetailArticle({
           {/* LEFT COLUMN — FARELL'S STORY (SPOTLIGHT) */}
           <div className="lg:col-span-8 space-y-6">
             {/* Editorial Overview Lead */}
-            <section className="rounded-[24px] sm:rounded-[28px] bg-white dark:bg-[#18181B] p-6 sm:p-8 space-y-4 shadow-sm ring-1 ring-black/5 dark:ring-white/6">
+            <section
+              className={cn(
+                'rounded-[24px] sm:rounded-[28px] p-6 sm:p-8 space-y-4 shadow-sm ring-1 ring-black/5 dark:ring-white/8',
+                embedded
+                  ? 'bg-white dark:bg-[#18181B]'
+                  : 'bg-white/80 dark:bg-[#18181B]/72'
+              )}
+            >
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#2236F0] dark:text-[#C9CEFF]">
                   {overviewLabel}
@@ -404,7 +419,7 @@ export function DetailArticle({
                   01 / SUMMARY
                 </span>
               </div>
-              <div className="border-l-[3px] border-[#2236F0] dark:border-[#C9CEFF] bg-[#F6F7FF] dark:bg-[#2236F0]/8 rounded-r-[18px] p-5 sm:p-6">
+              <div className="border-l-[3px] border-[#2236F0] dark:border-[#C9CEFF] bg-[#F6F7FF]/75 dark:bg-[#2236F0]/10 rounded-r-[18px] p-5 sm:p-6">
                 <p className="text-[15px] sm:text-[16.5px] leading-[1.72] text-foreground/90 whitespace-pre-wrap">
                   {overview}
                 </p>
@@ -425,7 +440,14 @@ export function DetailArticle({
 
             {/* Career Progression Timeline (for multi-stage tenures like Bank Mandiri ODP -> Bullion Officer) */}
             {careerProgression.length > 0 && (
-              <section className="rounded-[24px] sm:rounded-[28px] bg-white dark:bg-[#18181B] p-6 sm:p-8 space-y-5 shadow-sm ring-1 ring-black/5 dark:ring-white/6">
+              <section
+                className={cn(
+                  'rounded-[24px] sm:rounded-[28px] p-6 sm:p-8 space-y-5 shadow-sm ring-1 ring-black/5 dark:ring-white/8',
+                  embedded
+                    ? 'bg-white dark:bg-[#18181B]'
+                    : 'bg-white/80 dark:bg-[#18181B]/72'
+                )}
+              >
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#2236F0] dark:text-[#C9CEFF]">
                     Career Progression
@@ -510,7 +532,12 @@ export function DetailArticle({
 
             {/* Numbered Highlights / Achievements / Responsibilities */}
             {highlights.length > 0 && careerProgression.length === 0 && (
-              <section className="rounded-[24px] sm:rounded-[28px] bg-white dark:bg-[#18181B] p-6 sm:p-8 space-y-5 shadow-sm ring-1 ring-black/5 dark:ring-white/6">
+              <section
+                className={cn(
+                  'rounded-[24px] sm:rounded-[28px] p-6 sm:p-8 space-y-5 shadow-sm ring-1 ring-black/5 dark:ring-white/8',
+                  embedded ? 'bg-white dark:bg-[#18181B]' : 'bg-white/80 dark:bg-[#18181B]/72'
+                )}
+              >
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#2236F0] dark:text-[#C9CEFF]">
                     {highlightSectionTitle}
@@ -556,7 +583,12 @@ export function DetailArticle({
 
             {/* Skills Gained */}
             {skills.length > 0 && (
-              <section className="rounded-[24px] sm:rounded-[28px] bg-white dark:bg-[#18181B] p-6 sm:p-7 space-y-4 shadow-sm ring-1 ring-black/5 dark:ring-white/6">
+              <section
+                className={cn(
+                  'rounded-[24px] sm:rounded-[28px] p-6 sm:p-7 space-y-4 shadow-sm ring-1 ring-black/5 dark:ring-white/8',
+                  embedded ? 'bg-white dark:bg-[#18181B]' : 'bg-white/80 dark:bg-[#18181B]/72'
+                )}
+              >
                 <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[#2236F0] dark:text-[#C9CEFF]">
                   <Sparkles size={13} />
                   <span>Key Competencies</span>
@@ -591,58 +623,40 @@ export function DetailArticle({
               />
             )}
 
-            {/* Interactive Gallery with Lightbox */}
+            {/* Interactive Documentation Photo Carousel with Lightbox */}
             {validImages.length > 0 && (
-              <section className="rounded-[24px] sm:rounded-[28px] bg-white dark:bg-[#18181B] p-6 sm:p-8 space-y-4 shadow-sm ring-1 ring-black/5 dark:ring-white/6">
+              <section
+                className={cn(
+                  'rounded-[24px] sm:rounded-[28px] p-5 sm:p-7 space-y-4 shadow-sm ring-1 ring-black/5 dark:ring-white/8',
+                  embedded ? 'bg-white dark:bg-[#18181B]' : 'bg-white/80 dark:bg-[#18181B]/72'
+                )}
+              >
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#2236F0] dark:text-[#C9CEFF]">
-                    Gallery & Visual Proof
+                    Documentation Gallery
                   </h2>
                   <span className="font-mono text-[10px] uppercase tracking-[0.05em] text-[#5E5B55]/70 dark:text-[#A9A7A1]/60">
-                    Click to zoom
+                    {validImages.length} {validImages.length === 1 ? 'photo' : 'photos'} · Click to zoom
                   </span>
                 </div>
-                <div
-                  className={cn(
-                    'grid gap-3.5',
-                    validImages.length === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'
-                  )}
-                >
-                  {validImages.map((img, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => setLightboxIdx(i)}
-                      className="group relative overflow-hidden rounded-[18px] bg-[#F3F1EC] dark:bg-[#0F0F10] ring-1 ring-black/6 dark:ring-white/8 text-left cursor-pointer"
-                    >
-                      <div className="relative aspect-[4/3] w-full overflow-hidden">
-                        <Image
-                          src={img}
-                          alt={imageTitles[i] || `${title} — image ${i + 1}`}
-                          fill
-                          sizes="(max-width: 768px) 92vw, 420px"
-                          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                        />
-                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors flex items-center justify-center">
-                          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0F0F10]/80 text-[#F3F1EC] opacity-0 group-hover:opacity-100 transition-opacity">
-                            <Maximize2 size={15} />
-                          </span>
-                        </div>
-                      </div>
-                      {imageTitles[i] && (
-                        <p className="px-3.5 py-2.5 text-[12px] font-medium text-[#5E5B55] dark:text-[#A9A7A1] line-clamp-2">
-                          {imageTitles[i]}
-                        </p>
-                      )}
-                    </button>
-                  ))}
-                </div>
+                <PhotoCarousel
+                  photos={validImages.map((src, i) => ({
+                    src,
+                    caption: imageTitles[i],
+                  }))}
+                  title={title}
+                />
               </section>
             )}
 
             {/* Supporting Documents PDF / YouTube viewer */}
             {supportingDocuments.length > 0 && (
-              <section className="rounded-[24px] sm:rounded-[28px] bg-white dark:bg-[#18181B] p-5 sm:p-6 shadow-sm ring-1 ring-black/5 dark:ring-white/6">
+              <section
+                className={cn(
+                  'rounded-[24px] sm:rounded-[28px] p-5 sm:p-6 shadow-sm ring-1 ring-black/5 dark:ring-white/8',
+                  embedded ? 'bg-white dark:bg-[#18181B]' : 'bg-white/80 dark:bg-[#18181B]/72'
+                )}
+              >
                 <SupportingDocuments
                   documents={supportingDocuments}
                   title={supportingDocumentsTitle || 'Supporting Documents'}
@@ -655,7 +669,12 @@ export function DetailArticle({
           <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
             {/* At a Glance Card */}
             {infoRows.length > 0 && (
-              <section className="rounded-[24px] bg-white dark:bg-[#18181B] p-5 sm:p-6 space-y-4 shadow-sm ring-1 ring-black/5 dark:ring-white/6">
+              <section
+                className={cn(
+                  'rounded-[24px] p-5 sm:p-6 space-y-4 shadow-sm ring-1 ring-black/5 dark:ring-white/8',
+                  embedded ? 'bg-white dark:bg-[#18181B]' : 'bg-white/80 dark:bg-[#18181B]/72'
+                )}
+              >
                 <h3 className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#5E5B55] dark:text-[#A9A7A1]">
                   <Award size={13} className="text-[#2236F0] dark:text-[#C9CEFF]" />
                   <span>At a Glance</span>
@@ -776,7 +795,7 @@ export function DetailArticle({
                       }
                     : undefined
                 }
-                className="group flex items-center gap-3.5 rounded-[22px] bg-white dark:bg-[#18181B] hover:bg-[#FAF9F6] dark:hover:bg-[#1E1E22] p-4 sm:p-5 shadow-sm ring-1 ring-black/5 dark:ring-white/6 transition-all"
+                className="group flex items-center gap-3.5 rounded-[22px] bg-white/80 dark:bg-[#18181B]/72 hover:bg-[#FAF9F6] dark:hover:bg-[#1E1E22] p-4 sm:p-5 shadow-sm ring-1 ring-black/5 dark:ring-white/8 transition-all"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F3F1EC] dark:bg-[#0F0F10] text-[#5E5B55] dark:text-[#A9A7A1] group-hover:bg-[#2236F0] group-hover:text-white dark:group-hover:bg-[#C9CEFF] dark:group-hover:text-[#0F0F10] transition-colors">
                   <ArrowLeft size={15} />
@@ -810,7 +829,7 @@ export function DetailArticle({
                       }
                     : undefined
                 }
-                className="group flex items-center justify-between gap-3.5 rounded-[22px] bg-white dark:bg-[#18181B] hover:bg-[#FAF9F6] dark:hover:bg-[#1E1E22] p-4 sm:p-5 shadow-sm ring-1 ring-black/5 dark:ring-white/6 transition-all text-right"
+                className="group flex items-center justify-between gap-3.5 rounded-[22px] bg-white/80 dark:bg-[#18181B]/72 hover:bg-[#FAF9F6] dark:hover:bg-[#1E1E22] p-4 sm:p-5 shadow-sm ring-1 ring-black/5 dark:ring-white/8 transition-all text-right"
               >
                 <div className="min-w-0 flex-1">
                   <p className="font-mono text-[10px] uppercase tracking-[0.05em] text-[#5E5B55] dark:text-[#A9A7A1]">
