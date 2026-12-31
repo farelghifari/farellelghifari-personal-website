@@ -4,6 +4,7 @@ import React from 'react'
 import Image from 'next/image'
 import { GlassCard } from './glass-card'
 import { GlassButton } from './glass-button'
+import { ProtectedPhone, SaveVCardButton } from './protected-phone'
 import type { IContactInfo } from '@/data/contact'
 import * as Icons from 'lucide-react'
 
@@ -52,13 +53,8 @@ export function PersonalInfoCard({ contactInfo }: PersonalInfoCardProps) {
         </div>
 
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#5E5B55] dark:text-[#A9A7A1]">Phone</p>
-          <a
-            href={`tel:${contactInfo.phone}`}
-            className="text-[14.5px] font-medium text-foreground hover:text-[#2236F0] dark:hover:text-[#C9CEFF] transition-colors"
-          >
-            {contactInfo.phone}
-          </a>
+          <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#5E5B55] dark:text-[#A9A7A1] mb-0.5">Phone</p>
+          <ProtectedPhone variant="inline" className="text-[14px] font-medium text-foreground" />
         </div>
 
         <div>
@@ -75,7 +71,7 @@ export function PersonalInfoCard({ contactInfo }: PersonalInfoCardProps) {
       <div className="space-y-3 border-t border-[#E5E1D8] dark:border-[#242429] pt-5">
         <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#5E5B55] dark:text-[#A9A7A1]">Connect</p>
         <a
-          href="https://wa.me/6281346864377"
+          href="/api/contact/whatsapp"
           target="_blank"
           rel="noopener noreferrer"
           className="w-full inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#1C8D5B] text-white hover:bg-[#16734A] px-5 text-[13.5px] font-semibold transition-colors"
@@ -83,6 +79,11 @@ export function PersonalInfoCard({ contactInfo }: PersonalInfoCardProps) {
           <Icons.MessageCircle size={16} />
           <span>Chat on WhatsApp</span>
         </a>
+        <SaveVCardButton
+          email={contactInfo.email}
+          location={contactInfo.location}
+          variant="full"
+        />
         <div className="grid grid-cols-2 gap-2.5">
           {contactInfo.socialLinks.map((link) => (
             <GlassButton

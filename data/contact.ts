@@ -20,10 +20,10 @@ export interface IContactInfo {
 // Update with your actual contact information
 export const contactInfo: IContactInfo = {
   email: "farellelghifari@gmail.com",
-  phone: "+62 813 4686 4377",
+  phone: "+62 813 •••• ••77",
   location: "Jakarta - Indonesia",
   timezone: "WIB (UTC+7)",
-  bio: "Currently open to career opportunities and collaborations. Let's connect and build something meaningful together.",
+  bio: "Currently focused on my professional role while staying open to meaningful conversations, collaborations, and future opportunities. Always glad to connect.",
   profileImage: "/images/profile-picture.png",
   socialLinks: [
     {

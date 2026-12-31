@@ -21,12 +21,12 @@ import {
   Linkedin,
   Mail,
   MapPin,
-  Phone,
   Share2,
   Trophy,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { contactInfo } from '@/data/contact'
+import { ProtectedPhone, SaveVCardButton } from '@/components/protected-phone'
 import { portfolioData } from '@/data/portfolio'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { Reveal, SpotlightCard } from '@/components/interactive-primitives'
@@ -186,14 +186,13 @@ export default function LinksPage() {
                 {copiedKey === 'email' ? <Check size={13} /> : <Copy size={13} />}
                 <span>{copiedKey === 'email' ? 'Copied' : 'Copy email'}</span>
               </button>
-              <button
-                type="button"
-                onClick={() => copyValue('phone', contactInfo.phone, 'Phone')}
-                className="inline-flex min-h-[38px] sm:min-h-[44px] items-center gap-1.5 rounded-full bg-[#F3F1EC] text-[#0F0F10] hover:bg-[#E7E3DA] dark:bg-[#0F0F10] dark:text-[#F3F1EC] dark:hover:bg-[#242429] px-3.5 sm:px-5 text-[12px] sm:text-[13.5px] font-medium transition-colors cursor-pointer"
-              >
-                {copiedKey === 'phone' ? <Check size={13} className="text-[#2236F0] dark:text-[#C9CEFF]" /> : <Phone size={13} />}
-                <span>{contactInfo.phone}</span>
-              </button>
+              <ProtectedPhone variant="pill" />
+              <SaveVCardButton
+                email={contactInfo.email}
+                location={contactInfo.location}
+                variant="footer"
+                className="min-h-[38px] sm:min-h-[44px] text-[12px] sm:text-[13.5px]"
+              />
               <a
                 href="/documents/cv.pdf"
                 download

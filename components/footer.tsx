@@ -10,11 +10,11 @@ import {
   Mail,
   MapPin,
   MessageCircle,
-  Phone,
   Send,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { CvDownloadButton } from '@/components/cv-download-button'
+import { ProtectedPhone, SaveVCardButton } from '@/components/protected-phone'
 import { cn } from '@/lib/utils'
 
 export function Footer() {
@@ -96,13 +96,7 @@ export function Footer() {
                 <Mail size={15} className="text-[#2236F0] dark:text-[#C9CEFF]" />
                 <span>farellelghifari@gmail.com</span>
               </a>
-              <a
-                href="tel:+6281346864377"
-                className="flex w-fit items-center gap-2.5 hover:text-[#0F0F10] dark:hover:text-[#F3F1EC] transition-colors"
-              >
-                <Phone size={15} className="text-[#2236F0] dark:text-[#C9CEFF]" />
-                <span>+62 813 4686 4377</span>
-              </a>
+              <ProtectedPhone variant="inline" />
               <div className="flex w-fit items-center gap-2.5">
                 <MapPin size={15} className="text-[#2236F0] dark:text-[#C9CEFF]" />
                 <span>Jakarta, Indonesia</span>
@@ -111,7 +105,7 @@ export function Footer() {
 
             <div className="flex flex-wrap items-center gap-2.5">
               <a
-                href="https://wa.me/6281346864377"
+                href="/api/contact/whatsapp"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#1C8D5B] text-white hover:bg-[#16734A] px-4 py-2 text-[13px] font-semibold transition-colors"
@@ -119,6 +113,7 @@ export function Footer() {
                 <MessageCircle size={14} />
                 <span>WhatsApp</span>
               </a>
+              <SaveVCardButton variant="footer" />
               <Link
                 href="/links"
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#E7E3DA] text-[#0F0F10] hover:bg-[#DDD8CC] dark:bg-[#18181B] dark:text-[#F3F1EC] dark:hover:bg-[#242429] px-4 py-2 text-[13px] font-medium transition-colors"

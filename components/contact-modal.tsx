@@ -18,12 +18,12 @@ import {
   MapPin,
   Maximize2,
   MessageCircle,
-  Phone,
   Send,
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { contactInfo } from '@/data/contact'
+import { ProtectedPhone, SaveVCardButton } from '@/components/protected-phone'
 import { cn } from '@/lib/utils'
 
 interface ContactModalOptions {
@@ -389,13 +389,10 @@ export function ContactProvider({ children }: { children: React.ReactNode }) {
                         </span>
                       </button>
 
-                      <a
-                        href={`tel:${contactInfo.phone}`}
-                        className="flex items-center gap-2 rounded-[10px] hover:bg-white/70 dark:hover:bg-[#151518] px-2 py-1.5 -mx-2 text-[#5E5B55] dark:text-[#A9A7A1] hover:text-foreground transition-colors"
-                      >
-                        <Phone size={14} className="shrink-0 text-[#2236F0] dark:text-[#C9CEFF]" />
-                        <span>{contactInfo.phone}</span>
-                      </a>
+                      <ProtectedPhone
+                        variant="modal"
+                        className="text-[#5E5B55] dark:text-[#A9A7A1]"
+                      />
 
                       <div className="flex items-center gap-2 px-2 py-1 -mx-2 text-[#5E5B55] dark:text-[#A9A7A1]">
                         <MapPin size={14} className="shrink-0 text-[#2236F0] dark:text-[#C9CEFF]" />
@@ -422,7 +419,7 @@ export function ContactProvider({ children }: { children: React.ReactNode }) {
 
                     <div className="space-y-2 pt-0.5">
                       <a
-                        href="https://wa.me/6281346864377"
+                        href="/api/contact/whatsapp"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="w-full inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full bg-[#1C8D5B] text-white hover:bg-[#16734A] px-3 text-[12.5px] font-semibold transition-colors"
@@ -430,6 +427,12 @@ export function ContactProvider({ children }: { children: React.ReactNode }) {
                         <MessageCircle size={14} />
                         <span>Chat on WhatsApp</span>
                       </a>
+                      <SaveVCardButton
+                        email={contactInfo.email}
+                        location={contactInfo.location}
+                        variant="compact"
+                        className="w-full"
+                      />
                       <div className="grid grid-cols-2 gap-2">
                         <a
                           href="/documents/cv.pdf"
