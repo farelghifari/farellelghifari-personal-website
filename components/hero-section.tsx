@@ -66,7 +66,7 @@ export function HeroSection({
       id="top"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="f-ink relative flex min-h-0 lg:min-h-[100svh] flex-col justify-between px-4 sm:px-8 lg:px-14 pt-20 sm:pt-24 lg:pt-28 pb-12 sm:pb-16 lg:pb-20"
+      className="f-ink relative flex min-h-0 lg:min-h-[100svh] flex-col justify-between px-4 sm:px-8 lg:px-14 pt-20 sm:pt-24 lg:pt-28 pb-9 sm:pb-16 lg:pb-20"
     >
       {/* Clean top status bar */}
       <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-2 font-mono text-[10.5px] sm:text-[12px] tracking-[0.03em] text-[#5E5B55] dark:text-[#A9A7A1] whitespace-nowrap">
@@ -80,11 +80,11 @@ export function HeroSection({
       </div>
 
       {/* Main focal frame */}
-      <div className="mx-auto my-auto w-full max-w-[1440px] py-6 sm:py-10 lg:py-16">
-        {/* MOBILE / TABLET (< lg): full-width 3:4 pas foto portrait + clean spacing below */}
-        <div className="lg:hidden space-y-7">
-          {/* Full-width 3:4 pas foto portrait (aligned flush with content edges) */}
-          <div className="w-full">
+      <div className="mx-auto my-auto w-full max-w-[1440px] py-5 sm:py-10 lg:py-16">
+        {/* MOBILE / TABLET (< lg): proportional 3:4 pas foto portrait + larger crisp typography */}
+        <div className="lg:hidden space-y-5 sm:space-y-7">
+          {/* Proportional 3:4 pas foto portrait */}
+          <div className="mx-auto w-full max-w-[238px] sm:max-w-[300px]">
             <div className="relative">
               <span className="pointer-events-none absolute -top-2 -left-2 h-4 w-4 border-t-2 border-l-2 border-[#2236F0]/45 dark:border-[#C9CEFF]/38 rounded-tl-md" />
               <span className="pointer-events-none absolute -top-2 -right-2 h-4 w-4 border-t-2 border-r-2 border-[#2236F0]/45 dark:border-[#C9CEFF]/38 rounded-tr-md" />
@@ -94,7 +94,7 @@ export function HeroSection({
               <button
                 type="button"
                 onClick={() => setProfileOpen(true)}
-                className="portrait-glass relative block aspect-[3/4] w-full overflow-hidden rounded-[22px] active:scale-[0.99] transition-transform cursor-pointer text-left"
+                className="portrait-glass relative block aspect-[3/4] w-full overflow-hidden rounded-[20px] active:scale-[0.99] transition-transform cursor-pointer text-left"
                 aria-label="Open profile snapshot popup"
               >
                 <Image
@@ -103,10 +103,10 @@ export function HeroSection({
                   fill
                   priority
                   className="z-[1] object-cover object-top drop-shadow-[0_18px_30px_rgba(10,16,32,0.34)]"
-                  sizes="(max-width: 1024px) 100vw, 372px"
+                  sizes="(max-width: 640px) 238px, 300px"
                 />
-                <div className="z-[3] absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 rounded-full bg-[#0F0F10]/88 px-3 py-1 font-mono text-[9.5px] tracking-[0.04em] text-[#F3F1EC] border border-white/10">
-                  <span className="truncate">B.ENG · DIPONEGORO UNIVERSITY</span>
+                <div className="z-[3] absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 rounded-full bg-[#0F0F10]/88 px-2.5 py-1 font-mono text-[8.5px] sm:text-[9.5px] tracking-[0.04em] text-[#F3F1EC] border border-white/10">
+                  <span className="truncate">B.ENG · DIPONEGORO UNIV</span>
                   <span className="shrink-0 text-[#C9CEFF]">FEP</span>
                 </div>
               </button>
@@ -114,12 +114,12 @@ export function HeroSection({
           </div>
 
           <div className="space-y-3 text-left">
-            <h1 className="font-[family-name:var(--font-display)] text-[clamp(28px,7.5vw,44px)] font-semibold leading-[1.05] tracking-[-0.03em] text-[#0F0F10] dark:text-[#F3F1EC]">
+            <h1 className="font-[family-name:var(--font-display)] text-[clamp(33px,8.8vw,48px)] font-semibold leading-[1.04] tracking-[-0.03em] text-[#0F0F10] dark:text-[#F3F1EC]">
               <span className="block">{name}.</span>
-              <span className="block text-[#5E5B55] dark:text-[#A9A7A1] text-[0.76em] mt-1">
+              <span className="block text-[#5E5B55] dark:text-[#A9A7A1] text-[0.82em] mt-1.5">
                 Engineering, business
               </span>
-              <span className="flex items-baseline gap-x-[0.2em] text-[#5E5B55] dark:text-[#A9A7A1] text-[0.76em]">
+              <span className="flex items-baseline gap-x-[0.2em] text-[#5E5B55] dark:text-[#A9A7A1] text-[0.82em]">
                 <span className="shrink-0">&amp;</span>
                 <span className="relative flex-1 min-w-0 h-[1.2em] overflow-hidden align-bottom text-[#2236F0] dark:text-[#C9CEFF]">
                   <span
@@ -136,7 +136,7 @@ export function HeroSection({
               </span>
             </h1>
 
-            <p className="text-[13.5px] sm:text-[15px] leading-[1.52] text-[#5E5B55] dark:text-[#A9A7A1]">
+            <p className="text-[14px] sm:text-[15.5px] leading-[1.54] text-[#5E5B55] dark:text-[#A9A7A1]">
               {bio}
             </p>
           </div>
