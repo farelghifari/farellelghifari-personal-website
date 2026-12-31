@@ -764,6 +764,77 @@ export function getBackdropSpec(pathname: string | null): BackdropSpec {
     )
   }
 
+  if (path === '/projects/web-bdcs') {
+    return makeDetailSpec(
+      'proj-web-bdcs',
+      'gold',
+      {
+        motif: 'finance-bullion',
+        title: 'BULLION · BDCS CONTROL SYSTEM',
+        tag: 'AU 999.9 · DASHBOARD UI/UX',
+        restTop: 168,
+        mobileRestTop: 152,
+        size: 'wide',
+        align: 'center',
+      },
+      {
+        motif: 'software-network',
+        title: 'SYSTEM · WEB ARCHITECTURE',
+        tintOverride: 'blue',
+        size: 'medium',
+        align: 'right',
+        restTop: 420,
+      }
+    )
+  }
+
+  if (path === '/projects/web-odp345') {
+    return makeDetailSpec(
+      'proj-web-odp345',
+      'blue',
+      {
+        motif: 'org-constellation',
+        title: 'COHORT · ODP BATCH 345',
+        tag: 'CONTROLLING WEB PLATFORM',
+        restTop: 168,
+        mobileRestTop: 152,
+        size: 'wide',
+        align: 'center',
+      },
+      {
+        motif: 'project-flow',
+        title: 'TRACKING · WORKFLOW HUB',
+        tintOverride: 'teal',
+        size: 'medium',
+        align: 'right',
+        restTop: 420,
+      }
+    )
+  }
+
+  if (path === '/projects/web-umkm') {
+    return makeDetailSpec(
+      'proj-web-umkm',
+      'teal',
+      {
+        motif: 'global-signal',
+        title: 'BRANCH X · UMKM MAPPING',
+        tag: 'GEOSPATIAL MONITORING DASHBOARD',
+        restTop: 168,
+        mobileRestTop: 152,
+        size: 'wide',
+        align: 'center',
+      },
+      {
+        motif: 'project-flow',
+        title: 'MONITORING · FIELD COVERAGE',
+        size: 'medium',
+        align: 'right',
+        restTop: 420,
+      }
+    )
+  }
+
   // --- CERTIFICATION ---
   if (path === '/certification' || path === '/certification/all') {
     return {

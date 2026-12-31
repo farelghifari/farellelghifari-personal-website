@@ -270,11 +270,44 @@ export function AccordionItem({
                     · {allKeyPoints.length} points
                   </span>
                 )}
-                {!isExpanded && hasEvidence && (
-                  <span className="hidden sm:inline font-mono text-[10px] text-[#5E5B55] dark:text-[#A9A7A1]">
-                    · {images.length + supportingDocuments.length} files
-                  </span>
-                )}
+                {!isExpanded && (() => {
+                  const ownArticles = supportingDocuments.filter(
+                    (d) => d.type === 'link' || d.type === 'external'
+                  ).length
+                  const nestedArticles =
+                    volunteering.reduce(
+                      (acc, v) =>
+                        acc +
+                        (v.supportingDocuments || []).filter(
+                          (d) => d.type === 'link' || d.type === 'external'
+                        ).length,
+                      0
+                    ) +
+                    achievements.reduce(
+                      (acc, a: AchievementItem) =>
+                        acc +
+                        (a.supportingDocuments || []).filter(
+                          (d) => d.type === 'link' || d.type === 'external'
+                        ).length,
+                      0
+                    )
+                  const totalArticles = ownArticles + nestedArticles
+                  const ownFiles = images.length + (supportingDocuments.length - ownArticles)
+                  return (
+                    <>
+                      {totalArticles > 0 && (
+                        <span className="inline-flex items-center rounded-full bg-[#E8EBFF] dark:bg-[#2236F0]/22 px-2 py-0.5 font-mono text-[9.5px] font-medium text-[#2236F0] dark:text-[#C9CEFF]">
+                          {totalArticles} {totalArticles === 1 ? 'article' : 'articles'}
+                        </span>
+                      )}
+                      {ownFiles > 0 && (
+                        <span className="hidden sm:inline font-mono text-[10px] text-[#5E5B55] dark:text-[#A9A7A1]">
+                          · {ownFiles} {ownFiles === 1 ? 'file' : 'files'}
+                        </span>
+                      )}
+                    </>
+                  )
+                })()}
               </div>
             </div>
 

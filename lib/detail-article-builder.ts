@@ -4,6 +4,7 @@ import {
   portfolioData,
 } from '@/data/portfolio'
 import { allProjects, parseProjectDescription } from '@/data/projects'
+import { ODP345_INSTAGRAM_FEED } from '@/components/instagram-feed-card'
 import type {
   ArticleInfoRow,
   ArticleNavItem,
@@ -134,6 +135,17 @@ export function buildDetailPropsForRoute(href: string): DetailArticleProps | nul
       infoRows,
       images: project.images || [],
       imageTitles: project.imageTitles || [],
+      mockup:
+        project.mockupVariant && project.mockupUrl
+          ? {
+              variant: project.mockupVariant,
+              urlLabel: project.mockupUrl,
+              previewImage: project.previewImage,
+              title: project.title,
+            }
+          : undefined,
+      instagramFeed:
+        project.id === 'web-odp345' ? ODP345_INSTAGRAM_FEED : undefined,
       supportingDocuments: project.supportingDocuments || [],
       supportingDocumentsTitle: 'Supporting Evidence',
       externalUrl: project.externalUrl,
@@ -183,6 +195,24 @@ export function buildDetailPropsForRoute(href: string): DetailArticleProps | nul
       overview: exp.description,
       overviewLabel: 'Role Summary',
       careerProgression: exp.careerProgression || [],
+      relatedWebProducts:
+        exp.id === 'exp-mandiri'
+          ? allProjects
+              .filter((p) => p.category === 'digital' && p.mockupVariant && p.mockupUrl)
+              .map((p) => ({
+                id: p.id,
+                title: p.title,
+                subtitle: p.summary,
+                role: p.role,
+                status: p.status,
+                variant: p.mockupVariant!,
+                urlLabel: p.mockupUrl!,
+                previewImage: p.previewImage,
+                href: `/projects/${p.id}`,
+              }))
+          : [],
+      instagramFeed:
+        exp.id === 'exp-mandiri' ? ODP345_INSTAGRAM_FEED : undefined,
       highlightSectionTitle: 'Key Contributions & Achievements',
       highlights: (exp.achievements || []).map((a) => a.trim()),
       infoRows: [
@@ -371,6 +401,13 @@ export function buildDetailPropsForRoute(href: string): DetailArticleProps | nul
     externalUrlLabel: item.credentialUrl ? 'Verify Credential' : 'Learn More',
     volunteeringItems,
     achievementAccordionItems,
+    defaultExpandedVolunteeringIds: volunteeringItems
+      .filter((v: any) => (v.links && v.links.length > 0) || (v.photos && v.photos.length > 0))
+      .map((v: any) => v.id),
+    defaultExpandedAchievementIds: achievementAccordionItems
+      .filter((a: any) => (a.links && a.links.length > 0) || (a.photos && a.photos.length > 0))
+      .slice(0, 1)
+      .map((a: any) => a.id),
     prevItem: idx > 0 ? toNavItem(ordered[idx - 1]) : null,
     nextItem: idx >= 0 && idx < ordered.length - 1 ? toNavItem(ordered[idx + 1]) : null,
   }

@@ -26,14 +26,26 @@ interface NestedAccordionSectionProps {
   title: string
   items: NestedItem[]
   variant?: 'volunteering' | 'achievements'
+  defaultExpandedIds?: string[]
 }
 
 export function NestedAccordionSection({
   title,
   items,
   variant = 'volunteering',
+  defaultExpandedIds = [],
 }: NestedAccordionSectionProps) {
-  const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [expandedIds, setExpandedIds] = useState<string[]>(() =>
+    defaultExpandedIds.length > 0
+      ? items.filter((it) => defaultExpandedIds.includes(it.id)).map((it) => it.id)
+      : []
+  )
+
+  const toggleItem = (id: string) => {
+    setExpandedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    )
+  }
 
   if (items.length === 0) return null
 
@@ -44,7 +56,7 @@ export function NestedAccordionSection({
       </h4>
       <div className="space-y-2">
         {items.map((item, index) => {
-          const isExpanded = expandedId === item.id
+          const isExpanded = expandedIds.includes(item.id)
           const hasPhotos = Boolean(item.photos && item.photos.length > 0)
           const hasLinks = Boolean(item.links && item.links.length > 0)
           return (
@@ -57,7 +69,7 @@ export function NestedAccordionSection({
             >
               <button
                 type="button"
-                onClick={() => setExpandedId(isExpanded ? null : item.id)}
+                onClick={() => toggleItem(item.id)}
                 className="w-full p-3.5 sm:p-4 text-left flex items-center justify-between gap-3 cursor-pointer"
                 aria-expanded={isExpanded}
               >

@@ -321,7 +321,7 @@ export const portfolioData: IPortfolioData = {
             },
             {
               id: "doc-ach-1-3",
-              title: "UNDIP Naval Architecture — Official Student Achievements Registry",
+              title: "UNDIP Naval Architecture Official Student Achievements Registry",
               source: "perkapalan.undip.ac.id",
               publishedAt: "Official Registry",
               excerpt: "Department table recording international & national honors, including Monaco Energy Boat Challenge and COMET 3.0.",
@@ -344,7 +344,7 @@ export const portfolioData: IPortfolioData = {
             // "Later commercialized as successful startup",
           ],
           tags: ["Project", "Innovation", "Circuit Engineering"],
-          images: ["/images/achievement/ach-2/award.jpg"],
+          images: [],
         },
          {
           id: "ach-3",
@@ -360,11 +360,11 @@ export const portfolioData: IPortfolioData = {
             // "Later commercialized as successful startup",
           ],
           tags: ["Project", "Innovation", "Circuit Engineering", "Electrical System Design"],
-          images: ["/images/achievement/ach-2/award.jpg"],
+          images: [],
           supportingDocuments: [
             {
               id: "doc-ach-3-1",
-              title: "UNDIP Naval Architecture — Official Student Achievements Registry (COMET 3.0)",
+              title: "UNDIP Naval Architecture Official Student Achievements Registry (COMET 3.0)",
               source: "perkapalan.undip.ac.id",
               publishedAt: "Official Registry · 2022",
               excerpt: "Listed under Row 19 as National Finalist at COMET 3.0 hosted by Politeknik Pelayaran Surabaya.",
@@ -387,7 +387,7 @@ export const portfolioData: IPortfolioData = {
             // "Later commercialized as successful startup",
           ],
           tags: ["Leadership", "Innovation", "Project Coordination", "Team Collaboration", "Public Communication  "],
-          images: ["/images/achievement/ach-2/award.jpg"],
+          images: [],
         },
         // {
         //   id: "ach-1",
@@ -510,12 +510,12 @@ export const portfolioData: IPortfolioData = {
             // "Landed job offer before graduation",
           ],
           tags: ["Drone Technology", "Early Warning System", "Disaster Response", "Innovation Project", "International Competition"],
-          images: ["/images/achievement/ach-3/award.jpg"],
+          images: [],
           externalLink: "https://id.wikipedia.org/wiki/SMA_Negeri_1_Semarang#Prestasi",
           supportingDocuments: [
             {
               id: "doc-ach-5-1",
-              title: "SMA Negeri 1 Semarang — Prestasi (Wikipedia)",
+              title: "SMA Negeri 1 Semarang: Prestasi (Wikipedia)",
               source: "id.wikipedia.org",
               publishedAt: "Feb 2017",
               excerpt: "Records Farhan Syafiq Fadhillah & Farell Elghifari Putratama earning Honourable Mention at ISPO 2017 (advancing to International stage).",
@@ -548,16 +548,18 @@ export const portfolioData: IPortfolioData = {
       company: "PT Bank Mandiri (Persero) Tbk",
       logo: "/logo/logo-bank-mandiri.png",
       secondaryLogo: "/logo/logo-mandiri-bullion.png",
-      position: "Officer — Bullion Bank Operations (Bulk Payment & Account Opening)",
+      position: "Officer, Bullion Bank Operations (Bulk Payment & Account Opening)",
       startDate: "July 3, 2026",
       endDate: "Present",
       description:
-        "Joined PT Bank Mandiri (Persero) Tbk through the Officer Development Program (ODP) — Business Enabler Stream and was appointed as a Signed Officer leading end-to-end operational readiness and execution for Bank Mandiri’s Bullion Bank initiative within the Bulk Payment & Account Opening (BAO) Department, Cash & Trade Operations Group, Directorate of Operations.",
+        "Joined PT Bank Mandiri (Persero) Tbk through the Officer Development Program (ODP), Business Enabler Stream, and was appointed as a Signed Officer leading end-to-end operational readiness and execution for Bank Mandiri’s Bullion Bank initiative within the Bulk Payment & Account Opening (BAO) Department, Cash & Trade Operations Group, Directorate of Operations.",
       achievements: [
+        "Built BDCS (Bullion Dashboard Control System), a web-based operational control and monitoring platform supporting end-to-end Bullion Bank operations",
+        "Developed and launched the live ODP Mandiri Batch 345 Control Center (odpmandiri-batch345.xyz) from the start of the program to unite GPS attendance, academic transcripts, WholesaleX capstone tracking, cohort chat, and AI assistance",
+        "Built JATIMER’S DASH during the ODP Branch X rotation, a 5-tab executive portal with Leaflet GPS UMKM mapping, wholesaling pipelines, KPI 91.96 / 100 financial monitoring, and 3P + I leakage control",
         "Initiated and structured early-stage Bullion Bank operational design, drafting end-to-end Process & Technical Operations (PTO) workflows and cross-unit coordination procedures",
         "Supported operational launch readiness for Bank Mandiri’s Bullion Bank services introduced during the bank’s 28th Anniversary celebration",
         "Processed end-to-end gold bullion operations across Tabungan Emas (gold savings & physical minting/printing), Titip Emas (gold custody/safekeeping), and ATGM / ATM Emas (physical gold ATM withdrawal services)",
-        "Progressed from ODP Business Enabler Stream to Signed Officer within Cash & Trade Operations",
       ],
       tags: [
         "Bullion Banking",
@@ -569,21 +571,32 @@ export const portfolioData: IPortfolioData = {
       images: [],
       supportingDocuments: [
         {
+          id: "doc-exp-mandiri-portal",
+          title: "ODP Bank Mandiri Batch 345 Control Center (Live Website)",
+          source: "odpmandiri-batch345.xyz",
+          publishedAt: "Live Portal",
+          excerpt: "Official single-portal hub for Batch 345 GPS attendance, academic GPA, WholesaleX capstones, chat, AI assistant, and cohort gallery.",
+          thumbnail: "/images/projects/odp345/01-hero.png",
+          type: "link",
+          url: "https://www.odpmandiri-batch345.xyz/",
+        },
+        {
           id: "doc-exp-mandiri-1",
-          title: "ODP Mandiri 345 Cohort — @odpmandiri.345",
+          title: "ODP Mandiri 345 Cohort (@odpmandiri.345)",
           source: "instagram.com",
-          publishedAt: "Cohort 345",
+          publishedAt: "36 Posts · 62 Followers",
           excerpt: "Official cohort Instagram documenting Bank Mandiri Officer Development Program (ODP) Batch 345 milestones and community.",
+          thumbnail: "/images/projects/odp345/ig-post-1.jpg",
           type: "link",
           url: "https://www.instagram.com/odpmandiri.345/",
         },
       ],
       careerProgression: [
         {
-          role: "Officer — Bullion Bank Operations (Signed Officer)",
+          role: "Officer, Bullion Bank Operations (Signed Officer)",
           unit: "Bulk Payment & Account Opening (BAO) Dept · Cash & Trade Operations Group · Directorate of Operations",
           period: "September 4, 2026 – Present",
-          logo: "/logo/logo-mandiri-bullion.png",
+          logo: "/logo/logo-bank-mandiri.png",
           description:
             "Spearheaded early-stage Bullion Bank project initiation, PTO workflow design, and end-to-end operational execution through the official Bullion Bank Mandiri launch during Bank Mandiri’s 28th Anniversary.",
           highlights: [
@@ -593,7 +606,7 @@ export const portfolioData: IPortfolioData = {
           ],
         },
         {
-          role: "Officer Development Program (ODP) — Business Enabler Stream",
+          role: "Officer Development Program (ODP), Business Enabler Stream",
           unit: "Directorate of Operations · PT Bank Mandiri (Persero) Tbk",
           period: "July 3, 2026 – September 3, 2026",
           logo: "/logo/logo-bank-mandiri.png",
@@ -903,7 +916,7 @@ export const portfolioData: IPortfolioData = {
         },
         {
           id: "doc-org-5-11",
-          title: "UNDIP Naval Architecture — Official Student Achievements Registry",
+          title: "UNDIP Naval Architecture Official Student Achievements Registry",
           source: "perkapalan.undip.ac.id",
           publishedAt: "Official Registry",
           excerpt: "Department table recording international & national honors, including Monaco Energy Boat Challenge and COMET 3.0.",

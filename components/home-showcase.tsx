@@ -264,9 +264,9 @@ export function HomeShowcase() {
     {
       index: '02',
       title: 'Projects',
-      short: '3 featured',
+      short: '6 featured',
       href: '/projects',
-      desc: 'Specialty coffee entrepreneurship, marine thesis publication, and applied engineering research.',
+      desc: 'Web dashboards & systems, specialty coffee venture, Sinta 2 marine thesis, and solar vessel R&D.',
     },
     {
       index: '03',

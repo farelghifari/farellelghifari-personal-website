@@ -24,6 +24,16 @@ import {
 import { SupportingDocuments } from '@/components/supporting-documents'
 import { NestedAccordionSection } from '@/components/nested-accordion-section'
 import { PhotoCarousel } from '@/components/photo-carousel'
+import {
+  WebShowcaseMockup,
+  RelatedWebProductCard,
+  type MockupVariant,
+  type RelatedWebProduct,
+} from '@/components/web-showcase-mockup'
+import {
+  InstagramFeedCard,
+  type InstagramFeedConfig,
+} from '@/components/instagram-feed-card'
 import { useContactModal } from '@/components/contact-modal'
 import {
   getEntityProfile,
@@ -74,6 +84,16 @@ export interface DetailArticleProps {
   externalUrlLabel?: string
   volunteeringItems?: any[]
   achievementAccordionItems?: any[]
+  defaultExpandedVolunteeringIds?: string[]
+  defaultExpandedAchievementIds?: string[]
+  mockup?: {
+    variant: MockupVariant
+    urlLabel: string
+    previewImage?: string
+    title: string
+  }
+  relatedWebProducts?: RelatedWebProduct[]
+  instagramFeed?: InstagramFeedConfig
   prevItem?: ArticleNavItem | null
   nextItem?: ArticleNavItem | null
   embedded?: boolean
@@ -182,6 +202,11 @@ export function DetailArticle({
   externalUrlLabel = 'View Credential',
   volunteeringItems = [],
   achievementAccordionItems = [],
+  defaultExpandedVolunteeringIds = [],
+  defaultExpandedAchievementIds = [],
+  mockup,
+  relatedWebProducts = [],
+  instagramFeed,
   prevItem,
   nextItem,
   embedded = false,
@@ -398,6 +423,31 @@ export function DetailArticle({
           </div>
         </header>
 
+        {/* UI/UX BROWSER SHOWCASE FRAME (for web product case studies) */}
+        {mockup && (
+          <section
+            className={cn(
+              'rounded-[24px] sm:rounded-[30px] p-4 sm:p-6 shadow-sm ring-1 ring-black/5 dark:ring-white/8 space-y-3',
+              embedded ? 'bg-white dark:bg-[#18181B]' : 'bg-white/82 dark:bg-[#18181B]/76'
+            )}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#2236F0] dark:text-[#C9CEFF]">
+                Interface Showcase · UI/UX Preview
+              </span>
+              <span className="font-mono text-[10px] text-[#5E5B55] dark:text-[#A9A7A1]">
+                {mockup.previewImage ? 'Real app capture · Click to zoom' : 'Ready for live screenshots'}
+              </span>
+            </div>
+            <WebShowcaseMockup
+              variant={mockup.variant}
+              title={mockup.title}
+              urlLabel={mockup.urlLabel}
+              previewImage={mockup.previewImage}
+            />
+          </section>
+        )}
+
         {/* MAIN READING LAYOUT */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
           {/* LEFT COLUMN — FARELL'S STORY (SPOTLIGHT) */}
@@ -531,7 +581,7 @@ export function DetailArticle({
             )}
 
             {/* Numbered Highlights / Achievements / Responsibilities */}
-            {highlights.length > 0 && careerProgression.length === 0 && (
+            {highlights.length > 0 && (
               <section
                 className={cn(
                   'rounded-[24px] sm:rounded-[28px] p-6 sm:p-8 space-y-5 shadow-sm ring-1 ring-black/5 dark:ring-white/8',
@@ -606,12 +656,46 @@ export function DetailArticle({
               </section>
             )}
 
+            {/* Web Systems & Digital Products Built (e.g., Bank Mandiri BDCS, ODP 345, Branch X UMKM) */}
+            {relatedWebProducts.length > 0 && (
+              <section
+                className={cn(
+                  'rounded-[24px] sm:rounded-[28px] p-5 sm:p-7 space-y-4 shadow-sm ring-1 ring-black/5 dark:ring-white/8',
+                  embedded ? 'bg-white dark:bg-[#18181B]' : 'bg-white/80 dark:bg-[#18181B]/72'
+                )}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#2236F0] dark:text-[#C9CEFF]">
+                    Web Systems &amp; Digital Products Built
+                  </h2>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.05em] text-[#5E5B55]/70 dark:text-[#A9A7A1]/60">
+                    {relatedWebProducts.length} UI/UX Showcases
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {relatedWebProducts.map((prod) => (
+                    <RelatedWebProductCard
+                      key={prod.id}
+                      product={prod}
+                      onOpen={onNavigateHref}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Custom Cohort Instagram Feed Card */}
+            {instagramFeed && (
+              <InstagramFeedCard config={instagramFeed} embedded={embedded} />
+            )}
+
             {/* Nested Volunteering & Achievements (Education pages) */}
             {volunteeringItems.length > 0 && (
               <NestedAccordionSection
-                title="Volunteering Details"
+                title="Volunteering Details & Field Articles"
                 items={volunteeringItems}
                 variant="volunteering"
+                defaultExpandedIds={defaultExpandedVolunteeringIds}
               />
             )}
 
@@ -620,6 +704,7 @@ export function DetailArticle({
                 title="Academic & Competition Achievements"
                 items={achievementAccordionItems}
                 variant="achievements"
+                defaultExpandedIds={defaultExpandedAchievementIds}
               />
             )}
 
@@ -909,7 +994,7 @@ export function DetailArticle({
             >
               <img
                 src={validImages[lightboxIdx]}
-                alt={imageTitles[lightboxIdx] || `${title} — image ${lightboxIdx + 1}`}
+                alt={imageTitles[lightboxIdx] || `${title} image ${lightboxIdx + 1}`}
                 draggable={false}
                 className="max-h-[82svh] max-w-full rounded-[16px] object-contain shadow-2xl pointer-events-none select-none"
               />
